@@ -1,0 +1,2 @@
+declare module 'lab-equation'
+

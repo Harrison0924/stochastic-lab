@@ -1,0 +1,39 @@
+﻿#root>.vl{--paper:#112235;--line:#2b4259;--accent:#54defc;--text:#e8f4ff;--wash:#19374c;background:#08121f;color:var(--text);color-scheme:dark;padding:2vw;font-variant-numeric:tabular-nums}
+.vl-wrap{max-width:1120px;margin:auto}
+.vl a,.vl b,.vl summary{color:#75d8ed}
+.vl h1{font-size:clamp(24px,3vw,34px);margin:5px 0;color:inherit}
+.vl details{margin:0 0 16px;background:none;padding:0;border:none;color:#bcd0e1}
+.vl summary{cursor:pointer}
+.vl-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:16px;align-items:start}
+.vl-stack{display:grid;gap:16px;min-width:0}
+.vl-panel{padding:clamp(12px,1.6vw,20px);background:#101f30;border:1px solid var(--line);border-radius:16px}
+.vl svg{display:block;width:100%;height:auto;max-width:590px;margin:auto;background:radial-gradient(#12283c,#0a1726);border-radius:10px;margin-block:10px}
+.vl button,.vl select{min-height:42px;background:#192f44;border:1px solid #345169;color:#ecf7ff;transition:background .16s}
+.vl .vl-eq{display:flex;align-items:center;gap:4px;margin:12px 0 5px}
+.vl-eq button{padding:3px 7px;font-size:17px;min-width:36px}
+.vl button:is(:hover,[aria-pressed=true]){color:#ffc969;border-color:#ffbf56;background:#392f25}
+.vl code{color:#bad1e7;background:none;font-size:14px;padding:0}
+.vl-note{border-left:3px solid #ffbf56;margin-top:18px;padding:6px 12px;background:#152a40;min-height:100px}
+.vl-note b,.vl-value{color:#ffbf56}
+.vl-value{font-size:28px}
+.vl .vl-check{background:#53e4b1;color:#09222a;font-weight:bold}
+.vl p{color:inherit;margin:12px 0}
+@media(max-width:950px){.vl-grid{grid-template-columns:1fr 340px;gap:10px}.vl-eq button{padding:2px 4px}}
+@media(max-width:735px){.vl-grid{grid-template-columns:100%}}
+.lab-links,.lab-tabs{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.lab-links a{padding:7px 0;font-weight:600}
+nav .lab-links{gap:0;display:grid}
+.lab-tabs{margin:12px 0 18px;gap:6px}
+.vl .vl-eq{flex-wrap:wrap}
+.vl .vl-grid>*{min-width:0}
+.vl svg{user-select:none;font-size:18px}
+.vl .fall{transition:cx 72ms linear,cy 72ms ease-in}
+.vl .lab-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.vl .lab-fields input{width:100%;min-height:42px;background:#172f45;color:white}
+.vl button:disabled{opacity:.6;cursor:default}
+.vl canvas{display:block;width:100%;max-width:440px;margin:12px auto;background:#091725;border:1px solid #85aaff}
+.vl .lab-scroll{max-height:285px;overflow:auto}
+.vl table{width:100%;font-size:14px;text-align:right;font-variant-numeric:tabular-nums}
+.vl th,.vl td{padding:6px;color:inherit;background:none}
+.vl .lit{color:#ffbf56;outline:1px solid #ffbf56}
+@media(max-width:950px){.vl .vl-eq{gap:2px}.vl .vl-eq button{min-width:32px}}

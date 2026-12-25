@@ -1,0 +1,59 @@
+"""Read-only walkthrough on the running lab. No progress or scenarios are saved."""
+import os
+from pathlib import Path
+from playwright.sync_api import sync_playwright, expect
+
+base = os.getenv("LAB_URL", "http://127.0.0.1:8000")
+with sync_playwright() as pw:
+    channel = os.getenv("LAB_BROWSER")
+    if not channel and os.name == "nt" and not Path(pw.chromium.executable_path).exists():
+        channel = "msedge"
+    browser = pw.chromium.launch(channel=channel)
+    page = browser.new_page(has_touch=True, viewport={"width": 390, "height": 844})
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    data = page.request.get(base + "/api/v1/lessons").json()
+    lessons = {**data["lessons"], **data["archive"]}
+    for key, spec in lessons.items():
+        with page.expect_response("**/runs", timeout=90000) as response:
+            page.goto(base + "/#/" + key)
+        assert response.value.ok, key
+        expect(page.locator("h1")).to_have_text(spec["text"][0])
+        expect(page.get_by_text("Read the numbers", exact=True)).to_be_visible()
+        expect(page.locator(".katex-error")).to_have_count(0)
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), key
+        expect(page.locator(".control")).to_have_count(len(spec["fields"]))
+        symbols = page.locator(".expression").first.locator("[data-symbol]")
+        assert symbols.count(), key
+        assert symbols.evaluate_all("""els=>els.every(el=>el.tabIndex===0 && el.getAttribute('aria-label'))"""), key
+        page.mouse.move(0, 0)
+        symbols.first.focus()
+        expect(page.get_by_role("tooltip")).to_be_visible()
+        page.keyboard.press("Escape")
+        expect(page.get_by_role("tooltip")).to_have_count(0)
+        if key == "gates_lab":
+            page.get_by_role("button", name="Play steps").click()
+            expect(page.locator(".flow button").last).to_have_attribute("aria-pressed", "true", timeout=12000)
+        if key == "vectors":
+            symbols = page.locator('[data-symbol="orangePrice"]')
+            symbols.tap()
+            expect(page.get_by_role("tooltip")).to_contain_text("second weight")
+            expect(page.locator(".control.related")).to_contain_text("w₂")
+            symbols.tap()
+        check = page.locator(".practice")
+        answer = spec["text"][5]
+        expect(check.locator("details")).to_have_count(0)
+        assert spec["solution"] not in check.inner_text(), key
+        check.get_by_label("Prediction").fill(str(answer + 2))
+        check.get_by_role("button").click()
+        expect(check.get_by_role("status")).to_contain_text(spec["text"][4])
+        assert spec["solution"] not in check.inner_text(), key
+        check.locator("summary").click()
+        expect(check.locator("details")).to_contain_text(spec["solution"])
+        check.get_by_label("Prediction").fill(str(answer))
+        check.get_by_label("Prediction").press("Enter")
+        expect(check.get_by_role("status")).to_contain_text("Correct.")
+        assert not errors, (key, errors)
+        print(key, flush=True)
+    browser.close()
+    print(len(lessons), "lesson checks passed")

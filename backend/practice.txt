@@ -1,0 +1,69 @@
+﻿functions|A ride costs $3 plus $4 per mile. What do 2 miles cost?|11|Distance costs 4 × 2 = 8. Add the $3 starting fee once for $11.
+vectors|Buy 2 pears at $4 each and 3 plums at $2 each. What is the total?|14|Pears cost 2 × 4 = 8. Plums cost 3 × 2 = 6. Add 8 + 6 = 14.
+matrices|A price row is [2,5]. For the basket column [4,3], what goes in the total cell?|23|Multiply 2 × 4 = 8 and 5 × 3 = 15. The cell holds 8 + 15 = 23.
+transform|A poster becomes 3 times as wide and twice as tall. By what factor does its area grow?|6|A unit square becomes a 3 by 2 rectangle with area 6.
+eigen|Two tanks each send 60% of their water to the other. What signed multiplier acts on their gap?|-0.2|Each retains 0.4 and receives 0.6 of the other. Subtract 0.4 − 0.6 = −0.2. The fuller side switches.
+exponential|At which exponent does e raised to that power give exactly 1?|0|At zero steps the multiplier is 1. Equivalently e divided by itself gives e to the power 1 − 1 = 0.
+logits|Winning odds are 4 to 1. What is the chance of winning as a decimal?|0.8|There are 4 + 1 = 5 parts. Winners get 4 ÷ 5 = 0.8.
+tangent|For (3x)² what slope would a tangent have at x = 2?|36|The inner value is 3 × 2 = 6. The square contributes 2 × 6 = 12. Multiply by the inner slope 3 for 36.
+direction|Height is x² + 2y². At (2,−3), what is the slope along increasing y?|-12|The y slope is 4y. Substitute −3 to get −12. Height initially falls.
+integration|How much area lies under x² from 0 to 2? Round to three decimals.|2.66666667|The accumulated area is x³ divided by 3. At 2 this is 8 ÷ 3. At 0 it is zero. Subtract to get about 2.667.
+landscape|With tilt zero, what cost does (x² − 1)² assign to x = −2?|9|Squaring −2 gives 4. Subtract 1 for 3 and square again for 9.
+rain|Heads has chance 0.35. What is the chance of tails on the next independent flip?|0.65|All probability is 1. Remove 0.35 for heads to leave 0.65 for tails.
+dice|A loaded die gives six a chance of 0.25. What chance does each other face get if they tie?|0.15|The five faces share 1 − 0.25 = 0.75. Each gets 0.75 ÷ 5 = 0.15.
+uniform|A wait is uniform over a quarter hour. What is the density per hour?|4|Height times width must equal 1. Divide 1 by 0.25 to get 4 per hour.
+moments|Two readings have standard deviations 3 and 1. Their correlation is −0.4. What is the covariance?|-1.2|Scale the correlation by each spread. −0.4 × 3 × 1 = −1.2.
+conditional|30% of days are cloudy and 9% are both cloudy and rainy. What fraction of cloudy days are rainy?|0.3|In 100 days expect 30 cloudy and 9 with both. Divide 9 by 30 for 0.3.
+bayes|A tracker flags 9 late and 6 on-time parcels. What fraction of flagged parcels are late?|0.6|All 15 flags form the group. 9 ÷ 15 = 0.6.
+station|Start with success and failure weights 2 and 3. After 4 hits and 1 miss, what is the updated mean?|0.6|Weights become 2 + 4 = 6 and 3 + 1 = 4. Divide 6 by 10 for 0.6.
+kernels|One quarter start on. An on device stays on with chance 0.8. An off device switches on with chance 0.4. What share ends on?|0.5|Staying contributes 0.25 × 0.8 = 0.2. Arrivals add 0.75 × 0.4 = 0.3. Total 0.5.
+markov|Everyone starts in A. Chances of going to B and C are 0.2 and 0.15. What share stays in A?|0.65|The column must total 1. Subtract 0.2 and 0.15 to leave 0.65.
+rates|An empty seat fills at rate 2 and an occupied seat empties at rate 3. What long-run share is occupied?|0.4|Divide the entry rate by 2 + 3 = 5. The share is 2 ÷ 5 = 0.4.
+convergence|With 9 times as many independent trials, by what factor does typical error shrink?|3|Error scales with the reciprocal square root. The square root of 9 is 3, so error falls to one third.
+mc|Among 100 independent trips, 20 run late. Estimate the standard error of the late fraction.|0.04|Use 20 ÷ 100 = 0.2. Multiply by 0.8 for 0.16. Divide by 100 for 0.0016 and take the square root for 0.04.
+gibbs|With coupling J = 0 and a negative neighbor, what is the conditional chance of plus?|0.5|The exponent is zero. Its exponential is 1. Divide 1 by 1 + 1 to get 0.5.
+metropolis|For equal proposal chances and positive beta, what is the acceptance probability of a cheaper move?|1|The cost change is negative so the exponential exceeds one. The smaller of that weight and one is one.
+arrays|An array has 8 entries. Which index selects the last entry?|7|The first entry has index 0. Move seven places to reach index 7.
+broadcast|A row [2,5] gets offsets [−1,3]. What total does a sum reduction give?|9|Adjust the columns to 2 − 1 = 1 and 5 + 3 = 8. Add them for 9.
+keys|For four separate shuffles with no key reuse, how many different draw keys do you need?|4|Each shuffle consumes a distinct child key. Split the root into four children.
+autodiff|What slope should JAX report for x³ − 2x at x = −2?|10|The derivative is 3x² − 2. Square −2 to get 4, multiply by 3 for 12 and subtract 2 for 10.
+batches|Ten of 16 draws fall below the threshold. What fraction does the batch return?|0.625|Add ten ones and six zeros. Divide 10 by 16 for 0.625.
+compiled|If the gain is zero, what sum of squared sine values should any grid size produce?|0|Every sine input becomes zero. Its sine and square are zero. Adding any number of zeros gives zero.
+scan|At balance −8 with positive-branch gain 0.9 and a surprise of +1, what is the new balance?|-3|Use the nonpositive branch. Half of −8 is −4. Add 1 to get −3.
+trees|A weight is 2, the slope is −3 and the update rate is 0.2. What is the new weight?|2.6|The scaled slope is −0.6. Subtract it from 2 for 2.6.
+execution|From zero, two independent switches each flip with chance 0.3. What is the final chance of one?|0.42|Flip then stay gives 0.3 × 0.7 = 0.21. Stay then flip adds 0.21 for a total of 0.42.
+pbit|Reads are 1,1,0,0,1. What chance of one would you estimate?|0.6|Three ones in five reads gives 3 ÷ 5 = 0.6.
+dial|Move with chance 0.8. A quarter of moves go backward. What is the overall forward chance?|0.6|The forward fraction is 1 − 0.25 = 0.75. Multiply 0.8 × 0.75 = 0.6.
+pmode|A scale has bias 5 and noise standard deviation 3. What is its variance?|9|The shift leaves spread alone. Square 3 for variance 9.
+pnot|Start at 1. With flip chance 0.35, what is the chance of finishing at 0?|0.35|Only the active branch turns 1 into 0. It carries the full 0.35.
+pswap|Start at 00. With swap chance 0.8, what is the chance of leaving both bits zero?|1|Idle contributes 0.2 and swapping equal bits contributes 0.8. Together they give 1.
+pcnot|Start at 10. With switch chance 0.45, what is the chance of output 11?|0.45|The left one enables the switch. The active branch flips the right zero with chance 0.45.
+reset|Start at 1. A reset fires with chance 0.65. What chance remains on 1?|0.35|Idle keeps the one. Its chance is 1 − 0.65 = 0.35.
+copy|Start at 01. Copy fires with chance 0.75. What chance reaches 00?|0.75|The active branch writes the left zero over the right one. It contributes 0.75.
+jump|A token starts in 01. With jump chance 0.4, what probability reaches 10?|0|The required starting pair for the jump is 10. Both branches keep 01. Neither reaches 10.
+shift|The dial labels are 0 through 4. Which label follows 4 on an active step?|0|Advance 4 + 1 = 5 and wrap by subtracting the five positions. This gives 0.
+gates_lab|A gate score gives exp(−θ) = 3. What switch chance does the sigmoid produce?|0.25|The denominator is 1 + 3 = 4. Divide 1 by 4 for 0.25.
+ising|With J = 1.5 and zero fields, what is the energy of two minus signs?|-1.5|The signs multiply to +1. Multiply by −1.5 and add zero field terms for −1.5.
+boltzmann|At beta zero, what chance goes to one particular four-sign pattern?|0.0625|There are 2⁴ = 16 equal weights. Divide 1 by 16 for 0.0625.
+diffusion|Start with all water on the left. Share the right pair first, then the left pair once. What fraction reaches the far right?|0|The first exchange has two empty cups. The second only reaches the middle, leaving zero on the right.
+reaction|A token survives one interval with chance 0.7. Given survival, the next chance is also 0.7. What fraction survives both?|0.49|Start with one. Keep 0.7 and then 0.7 of that. Multiply for 0.49.
+denoise|A pixel starts with bright chance 0.65. The sensor flips half the time. After a dark reading, what is the bright chance?|0.65|Weights are 0.65 × 0.5 and 0.35 × 0.5. Divide 0.325 by their sum 0.5 to recover 0.65.
+convolution|If both gain and bias vanish, what activation chance does a bright neighborhood receive?|0.5|The score is zero regardless of brightness. Its sigmoid is 1 ÷ (1 + 1) = 0.5.
+gaussian|An input has standard deviation 2. Scale by 2 without added noise. What is the output variance?|16|The new spread is 2 × 2 = 4. Square 4 to get 16.
+affine|For independent unit inputs, row [1,2] and independent noise of spread 2, what variance results?|9|The contributions are 1² = 1, 2² = 4 and noise variance 2² = 4. Add to get 9.
+mixture|Noncentral groups have combined chance 0.4. The positive group takes 60% of that. What is its total chance?|0.24|Multiply the group share 0.4 by 0.6 to get 0.24.
+hybrid|In active mode with drift −0.2 and bonus 0.6, what is the mean change?|0.4|Centered noise contributes zero on average. Add −0.2 + 0.6 = 0.4.
+filtering|Predict 8, observe 4 and apply gain 0.25. What is the revised estimate?|7|The gap is 4 − 8 = −4. Keep one quarter for −1. Add to 8 for 7.
+langevin|At position −5 and step 0.4 what is the expected next position?|-3|Keep 1 − 0.4 = 0.6 of −5. The mean tap is zero so the answer is −3.
+factors|Start with 3. Add 2 and then scale by 4. What is the output?|20|The inner addition gives 5. The outer multiplication gives 4 × 5 = 20.
+block|At J = 2 one neighbor is positive and one negative. What is the chance of plus?|0.5|The sum is zero, so the score is zero and the sigmoid gives 1 ÷ 2 = 0.5.
+losses|A forecast matches the true chance 0.7 exactly. How much KL divergence remains?|0|The cross-entropy equals the true distribution’s entropy. Subtracting these identical quantities gives zero.
+optimize|Demand is 0 or 1 with equal chances and equal penalties. What reserve minimizes average squared loss?|0.5|The cost is 0.5x² + 0.5(1 − x)². Its slope 2x − 1 vanishes at 0.5 and increases on either side as x increases.
+estimators|A noisy reading has mean 2 and target 5. What is the expected squared-error slope?|-6|The gap is 2 − 5 = −3. Twice the gap is −6.
+gradient|Reserve chance is 0.5, demand chance 0.4 and shortage cost 2. What is the slope with respect to the score?|-0.05|The cost difference is 0.6 − 2 × 0.4 = −0.2. Multiply by 0.5 × 0.5 = 0.25 to get −0.05.
+contrast|The data score is 0.2, the model score 0.6 and the rate 0.25. What signed change goes into J?|-0.1|The gap is 0.2 − 0.6 = −0.4. Multiply by 0.25 for −0.1.
+maxcut|Two connected people join opposite teams. What does their edge add to the cut?|1|Opposite signs give product −1. Compute (1 − (−1)) ÷ 2 = 1.
+policy|Mean cost is 5 and standard deviation is 2. With risk weight 1.5 what is the score?|8|The penalty is 1.5 × 2 = 3. Add 5 to get 8.
+benchmark|A sample estimates 0.37 when the reference is 0.45. What is the absolute error?|0.08|Subtract to get −0.08. Its distance from zero is 0.08.
+atmosphere|Wet chance is 0.6. Entry chance is 0.1 and exit chance is 0.2. What is tomorrow’s wet chance?|0.52|Dry arrivals give 0.4 × 0.1 = 0.04. Wet survivors give 0.6 × 0.8 = 0.48. Add for 0.52.
+space|Starting chance is 0.25, hit rate 0.9 and false alarm rate 0.1. What chance follows a positive alert?|0.75|True alerts weigh 0.25 × 0.9 = 0.225. False alerts weigh 0.75 × 0.1 = 0.075. Divide 0.225 by 0.3 for 0.75.

@@ -1,0 +1,7 @@
+# Verified Windows CPython 3.13 offline core only. Full install uses torx.txt.
+asgiref==3.13.0
+Django==5.2.20
+djangorestframework==3.16.1
+numpy==2.4.6
+sqlparse==0.6.1
+tzdata==2026.6

@@ -1,0 +1,42 @@
+nav details{border-bottom:1px solid var(--line);padding:3px 5px}
+nav summary{font-size:14px;line-height:1.4}nav summary small{font-weight:400;white-space:nowrap}
+nav a{white-space:normal;line-height:1.4}
+.plane{text-align:center}.plane svg{max-height:310px;width:100%}
+.flow,.edge{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0}
+.flow b,.edge b{background:var(--wash);padding:8px;border-radius:6px}
+.flow b+b:before{content:'→ ';color:var(--accent)}
+.edge progress{accent-color:var(--accent);max-width:48%}
+.lesson .purpose{font-size:14px;color:var(--accent);font-weight:bold}
+@media(max-width:1080px){nav{display:block;max-height:205px;overflow:auto;white-space:normal}nav summary{margin:4px}nav a{display:inline-flex;padding:6px 10px}}
+
+.products table{width:100%;border-collapse:collapse;text-align:left;font-variant-numeric:tabular-nums}
+.products td,.products th{padding:.65rem .3rem;border-bottom:1px solid var(--line)}
+.products tfoot,.practice small{color:var(--accent)}
+.practice form{display:flex;gap:10px;flex-wrap:wrap}
+.practice input{min-width:0;max-width:100%}
+.practice [role=status]{margin-block:.75rem}
+.lesson h3{margin-top:1.1rem}
+.control.related{outline:2px solid var(--accent);outline-offset:2px}
+
+.panel .control{text-transform:none}
+.tables{display:flex;gap:1rem;flex-wrap:wrap;justify-content:center}
+.tables table{border-inline:2px solid var(--accent);border-radius:8px;text-align:center}
+.tables td{min-width:44px;height:44px}
+.tables button{min-width:42px;min-height:42px}
+.tables caption{font-weight:bold;margin-bottom:6px}
+.chosen,.chosen button{background:var(--wash);color:var(--accent);font-weight:700}
+.chosen button{outline:2px solid var(--accent)}
+svg[aria-label^="Function line"]{display:block;margin:auto;max-width:520px}
+@media(min-width:1081px){.layout .panel{position:sticky;top:78px;max-height:calc(100vh - 98px);overflow:auto}}
+@media(max-width:760px){.layout article{display:contents}.layout section.lesson{order:-2}.layout>div:has(>.panel){order:-1}.panel .control label{align-items:flex-start;flex-direction:column}.panel .control input{max-width:100%}}
+
+.axes{display:flex;flex-wrap:wrap;gap:.25rem 1.25rem;color:var(--accent);font-size:.9rem;margin-bottom:1rem}
+.reader{margin:8px 0 16px}
+.eq .frac-line[data-symbol]{cursor:help;outline-offset:5px}
+@media(max-width:760px){.panel{grid-template-columns:repeat(2,minmax(0,1fr))}.layout article>small{order:0}.layout article>button{align-self:stretch}}
+
+@media(max-width:1080px){.shell nav{display:block;white-space:normal}.shell nav details{min-width:0}.shell nav summary{white-space:normal}}
+
+.flow [aria-pressed=true]{color:white;background:#13796e}
+.edge progress{transition:width .2s}
+@media(prefers-reduced-motion:reduce){.edge progress{transition:none}}

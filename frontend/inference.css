@@ -1,0 +1,10 @@
+.vl .belief{height:12px;border-radius:6px;background:#304968;overflow:hidden;margin:6px 0 17px}
+.belief>div{height:100%;background:#53e4b1;transition:width .24s}
+.vl .bulb,.vl .token{transition:transform .35s ease,opacity .18s}
+.weather-strip{display:flex;gap:2px;margin:10px 0}
+.weather-strip span{flex:1;max-width:25px;height:34px;border-radius:3px}
+.vl .vl-panel label{margin-block:12px}
+.vl .vl-panel input[type=number]{max-width:115px;min-height:42px}
+.vl [data-cell]{min-width:65px}
+.vl [role=button]:focus-visible{outline:2px solid #ffbf56}
+@media(prefers-reduced-motion:reduce){.vl .bulb,.vl .token,.belief>div{transition:none}}

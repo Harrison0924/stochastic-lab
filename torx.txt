@@ -1,0 +1,4 @@
+-r requirements.txt
+jax==0.8.2
+jaxlib==0.8.2
+extro-torx==0.0.3

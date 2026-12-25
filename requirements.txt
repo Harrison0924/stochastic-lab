@@ -1,0 +1,5 @@
+Django==5.2.20
+djangorestframework==3.16.1
+numpy==2.4.6
+scipy==1.17.1
+waitress==3.0.2

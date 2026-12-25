@@ -1,0 +1,24 @@
+{
+  "name": "stochastic-lab",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node node_modules/typescript/bin/tsc && node node_modules/vite/bin/vite.js build",
+    "dev": "vite"
+  },
+  "dependencies": {
+    "react": "19.0.0",
+    "react-dom": "19.0.0",
+    "react-is": "19.0.0",
+    "@types/react": "19.0.10",
+    "typescript": "5.8.2",
+    "vite": "6.2.1",
+    "@mui/material": "6.4.7",
+    "@emotion/react": "11.14.0",
+    "@emotion/styled": "11.14.0",
+    "react-router-dom": "7.3.0",
+    "recharts": "2.15.1",
+    "katex": "0.16.22",
+    "@types/react-dom": "19.0.4"
+  }
+}

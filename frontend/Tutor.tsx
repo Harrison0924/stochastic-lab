@@ -1,0 +1,98 @@
+import React, {useState} from 'react'
+import {fmt} from './notation'
+
+export function Practice({spec}:any){
+ const [, , ,question,hint,answer]=spec.text
+ const [input,edit]=useState('')
+ const [attempts,count]=useState(0)
+ const [status,set]=useState('')
+ const correct=status==='correct'
+ return <section className="practice">
+  <h3>Check your understanding</h3>
+  <small>Predict before checking · separate practice problem</small>
+  <p>{question}</p>
+  <form onSubmit={e=>{
+    e.preventDefault()
+    const value=Number(input.trim().replace('−','-'))
+    if(!input.trim()||!Number.isFinite(value)){set('invalid');return}
+    count(n=>n+1)
+    set(Math.abs(value-answer)<.00051?'correct':value<answer?'low':'high')
+  }}>
+   <input aria-label="Prediction" placeholder="Number or decimal" value={input} onChange={e=>{edit(e.target.value);set('')}}/>
+   <button>Check</button>
+  </form>
+  <div role="status">
+   {status==='invalid'&&'Enter a number. Use a decimal for a fraction.'}
+   {correct&&<p>Correct. {spec.solution}</p>}
+   {['low','high'].includes(status)&&<p>That is too {status}. {hint} Try again.</p>}
+  </div>
+  {attempts>0&&!correct&&<details><summary>Show the full solution</summary>{spec.solution}</details>}
+ </section>
+}
+
+export function Products({c,active}:any){
+ const {x,y,gain,w2}=c
+ return <div className="products">
+ <p>v = [{x}, {y}]　 w = [{gain}, {w2}]</p>
+ <table><thead><tr><th>Input</th><th>× Weight</th><th>→ Contribution</th></tr></thead>
+ <tbody>{[[x,gain],[y,w2]].map(([v,w],i)=><tr key={i} className={(i?['orangePrice','orangeCount']:['applePrice','appleCount']).includes(active)?'chosen':''}><td>{i?'Oranges':'Apples'}<br/>{i?'v₂':'v₁'} = {v}</td><td>{i?'w₂':'w₁'} = ${w}</td><td>→ ${fmt(v*w)}</td></tr>)}</tbody>
+ <tfoot><tr><th colSpan={2}>Sum of products</th><th>↓ ${fmt(x*gain+y*w2)}</th></tr></tfoot></table></div>
+}
+
+export function FunctionPlot({c}:any){
+ const {x,gain:g,bias:b}=c,y=g*x+b
+ const limit=Math.max(4,Math.abs(b)+5*Math.abs(g))
+ const X=(v:number)=>220+35*v,Y=(v:number)=>160-116*v/limit
+ return <>
+ <svg viewBox="0 0 440 320" width="100%" role="img" aria-label={'Function line through (0, '+b+') and ('+x+', '+fmt(y)+'). Gain '+g}>
+ <g stroke="currentColor" opacity=".55"><path d="M35 160H407 M220 30V287"/></g>
+ <g fontSize="13" fill="currentColor">
+ <text x="232" y="21">Output f(x)</text><text x="343" y="310">Input x</text>
+ {[-5,-3,0,3,5].map(t=><text key={t} textAnchor="middle" x={X(t)} y="178">{t}</text>)}
+ {[-limit,limit].map(t=><text key={t} textAnchor="end" x="212" y={Y(t)}>{fmt(t)}</text>)}
+ </g>
+ <path d={'M45 '+Y(b-5*g)+' L395 '+Y(b+5*g)} stroke="#14867b" strokeWidth="3"/>
+ <path d={'M220 '+Y(y)+' H'+X(x)+' V160'} stroke="currentColor" strokeDasharray="4 4" fill="none"/>
+ <path d={'M'+X(x)+' '+Y(y)+' h35 V'+Y(y+g)+' Z'} stroke="#c37315" strokeDasharray="5 3" strokeWidth="2" fill="#d4872928"/>
+ <circle cx="220" cy={Y(b)} r="9" stroke="#a676ce" strokeWidth="3" fill="none"/>
+ <circle cx={X(x)} cy={Y(y)} r="5" fill="currentColor"/>
+ </svg>
+ <p>Teal line · f(x) = {g}x + ({b})　● Selected point ({x}, {fmt(y)})</p>
+ <p>○ Bias at (0, {b}). Orange step moves right 1 and changes height by {g}.{g===0?' The triangle flattens because the output stays constant.':''}</p>
+ </>
+}
+
+const labels:Record<string,Record<string,string>>={
+ transform:{bias:'Shift right · first entry of b'},eigen:{p:'p · share exchanged'},exponential:{x:'x · exponent'},
+ direction:{x:'x · horizontal position',y:'y · vertical position'},moments:{bias:'Mean of X',noise:'σ · spread of X'},
+ bayes:{repeats:'Matching reports'},markov:{season:'Season strength',start:'Start (0 A, 1 B, 2 C)'},
+ rates:{up:'Rate from 0 to 1',down:'Rate from 1 to 0'},autodiff:{x:'x · slope location'},
+ pmode:{bias:'b · average reading'},boltzmann:{h:'h · shared field'},diffusion:{steps:'m · slices'},
+ gaussian:{scale:'Stretch first input',shift:'b · horizontal shift'},mixture:{shift:'Distance of side centers',p:'p · combined side chance'},
+ functions:{x:'x · input',gain:'g · gain',bias:'b · bias'},
+ vectors:{x:'v₁ · apples',y:'v₂ · oranges',gain:'w₁ · $ per apple',w2:'w₂ · $ per orange'},
+ matrices:{x:'v₁ · input',y:'v₂ · input'},
+ rain:{days:'d · flips per trial'},filtering:{noise:'Step spread',spread:'Reading spread'},affine:{noise:'First noise SD',spread:'Second noise SD',bias:'First shift',offset:'Second shift'},kernels:{p:'Initial on chance p',hit:'Stay on',false:'Turn on'},conditional:{p:'P(A) · source on'},arrays:{gain:'g · new value',index:'i · position'},
+ broadcast:{gain:'b₀ · first offset',bias:'b₁ · second offset'},
+ tangent:{x:'x · contact point',gain:'g · gain'},integration:{limit:'L · endpoint',steps:'Slices'},
+ uniform:{limit:'L · width'},landscape:{x:'x · initial position',tilt:'t · tilt',rate:'Step size'},
+ denoise:{hit:'h · prior brightness',p:'Flip chance'},dial:{back:'b · backward share',p:'p · move chance'},
+ reaction:{steps:'m · time slices',up:'r · change rate'},scan:{gain:'a · positive gain'},
+ estimators:{theta:'θ · mean',bias:'b · target'},convolution:{gain:'g · gain',bias:'b · bias'},
+ gibbs:{J:'J · coupling'},langevin:{x:'x · starting position',rate:'h · step size'},policy:{risk:'r · risk weight'},
+ station:{alpha:'a · success weight',beta:'b · failure weight',hits:'h · hits',misses:'k · misses'},
+ atmosphere:{enter:'a · enter wet',leave:'b · leave wet',bias:'Starting mean °C'},
+ factors:{gain:'Scale multiplier',bias:'Shift amount',order:'Order (0 scale first, 1 shift first)',depth:'Number of rules'},
+ contrast:{p:'Agreement chance p',depth:'Sampling steps'},trees:{gain:'Initial weight w'},
+ compiled:{size:'Grid points',gain:'g · gain'},execution:{repeats:'r · applications'},
+ batches:{n:'Groups of 16'},keys:{seed:'k · starting seed'},
+ losses:{theta:'θ · forecast score'},logits:{theta:'θ · log odds'}
+}
+const common:Record<string,string>={threshold:'End value to exceed',n:'Samples N',seed:'Seed · replay number',noise:'Noise spread (SD)',steps:'Steps',days:'Steps',beta:'β · cost sensitivity',J:'J · coupling',rho:'ρ · correlation',duration:'t · time',burn:'Early draws to discard',delta:'Difference step',h1:'h₁ · first field',h2:'h₂ · second field',initial:'Starting state',spread:'Additional spread',position:'Starting position',prior:'Prior wet chance',risk:'r · penalty',drift:'d · drift'}
+export function controlLabel(id:string,k:string,fallback:string){
+ if(['matrices','transform','affine'].includes(id)&&/^[abcd]$/.test(k))return k+' · A row '+('ab'.includes(k)?1:2)+', column '+('ac'.includes(k)?1:2)
+ if(k==='initial'&&['pcnot','pswap','copy','jump'].includes(id))return 'Pair (0 = 00, 1 = 01, 2 = 10, 3 = 11)'
+ if(k==='rate'&&['trees','contrast'].includes(id))return 'η · learning rate'
+ if(k==='p'&&['gradient','optimize','policy'].includes(id))return 'p · demand chance'
+ return labels[id]?.[k]??common[k]??fallback
+}
