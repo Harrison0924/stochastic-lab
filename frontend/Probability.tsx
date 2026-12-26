@@ -109,8 +109,8 @@ function Build(){
     <path d={`M${X(s.mean)} 74V365`} stroke={gold} strokeWidth={focus==='mean'?6:2}/>
     <text x={X(s.mean)} y="70" fill={gold} textAnchor="middle">μ {fmt(s.mean)}</text>
     {['distance','square','variance','sd','root'].includes(focus)&&<path d={`M${X(s.mean)} 95H${X(xs[i])}V${348-27*xs.slice(0,i).filter(v=>v===xs[i]).length}`} stroke={gold} strokeWidth="4" fill="none"/>}
-    {xs.map((v,j)=><circle key={j} cx={X(v)} cy={348-27*xs.slice(0,j).filter(t=>t===v).length} r="13"
-      fill={i===j?gold:all?green:cyan} strokeWidth={focus==='point'&&i===j?4:1} stroke="#102033" onClick={()=>{pick(j);select("point")}} {...horizontal(x=>move(j,(x-30)/27))}/>)}
+    {xs.map((v,j)=><g key={j} onClick={()=>{pick(j);select("point")}} {...horizontal(x=>move(j,(x-30)/27))}><circle cx={X(v)} cy={348-27*xs.slice(0,j).filter(t=>t===v).length} r="13" fill="transparent" stroke="transparent" vectorEffect="non-scaling-stroke" strokeWidth="20"/><circle cx={X(v)} cy={348-27*xs.slice(0,j).filter(t=>t===v).length} r="13"
+      fill={i===j?gold:all?green:cyan} strokeWidth={focus==='point'&&i===j?4:1} stroke="#102033"/></g>)}
    </svg>
    <label>Selected delivery<select value={i} onChange={e=>{pick(+e.target.value);select('point')}}>{xs.map((v,j)=><option key={j} value={j}>#{j+1} · {v} min</option>)}</select></label>
    <div className="row"><button disabled={xs[i]===0} onClick={()=>move(i,xs[i]-1)}>−1</button>Point {i+1} · {xs[i]}<button disabled={xs[i]===20} onClick={()=>move(i,xs[i]+1)}>+1</button>
@@ -194,7 +194,7 @@ function Normal(){
      const x=i===1?m+s:v,y=i>1?363:Y(x)
      return <g key={id} opacity={enabled?1:.45} {...(enabled?horizontal(px=>update(i,snap(px)-(i===1?m:0))):{})}>
       {i>1&&<path d={`M${X(v)} 350V${Y(v)}`} stroke={color} strokeWidth={id===focus?5:2}/>}
-      <circle cx={X(x)} cy={y} r={focus===id?16:12} fill={color}/>
+      <circle cx={X(x)} cy={y} stroke="transparent" strokeWidth="30" vectorEffect="non-scaling-stroke" r={focus===id?16:12} fill={color}/>
       {i>1&&<text x={X(v)} y="369" textAnchor="middle">{id}</text>}
      </g>
     })}

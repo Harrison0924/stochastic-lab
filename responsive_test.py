@@ -1,0 +1,106 @@
+﻿"""Run against a local build served with a disposable LAB_TEST_DATABASE."""
+import os
+from playwright.sync_api import sync_playwright
+
+url = os.getenv("LAB_TEST_URL", "http://127.0.0.1:18764/")
+sizes = [(320,568),(390,844),(430,932),(768,1024),(1024,768),(1440,900)]
+with sync_playwright() as pw:
+    engine = os.getenv("LAB_ENGINE", "chromium")
+    browser = getattr(pw, engine).launch(channel=os.getenv("LAB_BROWSER") or None)
+    for width,height in sizes:
+        if width < int(os.getenv("MIN_WIDTH","0")):
+            continue
+        print(width,flush=True)
+        mobile = width <= 1080
+        page = browser.new_page(viewport=dict(width=width,height=height),has_touch=mobile)
+        page.set_default_timeout(8000)
+        errors=[]
+        page.on("pageerror",lambda e:errors.append(str(e)))
+        page.goto(url)
+        menu = page.locator("header button").first
+        menu.wait_for()
+        if mobile:
+            menu.tap()
+            page.keyboard.press("Escape")
+            page.wait_for_selector(".drawer",state="hidden")
+            menu.tap()
+            page.touchscreen.tap(width-2,150)
+            page.wait_for_selector(".drawer",state="hidden")
+            menu.tap()
+        else:
+            menu.click()
+            assert not page.locator("nav").count()
+            menu.click()
+        chapters = page.locator(".chapter button")
+        assert chapters.count()==7
+        for chapter in chapters.all():
+            if chapter.get_attribute("aria-expanded")=="true":
+                chapter.click()
+            chapter.click()
+            assert chapter.get_attribute("aria-expanded")=="true"
+        links = page.locator(".chapter a").evaluate_all("a=>a.map(x=>x.hash)")
+        assert len(set(links))==74
+        page.locator(".chapter a").last.click()
+        page.wait_for_url("**/#/space")
+        if mobile:
+            page.wait_for_selector(".drawer",state="hidden")
+        issues = page.evaluate("""async links=>{
+          const $=s=>document.querySelector(s), issues=[]
+          const tick=()=>new Promise(resolve=>setTimeout(resolve,15))
+          async function visit(hash,action){
+            action()
+            for(let i=0;i<150;i++){
+              await tick()
+              if(hash.includes('?activity=') && $('.activity-picker select')?.selectedIndex!==Number(hash.split('=')[1])-1)continue
+              if(location.hash===hash && $('nav [aria-current]')?.hash===hash.split('?')[0] && !$('.drawer[open]'))break
+            }
+            if(location.hash!==hash || $('nav [aria-current]')?.hash!==hash.split('?')[0] || $('.drawer[open]'))throw Error([hash,location.hash,$('nav [aria-current]')?.hash,$('.steps a:last-child')?.href])
+            if($('main')){
+              for(let n=0;n<230 && !$('article>button') && !$('main [role=alert]');n++)await tick()
+              if(!$('article>button'))issues.push([hash,'run', $('main [role=alert]')?.textContent])
+              await tick()
+            }
+            const math=$('.vl .math-key')||$('.interactive-math .eq')
+            if(!math||parseFloat(getComputedStyle(math).fontSize)<16)issues.push([hash,'math'])
+            if(document.documentElement.scrollWidth>innerWidth+1)
+             issues.push([hash,document.documentElement.scrollWidth,[...document.querySelectorAll('main *, .vl *')].filter(e=>e.getBoundingClientRect().right>innerWidth+1).slice(0,4).map(e=>e.tagName+'.'+e.className)])
+          }
+          for(const hash of links){
+            if($('.drawer')){$('header button').click();await tick()}
+            await visit(hash,()=>$('.chapter a[href="'+hash+'"]').click())
+            if($('.vl')){
+              const count=$('.activity-picker select').length
+              for(let i=1;i<=count;i++){
+                if(i>1)await new Promise(done=>setTimeout(done,120))
+                if(i>1)await visit(hash+'?activity='+i,()=>$('.steps a:last-child').click())
+                $('.formula button:last-of-type')?.click()
+                await tick()
+                if(!$('.live-math .meaning'))issues.push([hash,i,'term'])
+              }
+            }
+            const index=links.indexOf(hash)
+            const next=$('.steps a:last-child')
+            if(index<links.length-1 && next?.hash!==links[index+1])issues.push([hash,'next',next?.hash])
+            if(index>0 && !$('.vl') && $('.steps a:first-child')?.hash.split('?')[0]!==links[index-1])issues.push([hash,'previous'])
+          }
+          return issues
+        }""",links)
+        print("issues",ascii(issues),flush=True)
+        assert not issues and not errors, (issues,errors)
+        page.locator(".steps a").first.click()
+        page.wait_for_url("**/#/atmosphere")
+        page.go_back()
+        page.wait_for_url("**/#/space")
+        page.go_forward()
+        page.wait_for_url("**/#/atmosphere")
+        if mobile:
+            menu.tap()
+        search=page.get_by_label("Search curriculum")
+        for concept in ["Dot product","Vectors","Probability","Variance","Bayesian inference","Markov chains","Monte Carlo","Gradients","JAX","Torx"]:
+            search.fill(concept)
+            page.locator("nav a").first.wait_for()
+        search.fill("Monte Carlo")
+        page.locator('nav a[href="#/monte-lab"]').click()
+        page.wait_for_url("**/#/monte-lab")
+        page.close()
+    browser.close()

@@ -1,4 +1,3 @@
-import {LabLinks,LabEntry} from './Lab'
 import {dotProduct} from './Pairs'
 import {trace} from './live'
 import {explain} from './symbols'
@@ -57,19 +56,6 @@ export function academyMath(id:string,c:any,r:any,spec:any):Model{
  return id==='vectors'?dotProduct(model,c):model
 }
 
-export function Curriculum({data,id,progress}:any){
- const keys=Object.keys(data.lessons)
- const sections=Array.from(new Set<string>(keys.map(k=>data.lessons[k].section)))
- const count=(ids:string[])=>ids.filter(k=>progress[k]&1).length+'/'+ids.length
- return <nav aria-label="Academy curriculum"><LabLinks/><h4>Curriculum　{count(keys)}</h4>
- {sections.map(title=>{
-  const group=keys.filter(k=>data.lessons[k].section===title)
-  return <details key={title} open={group.includes(id)||(id==='space'&&group.includes('atmosphere'))}>
-   <summary>{title} <small>{count(group)}</small></summary>
-   {group.map(k=><React.Fragment key={k}><Link className={id===k?'active':''} aria-current={id===k?'page':undefined} to={'/'+k}><small>{progress[k]&1?'✓':String(keys.indexOf(k)+1).padStart(2,'0')}</small>{data.lessons[k].text[0]}{progress[k]&2?' ★':''}</Link><LabEntry id={k}/></React.Fragment>)}
-  </details>
- })}</nav>
-}
 export function Plane({p}:any){
  const all=Object.values(p.series).flat() as number[][]
  const bound=Math.max(1,...all.flat().map(Math.abs))*1.15

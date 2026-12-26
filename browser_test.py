@@ -33,10 +33,14 @@ def submit(page):
     return data
 
 def navigate(page,key):
-    link=page.locator('nav a[href="#/'+key+'"]')
-    link.wait_for(state="attached")
-    if not link.is_visible():
-        link.locator("xpath=ancestor::details[1]").locator("summary").click()
+    if not page.locator("nav").is_visible():
+        page.get_by_label("Toggle curriculum").click()
+    link=page.locator('.chapter a[href="#/'+key+'"]')
+    if not link.count():
+        for button in page.locator('.chapter button[aria-expanded=false]').all()[::-1]:
+            button.click()
+            if link.count():
+                break
     link.click()
 
 def check_learning(page):
@@ -173,7 +177,7 @@ def exercise(page,lessons,version):
     with page.expect_response("**/scenarios") as res:page.get_by_text("Save run").click()
     assert res.value.ok
     for label in ["Bookmark","Mark complete","Dark"]:
-        with page.expect_response("**/progress"):page.get_by_text(label).click()
+        with page.expect_response("**/progress"):page.get_by_role("button",name=label).click()
     for fmt in ["CSV","JSON"]:
         with page.expect_download() as dl:page.get_by_text(fmt,exact=True).click()
         assert dl.value.path().stat().st_size>0

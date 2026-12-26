@@ -37,6 +37,7 @@ function typeset(source:string,terms:Model['terms']){
 function Expression({source,model,c,onSelect}:any){
  const root=useRef<HTMLDivElement>(null)
  const [active,set]=useState(''),tip=useId()
+ const [symbols,collect]=useState<string[]>([])
  const pinned=useRef<HTMLElement|null>(null)
  const markup=useMemo(()=>({__html:typeset(source,model.terms)}),[source,model.terms])
  function show(target:HTMLElement|null){
@@ -62,6 +63,7 @@ function Expression({source,model,c,onSelect}:any){
     el.setAttribute('role','button')
     el.setAttribute('aria-label',term.name)
   })
+  collect([...new Set(Array.from(node.querySelectorAll<HTMLElement>('[data-symbol]'),el=>el.dataset.symbol!))])
   const outside=(e:Event)=>{
    if(!node.contains(e.target as Node)&&pinned.current){pinned.current=null;show(null)}
   }
@@ -76,12 +78,22 @@ function Expression({source,model,c,onSelect}:any){
  return <div className="expression" ref={root} onKeyDown={e=>{
     if(e.key==='Escape'){pinned.current=null;show(null)}
     if(['Enter',' '].includes(e.key)&&symbol(e)){e.preventDefault();toggle(symbol(e))}
-  }} onFocus={e=>{pinned.current=null;show(symbol(e))}}
+  }} onFocus={e=>{if(symbol(e)){pinned.current=null;show(symbol(e))}}}
   onBlur={e=>{if(!root.current?.contains(e.relatedTarget as Node)){pinned.current=null;show(null)}}}
   onClick={e=>{if(symbol(e))toggle(symbol(e))}}
   onPointerOver={e=>{if(e.pointerType!=='touch'&&symbol(e))show(symbol(e))}}
   onPointerLeave={e=>{if(e.pointerType!=='touch')show(pinned.current)}}>
   <div className="eq" dangerouslySetInnerHTML={markup}/>
+  <select className="symbol-picker" aria-label="Explain an equation symbol" value={active} onChange={e=>{
+    const key=e.target.value
+    const target=Array.from(root.current!.querySelectorAll<HTMLElement>('[data-symbol]')).find(el=>el.dataset.symbol===key)
+    pinned.current=target||null
+    show(pinned.current)
+    target?.scrollIntoView({block:'nearest',inline:'nearest'})
+  }}>
+   <option value="">Explain a symbol…</option>
+   {symbols.map(key=><option value={key} key={key}>{model.terms[key].name}</option>)}
+  </select>
   {active&&<MathSymbolTooltip term={model.terms[active]} c={c} id={tip}/>}
  </div>
 }

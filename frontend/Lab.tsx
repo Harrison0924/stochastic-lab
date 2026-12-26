@@ -5,9 +5,7 @@ import './guide.css'
 import {useLocation} from 'react-router-dom'
 import {modules,guides} from './course'
 
-export function LabLinks(){
- return <div className="lab-links"><a href="#/vector-lab">Vectors</a><a href="#/probability-lab">Probability</a><a href="#/monte-lab">Monte Carlo</a><a href="#/bayes-lab">Bayesian inference</a><a href="#/markov-lab">Markov chains</a></div>
-}
+import {Steps} from './Navigation'
 export function LabEntry({id}:{id:string}){
  const course=modules.find(m=>m[0]===id)
  return course?<a className="lab-entry" href={'#/'+course[1]+'-lab'}>Practice · {course[2]} →</a>:null
@@ -28,24 +26,24 @@ export function Activities({title,items}:{title:string,items:Record<string,React
  const [scenario,action,summary]=guides[key][tab]
  const url=(i:number)=>'#/'+key+'-lab?activity='+(i+1)+(guided?'':'&mode=sandbox')
  const solved=(i:number)=>hasGoal(key+'-activity-'+i)
- const complete=()=>{saveGoal(key+'-activity-'+tab);refresh(v=>v+1)}
+ const complete=()=>{saveGoal(key+'-activity-'+tab);window.dispatchEvent(new Event('lab-progress'));refresh(v=>v+1)}
  useEffect(()=>{window.scrollTo(0,0)},[key,tab])
- const links=<div className="row guide-nav">
-  <a href={tab?url(tab-1):'#/'+lesson}>← {tab?labels[tab-1]:'Review lesson'}</a>
-  <a href={'#/'+lesson}>Return to {name} module</a>
-  <a href={tab+1<labels.length?url(tab+1):'#/'+next}>Next · {labels[tab+1]||nextName} →</a>
- </div>
+ const links=<Steps position={`Activity ${tab+1} of ${labels.length}`}
+ previous={tab?[url(tab-1).slice(1),labels[tab-1]]:['/'+lesson,name]}
+ next={tab+1<labels.length?[url(tab+1).slice(1),labels[tab+1]]:['/'+next,nextName]}/>
  return <Mode.Provider value={{guided,complete}}><div className="vl"><div className="vl-wrap">
-  <div className="row"><a href="#/">← All lessons</a><LabLinks/></div>
+
   <div className="row"><h1>{title}</h1><div className="lab-tabs">
    <button aria-pressed={guided} onClick={()=>guide(true)}>Guided</button>
    <button aria-pressed={!guided} onClick={()=>guide(false)}>Sandbox</button>
    <button onClick={()=>replay(version+1)}>Restart activity</button>
   </div></div>
-  <div className="row"><div className="lab-tabs">{labels.map((label,i)=><a key={label} href={url(i)} aria-current={i===tab?'step':undefined}>{solved(i)?'✓':i+1} · {label}</a>)}</div>
+  <div className="row"><label className="activity-picker">Activity
+   <select value={tab} onChange={e=>window.location.hash=url(+e.target.value)}>{labels.map((label,i)=><option key={label} value={i}>{solved(i)?'✓ ':''}{i+1} · {label}</option>)}</select></label>
+   <div className="lab-tabs activities">{labels.map((label,i)=><a key={label} href={url(i)} aria-current={i===tab?'step':undefined}>{solved(i)?'✓':i+1} · {label}</a>)}</div>
    <small title="Solve at least one challenge in an activity to earn its check">Activities with a solved challenge · {labels.filter((_,i)=>solved(i)).length}/{labels.length}</small></div>
-  {guided&&<div className="guide-intro"><div>{scenario}</div><div><b>Try this first</b> {action}</div></div>}
-  <div className="vl-grid" key={tab+'-'+version}><Active/></div>
+  {guided&&<div className="guide-intro"><div>{scenario}</div><div className="first-action"><b>Try this first</b> {action}</div></div>}
+  <div className="vl-grid" key={tab+'-'+version}><Active/>{guided&&<div className="mobile-action"><b>Try this first</b> {action}</div>}</div>
   {guided&&<div className="guide-recap"><b>Takeaway · {labels[tab]}</b> {summary}</div>}
   {links}
  </div></div></Mode.Provider>

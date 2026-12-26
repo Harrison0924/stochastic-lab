@@ -63,7 +63,7 @@ function Plane({vectors,focus,move}:{vectors:Vec[],focus:Focus,move:(i:number,v:
         </g>
         <circle cx={x} cy={y} r="12" stroke={color} fill={color} fillOpacity=".17"/>
         <text x={x+15} y={y+(i?22:-13)} fill={color} fontWeight="bold" fontSize="19">{name}</text>
-        <circle aria-label={'Drag '+name} cx={x} cy={y} r="21" fill="transparent" style={{touchAction:'none',cursor:'grab'}}
+        <circle aria-label={'Drag '+name} cx={x} cy={y} r="21" stroke="transparent" strokeWidth="28" vectorEffect="non-scaling-stroke" fill="transparent" style={{touchAction:'none',cursor:'grab'}}
           onPointerDown={e=>e.currentTarget.setPointerCapture(e.pointerId)}
           onPointerMove={e=>{if(e.currentTarget.hasPointerCapture(e.pointerId))drag(e,i)}}/>
       </g>

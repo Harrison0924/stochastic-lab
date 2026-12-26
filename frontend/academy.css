@@ -7,7 +7,7 @@ nav a{white-space:normal;line-height:1.4}
 .flow b+b:before{content:'→ ';color:var(--accent)}
 .edge progress{accent-color:var(--accent);max-width:48%}
 .lesson .purpose{font-size:14px;color:var(--accent);font-weight:bold}
-@media(max-width:1080px){nav{display:block;max-height:205px;overflow:auto;white-space:normal}nav summary{margin:4px}nav a{display:inline-flex;padding:6px 10px}}
+
 
 .products table{width:100%;border-collapse:collapse;text-align:left;font-variant-numeric:tabular-nums}
 .products td,.products th{padding:.65rem .3rem;border-bottom:1px solid var(--line)}
@@ -35,7 +35,7 @@ svg[aria-label^="Function line"]{display:block;margin:auto;max-width:520px}
 .eq .frac-line[data-symbol]{cursor:help;outline-offset:5px}
 @media(max-width:760px){.panel{grid-template-columns:repeat(2,minmax(0,1fr))}.layout article>small{order:0}.layout article>button{align-self:stretch}}
 
-@media(max-width:1080px){.shell nav{display:block;white-space:normal}.shell nav details{min-width:0}.shell nav summary{white-space:normal}}
+
 
 .flow [aria-pressed=true]{color:white;background:#13796e}
 .edge progress{transition:width .2s}

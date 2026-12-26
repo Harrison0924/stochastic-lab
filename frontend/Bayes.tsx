@@ -183,7 +183,7 @@ function Puzzles(){
      <text x="20" y={30+j*125} fill="white">{j?'B':'A'} · {n}</text>
      {range(n).map(i=><circle key={i} cx={25+i%30*15} cy={50+Math.floor(i/30)*17+j*125} r="6" fill={(focus==="A"&&!j||focus==="B"&&j)?"#53e4b1":"#ffbf56"}/>)}
     </g>)}
-    {build&&<g><path d="M25 254H465" stroke="#53e4b1" strokeWidth="4"/><circle cx={25+made*11} cy="254" r="16" fill="#53e4b1" {...horizontal(x=>{select("B");move(clamp(Math.round((x-25)/11),0,40))})}/></g>}
+    {build&&<g><path d="M25 254H465" stroke="#53e4b1" strokeWidth="4"/><circle cx={25+made*11} cy="254" r="16" stroke="transparent" vectorEffect="non-scaling-stroke" strokeWidth="30" fill="#53e4b1" {...horizontal(x=>{select("B");move(clamp(Math.round((x-25)/11),0,40))})}/></g>}
    </svg>
    {build&&<><label>Faults in B<input type="range" min="0" max="40" className={focus==='B'?'cue':''} value={made} onChange={e=>{select('B');move(+e.target.value)}}/></label><Bar value={share} label="B’s share of faults"/></>}
   </div>

@@ -27,9 +27,9 @@ function Diagram({cells,active,pick,sun,tokens,flows=false}:{cells:number[],acti
    const flow=(i<2?sun:1-sun)*cells[i]/100
    return <g key={i} role="button" aria-label={names[i]} aria-pressed={active===i} tabIndex={0} style={{cursor:'pointer'}}
     onClick={()=>pick(i)} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(i)}}}>
-    <path d={d} stroke="transparent" strokeWidth="34" fill="none"/>
+    <path d={d} stroke="transparent" vectorEffect="non-scaling-stroke" strokeWidth="36" fill="none"/>
     <path d={d} stroke={color} strokeWidth={active===i?5:3} markerEnd="url(#rain-tip)" fill="none"/>
-    {flows&&flow>0&&<circle r={3+8*Math.sqrt(flow)} fill={colors[i%2]}><animateMotion dur="2s" repeatCount="indefinite" path={d}/></circle>}
+    {flows&&flow>0&&<circle className="moving-flow" r={3+8*Math.sqrt(flow)} fill={colors[i%2]}><animateMotion dur="2s" repeatCount="indefinite" path={d}/></circle>}
     <rect x={x-42} y={y-20} width="84" height="38" rx="9" fill="#0c1929" stroke={color}/>
     <text x={x} y={y+7} fill={color} fontSize="22" textAnchor="middle">{cells[i]}%</text>
    </g>

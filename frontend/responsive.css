@@ -1,0 +1,90 @@
+﻿header {
+ position:sticky; top:0; z-index:10; height:auto; flex-wrap:nowrap;
+ padding:env(safe-area-inset-top) max(8px,env(safe-area-inset-right)) 0 max(8px,env(safe-area-inset-left));
+}
+header button {min-width:44px; min-height:44px; margin:4px 0}
+header button:first-child,header button:last-child {font-size:21px}
+.shell {grid-template-columns:282px minmax(0,1fr);padding-inline:env(safe-area-inset-left) env(safe-area-inset-right);padding-bottom:env(safe-area-inset-bottom)}
+.shell.wide {grid-template-columns:minmax(0,1fr)}
+.shell nav {
+ position:sticky; top:53px; align-self:start; height:calc(100vh - 53px);
+ overflow:auto; overscroll-behavior:contain; padding:0 10px 18px;
+ overflow-wrap:anywhere;scroll-padding-top:110px
+}
+.nav-top {position:sticky;top:0;background:var(--paper);padding:10px 0;z-index:1}
+.nav-top input {width:100%;margin-top:6px;font-size:16px}
+.chapter {border-top:1px solid var(--line)}
+.chapter button {display:flex;align-items:center;gap:8px;width:100%;text-align:left;margin:0;border:none;padding:12px 6px}
+.chapter button small {margin-left:auto}
+.shell nav a {align-items:center;gap:8px}
+.shell nav small {flex:none;opacity:1}
+.shell nav .active {box-shadow:inset 3px 0 var(--accent)}
+.shell nav .resume {color:var(--accent);font-weight:600}
+.drawer {
+ margin:0;padding:0;border:none;border-radius:0;background:var(--paper);color:var(--text);
+ width:min(380px,92vw);max-width:none;max-height:none;height:100vh;height:100dvh
+}
+.drawer::backdrop {background:#06182599}
+.drawer nav {position:static;height:100%;padding:max(4px,env(safe-area-inset-top)) 12px max(18px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+.steps {display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;text-align:center;border-top:1px solid var(--line);padding:16px 0}
+.steps a {padding:10px;flex:1;font-weight:600}
+.shell :is(nav a,nav button,input,select,button,.steps a,summary) {min-height:44px}
+.shell summary {padding-block:10px;margin:0}
+:focus-visible {outline:3px solid #368bd3;outline-offset:2px}
+html {scroll-padding-top:72px}
+.vl-grid>.vl-panel:first-child,.vl-stack>.live-math {top:62px}
+.vl .math-key,.vl button {min-width:44px}
+.activity-picker,.mobile-action {display:none}
+.vl-wrap,.vl-grid,.vl-stack,.vl-panel,.layout>*,.row>*,.shell>.vl {min-width:0}
+.substitution,.live-math .formula,.live-math .numeric {overflow-x:auto}
+@media(max-width:800px){
+ .vl .activities,.first-action {display:none}
+ .activity-picker,.mobile-action {display:block;width:100%}
+ .activity-picker select {display:block;width:100%}
+ .vl-grid {display:flex;flex-direction:column;align-items:stretch}
+ .vl-grid>.vl-stack {display:contents}
+ .vl-grid .live-math {order:-2;position:static;max-height:none}
+ .mobile-action {order:-1;padding:6px}
+ .vl-grid>.vl-panel:first-child {position:static}
+ .vl .guide-intro {display:block;padding:10px}
+ .vl .vl-panel,.vl .live-math {padding:10px}
+ .steps {flex-direction:column;align-items:stretch;gap:4px}
+ .shell input,.shell select {font-size:16px}
+ .shell .panel {padding:10px}
+ .shell .control {min-width:0}
+ .shell .control input[type=range] {margin:0}
+ .shell main,.vl-wrap {overflow-wrap:anywhere}
+ .shell .eq {font-size:21px;padding:12px 6px;overflow-wrap:normal}
+ .shell .eq .katex-display {width:max-content;min-width:100%;margin:0}
+ .shell .eq [data-symbol] {touch-action:manipulation}
+ .shell section,.layout>*,.vl-panel {max-width:100%}
+ .vl .lab-tabs {gap:2px}
+ .vl .lab-tabs button {padding:6px;margin:1px}
+}
+@media(max-width:380px){
+ header strong {font-size:14px}
+ header span {font-size:18px;padding:2px 4px;margin-right:3px}
+ header button {padding:4px}
+ .shell section {padding:10px}
+ .vl .lab-fields {grid-template-columns:100%}
+}
+@media(prefers-reduced-motion:no-preference){
+ .drawer[open] {animation:slide-in .16s ease-out}
+ @keyframes slide-in {from{transform:translateX(-100%)}}
+ .vl-grid {animation:appear .14s ease-out}
+ @keyframes appear {from{opacity:.65}}
+}
+@media(prefers-reduced-motion:reduce){
+ .moving-flow {display:none}
+ .shell * {animation:none!important;transition:none!important}
+}
+
+.symbol-picker {display:none}
+@media(max-width:1080px),(pointer:coarse){
+ .symbol-picker {display:block;width:100%;margin:6px 0}
+}
+#root>div:not(.dark) .shell>.vl {background:var(--bg);color:#193338;color-scheme:light}
+#root>div:not(.dark) .vl .steps button {color:white}
+#root>div:not(.dark) .vl :is(.vl-grid,.guide-recap,.guide-intro) {color:#e8f4ff;color-scheme:dark}
+#root>div:not(.dark) .vl :is(.guide-recap,.mobile-action) {background:#102134;border-radius:10px;padding:12px}
+#root>div:not(.dark) .vl :is(.steps,.activities) a:not([aria-current]) {color:#107569}

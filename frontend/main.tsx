@@ -30,7 +30,7 @@ async function api(path:string,data?:any){
  if(!r.ok)throw Error(v.error||v.detail||'Request failed')
  return v
 }
-import {AcademyVisual,Curriculum,Plane} from './Academy'
+import {AcademyVisual,Plane} from './Academy'
 import './academy.css'
 function PlotView({p,r,index,active}:{p:Plot,r:Run,index:number,active:string}){
  if(String(p.kind)==='plane')return <section><h3>{p.title}</h3><Plane p={p}/><ChartExplanation r={r} index={index}/></section>
@@ -122,7 +122,7 @@ export function Lesson({id,spec,torx,flags,update,saved,refresh,index,initial,to
  <details><summary>Python · reproduce this run</summary><button onClick={()=>navigator.clipboard.writeText(r.code).then(()=>copy(true))}>{copied?'Copied':'Copy Python'}</button><pre>{r.code.split(/(#.*|\b(?:def|return|for|if|else|from|import|in|try|except)\b)/g).map((x,i)=>i%2?<em key={i}>{x}</em>:x)}</pre></details></>}
  <Practice spec={spec}/><section><h3>Recap</h3>{spec.takeaway}<details><summary>References</summary><p>{Object.entries(spec.refs||{}).map(([name,url])=><a key={name} href={String(url)}>{name} · </a>)}</p></details>
  {id==='space'&&<a href="#/atmosphere">Back to the atmospheric capstone</a>}
- <LabEntry id={id}/>{id!=='space'&&next&&<p><a href={'#/'+next.id}>{modules.some(m=>m[0]===id)?'After practice':'Next'} · {next.text[0]}</a> {next.concept}</p>}
+
  {id==='atmosphere'&&<p>Regime selection and sensor conditioning use NumPy. A Torx affine gate could represent a linear Gaussian step. Clipping and event counting need additional logic. <a href="#/space">Optional synthetic TEC exercise</a></p>}<button onClick={()=>update(id,flags^1)}>{flags&1?'✓ Completed':'Mark complete'}</button></section>
  </article><div><section className="panel"><div className="row"><h3>Experiment</h3><button onClick={()=>{set(spec.defaults);run(spec.defaults)}}>Reset</button></div>
  {id==='factors'&&<div className="row"><button onClick={()=>change('order',1-c.order,true)}>Reverse order</button><button onClick={()=>change('depth',3-c.depth,true)}>{c.depth===2?'Remove second factor':'Add second factor'}</button></div>}
@@ -134,7 +134,11 @@ export function Lesson({id,spec,torx,flags,update,saved,refresh,index,initial,to
  {c.seed!=null&&<button disabled={busy} onClick={()=>{let a={...c,seed:Math.floor(Math.random()*1e9)};set(a);run(a)}}>Resample</button>}
  <button disabled={!r||dirty||busy} onClick={async()=>{const name=prompt('Save settings as');if(name)try{await api('scenarios',{name,lesson:id,config:c});refresh()}catch(e){fail(String(e))}}}>Save run</button>
  {Object.entries(saved).filter(([_,v]:any)=>v.lesson===id).map(([name,v]:any)=><div key={name}><button onClick={()=>{const loaded={...spec.defaults,...v.config};set(loaded);run(loaded)}}>↺ {name}</button></div>)}
- </section></div></div></main>
+ </section></div></div>
+ <Steps position={index<0?'Optional exercise':"Lesson "+(index+1)+" of "+total}
+ previous={before?['/'+before[1]+'-lab?activity='+guides[before[1]].length,before[2]+' lab']:previous?['/'+previous.id,previous.text[0]]:id==='space'?['/atmosphere','Capstone']:undefined}
+ next={modules.some(m=>m[0]===id)?['/'+modules.find(m=>m[0]===id)![1]+'-lab','Practice in lab']:next?['/'+next.id,(next.id==='space'?'Optional · ':'')+next.text[0]]:undefined}/>
+ </main>
 }
 const glossary={
  'Dot product':'The dot between two lists tells you to multiply matching numbers and then add those products. [2,3] · [4,5] gives 2 × 4 + 3 × 5 = 23.',
@@ -171,24 +175,27 @@ const glossary={
  'Sample':'A set of results from draws or observations. A measured fraction may differ from the true chance.',
  'Theory':'A prediction calculated from the model, such as the chance of heads on a fair coin.',
  Probability:'A share of possible outcomes, from zero to one, weighted by how likely they are.',Seed:'A starting number that lets you replay a random sequence.',Mean:'The balance point or long-run average.',Variance:'Average squared distance from the mean.',SD:'Standard deviation, the square root of variance.',Kernel:'A rule assigning output probabilities to each input.',Prior:'Belief before using a reading.',Posterior:'Belief after using a reading.',Independent:'Learning one outcome leaves the chances of the other unchanged.',Correlation:'A score from −1 to 1 for linear association. Zero can hide curved dependence.',Gradient:'Slopes describing how a function changes.',Pbit:'A bit whose value is chosen by chance.',Pdit:'A random choice from a fixed list of labels.',Pmode:'A value on a continuous scale that can vary randomly.'}
-function App(){
+import {Navigation,Steps} from './Navigation'
+import './responsive.css'
+function LabPage(){
  const path=useLocation().pathname
  if(path==='/probability-lab')return <Probability/>
  if(path==='/monte-lab')return <Monte/>
  if(path==='/bayes-lab')return <Bayes/>
  if(path==='/markov-lab')return <Markov/>
- return path==='/vector-lab'?<VectorLab/>:<Lessons/>
+ return path==='/vector-lab'?<VectorLab/>:null
 }
-function Lessons(){
- const [data,set]=state<any>(),[progress,save]=state<any>({}),[saved,store]=state({}),[q,search]=state(''),[err,error]=state('')
+function App(){
+ const [data,set]=state<any>(),[progress,save]=state<any>({}),[saved,store]=state({}),[err,error]=state('')
  const path=useLocation().pathname.slice(1)
  const refresh=()=>api('scenarios').then(store)
  useEffect(()=>{Promise.all([api('lessons').then(set),api('progress').then(save),refresh()]).catch(e=>error(String(e)))},[])
  function update(k,v){save({...progress,[k]:v});api('progress',{[k]:v}).catch(e=>error(String(e)))}
+ const lab=modules.some(m=>path===m[1]+"-lab")
+ if(!data&&lab&&err)return <div><div className="shell wide"><LabPage/></div></div>
  if(!data)return <p>{err||'Opening lab…'}</p>
- const keys=Object.keys(data.lessons),registry={...data.lessons,...data.archive},id=Object.hasOwn(registry,path)?path:keys[0],following=keys[keys.indexOf(id)+1]
- return <div className={progress.dark?'dark':''}><header><strong><span>∿</span> Stochastic Lab</strong><button onClick={()=>document.querySelector('dialog')?.showModal()}>Glossary</button><button onClick={()=>update('dark',!progress.dark)}>{progress.dark?'☀ Light':'☾ Dark'}</button></header>
- <dialog><button onClick={()=>document.querySelector('dialog')?.close()}>Close</button><input placeholder="Search glossary" value={q} onChange={e=>search(e.target.value)}/>{Object.entries(glossary).filter(x=>x.join(' ').toLowerCase().includes(q.toLowerCase())).map(([k,v])=><p key={k}><b>{k}</b>　{v}</p>)}</dialog>
- <div className="shell"><Curriculum {...{data,id,progress}}/>{err||<Lesson previous={keys.indexOf(id)>0?{id:keys[keys.indexOf(id)-1],...registry[keys[keys.indexOf(id)-1]]}:undefined} key={id} {...{id,saved,refresh,update}} index={keys.indexOf(id)} total={keys.length} next={following&&{id:following,...registry[following]}} spec={registry[id]} torx={data.torx} flags={progress[id]||0}/>}</div></div>
+ const keys=Object.keys(data.lessons),registry={...data.lessons,...data.archive},id=lab?path:Object.hasOwn(registry,path)?path:keys[0],following=id==='atmosphere'?'space':keys[keys.indexOf(id)+1]
+ return <div className={progress.dark?'dark':''}><Navigation definitions={glossary} {...{data,id,progress}} theme={()=>update('dark',!progress.dark)}>
+ {lab?<LabPage/>:err||<Lesson previous={keys.indexOf(id)>0?{id:keys[keys.indexOf(id)-1],...registry[keys[keys.indexOf(id)-1]]}:undefined} key={id} {...{id,saved,refresh,update}} index={keys.indexOf(id)} total={keys.length} next={following&&{id:following,...registry[following]}} spec={registry[id]} torx={data.torx} flags={progress[id]||0}/>}</Navigation></div>
 }
 if(typeof document!=='undefined')createRoot(document.getElementById('root')!).render(<HashRouter><App/></HashRouter>)

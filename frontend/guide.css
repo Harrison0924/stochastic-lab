@@ -9,7 +9,7 @@ nav a.lab-entry{margin:0 0 8px 14px;border-left:2px solid var(--accent);font-siz
 .vl .live-math{background:#102438;border:1px solid #355269;border-radius:14px;padding:14px;line-height:1.45;overflow-wrap:anywhere}
 .live-math .formula,.live-math .numeric{display:flex;flex-wrap:wrap;align-items:center;gap:3px;white-space:pre-wrap}
 .live-math .numeric{margin:5px 0 9px;font-variant-numeric:tabular-nums}
-.vl button.math-key{padding:3px 6px;min-height:38px;min-width:32px;color:var(--tone);font-size:16px;border:1px solid transparent;background:#172f43}
+.vl button.math-key{padding:3px 6px;min-height:44px;min-width:44px;color:var(--tone);font-size:16px;border:1px solid transparent;background:#172f43}
 .vl .math-key[aria-pressed=true],.vl .math-key:hover{border-color:var(--tone);background:#24394d}
 .live-math strong{color:#ffcb76;font-size:18px}
 .live-math .meaning,.observe{padding-top:8px;color:#c1d6e7}
@@ -22,7 +22,7 @@ nav a.lab-entry{margin:0 0 8px 14px;border-left:2px solid var(--accent);font-siz
 .vl .lab-fields label{padding:4px;margin:0}
 .vl button:focus-visible,.vl a:focus-visible{outline:3px solid #f9d290}
 @media(min-width:736px){.vl-grid>.vl-stack{align-self:stretch}.vl-stack>.live-math{position:sticky;top:6px;z-index:2}.vl-grid>.vl-stack{display:flex;flex-direction:column}.vl-grid>.vl-panel:first-child{position:sticky;top:6px}}
-@media(max-width:950px){.vl button.math-key{font-size:14px;padding:3px}.vl .live-math{padding:10px}.guide-intro{gap:10px;font-size:14px}}
+@media(max-width:950px){.vl button.math-key{font-size:16px;padding:3px}.vl .live-math{padding:10px}.guide-intro{gap:10px;font-size:14px}}
 @media(max-width:735px){.guide-intro{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:no-preference){.changed{animation:emphasis .5s ease-out}@keyframes emphasis{from{background:#38617a;color:white}}}
 .vl h1{font-family:'Segoe UI',sans-serif;letter-spacing:-.03em}
