@@ -1,10 +1,14 @@
+import {Study,MorePractice,Comparison,presets} from './Study'
+const Workshop=React.lazy(()=>import('./Workshop').then(m=>({default:m.Workshop})))
+import {workshops} from './workshops'
+import {useShelf,syncAcademy} from './shelf'
 import {LabEntry} from './Lab'
 import {modules,guides} from './course'
-import {Probability} from './Probability'
-import {Monte} from './Monte'
-import {Bayes} from './Bayes'
-import {Markov} from './Markov'
-import {VectorLab} from './VectorLab'
+const Probability=React.lazy(()=>import('./Probability').then(m=>({default:m.Probability})))
+const Monte=React.lazy(()=>import('./Monte').then(m=>({default:m.Monte})))
+const Bayes=React.lazy(()=>import('./Bayes').then(m=>({default:m.Bayes})))
+const Markov=React.lazy(()=>import('./Markov').then(m=>({default:m.Markov})))
+const VectorLab=React.lazy(()=>import('./VectorLab').then(m=>({default:m.VectorLab})))
 import {Circuit} from './Circuit'
 import {AxisGuide} from './AxisGuide'
 import {MatrixExplorer} from './Pairs'
@@ -26,7 +30,7 @@ const colors=['#167d75','#ed9441','#7084ce','#bf6099','#878e58','#4489bd']
 const fmt=(x:any)=>typeof x==='number'?+x.toFixed(4):x
 async function api(path:string,data?:any){
  const r=await fetch('/api/v1/'+path,data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{})
- const v=await r.json()
+ const v=await r.json().catch(()=>{throw Error('Server unavailable. Check your connection or sign in again.')})
  if(!r.ok)throw Error(v.error||v.detail||'Request failed')
  return v
 }
@@ -75,6 +79,7 @@ function Timeline({r}:{r:Run}){
  })}<circle cx={x} cy={y} r="35" fill={colors[j]}/><text x={x} y={y-3} fill="white" textAnchor="middle">{Object.keys(p.series)[j]}</text><text x={x} y={y+15} fill="white" textAnchor="middle">{(100*Object.values(p.series)[j][i]).toFixed(1)}%</text></g>)}</svg><small>Thicker arrows mean more likely moves. Staying in place is omitted.</small><div className="nodes">{Object.entries(p.series).map(([k,v])=><div key={k} style={{background:'rgba(18,160,145,'+(.08+.5*v[i])+')'}}>{k}<br/>{fmt(v[i])}</div>)}</div><button onClick={()=>toggle(!play)}>{play?'Pause':'Play'}</button><button onClick={()=>set((i+1)%p.x.length)}>Step</button><button onClick={()=>{set(0);toggle(false)}}>Rewind</button><p className="read-chart">Each circle shows a share of possible worlds on day {i}. Arrows use the starting state?s color. Play to redistribute each share using the outgoing probabilities. Increase season to divert more mass toward A during the high phase.</p></section>
 }
 export function Lesson({id,spec,torx,flags,update,saved,refresh,index,initial,total,next,previous}:any){
+ const [pairs,storePair]=useShelf(id)
  const before=modules.find(m=>m[3]===id)
  const [title,goal,,,,,deep]=spec.text
  const [c,set]=state(spec.defaults),[r,result]=state<Run>(initial),[old,pin]=state<Run>(),[busy,wait]=state(false),[error,fail]=state(''),[copied,copy]=state(false)
@@ -82,6 +87,8 @@ export function Lesson({id,spec,torx,flags,update,saved,refresh,index,initial,to
  const pending=React.useRef<ReturnType<typeof setTimeout>|undefined>(undefined)
  const sequence=React.useRef(0)
  function change(key:string,v:any,live=false){
+   sequence.current++
+   wait(false)
    const next={...c,[key]:v}
    set(next)
    clearTimeout(pending.current)
@@ -95,16 +102,28 @@ export function Lesson({id,spec,torx,flags,update,saved,refresh,index,initial,to
  wait(true);fail('')
  try{const data=await api('runs',{lesson:id,config});if(current===sequence.current){result(data);copy(false)}}catch(e){if(current===sequence.current)fail(String(e))}finally{if(current===sequence.current)wait(false)}
  }
+ async function compare(a,b){
+  clearTimeout(pending.current)
+  const current=++sequence.current
+  wait(true);fail('')
+  try{
+   const first=await api('runs',{lesson:id,config:a})
+   if(sequence.current!==current)return
+   const second=await api('runs',{lesson:id,config:b})
+   if(sequence.current===current){pin(first);result(second);set(b)}
+  }catch(e){if(sequence.current===current)fail(String(e))}
+  finally{if(sequence.current===current)wait(false)}
+ }
  useEffect(()=>{run();return ()=>clearTimeout(pending.current)},[])
  const dirty=r&&Object.keys(c).some(k=>JSON.stringify(c[k])!==JSON.stringify(r.config[k]))
  return <main><div className="eyebrow">{index<0?'OPTIONAL EXERCISE':'LESSON '+String(index+1).padStart(2,'0')+' / '+total} · {spec.section} · {spec.engineName}</div>
  <div className="row"><h1>{title}</h1><button onClick={()=>update(id,flags^2)}>{flags&2?'★ Saved':'☆ Bookmark'}</button></div>
  <div className="row">{before?<a href={'#/'+before[1]+'-lab?activity='+guides[before[1]].length}>← Previous · {before[2]} lab</a>:previous&&<a href={'#/'+previous.id}>← {previous.text[0]}</a>}<LabEntry id={id}/></div>
- <p className="lead">{spec.concept}</p>
+ <p className="lead">{spec.concept}</p><Study spec={spec} id={id} c={c} r={dirty?null:r}/>
  {['space','atmosphere'].includes(id)&&<aside>Synthetic observations only · No validated forecasts or safety guidance.</aside>}
  <div className="layout"><article>
  <section className="lesson"><h3>Worked example</h3><p>{spec.example}</p>
- <h3>The rule</h3>
+ <h3 id="calculate">The rule</h3>
  {id==='functions'&&<p>Read f(x) as “the result for input x”. Letters stand for numbers you can change. Writing g and x side by side means g times x. In the taxi example g is the price per mile and b is the starting fee.</p>}
  {id==='vectors'&&<><p>The centered dot in <b>v · w</b> means “take the dot product”. Multiply matching entries, then add the results. A product is the result of multiplying. A weight is the number you multiply by. The letter s stands for the sum, or total.</p>
  <p>In the example, <b>v = [3, 2]</b> lists quantities. <b>w = [2, 1]</b> lists prices in dollars. The small number below a letter is a <b>subscript</b>. It tells you the position. Position 1 is apples. Position 2 is oranges, so <b>w₂ is the price of one orange</b> and v₂ is how many you buy.</p></>}
@@ -115,12 +134,19 @@ export function Lesson({id,spec,torx,flags,update,saved,refresh,index,initial,to
  {id==='atmosphere'&&<details><summary>Model assumptions</summary><p>Start temperature at a normal draw centered on bias in °C, with noise as its standard deviation. The alert observes the starting wet regime once. Hit and false are alert probabilities in wet and dry conditions. Each day, enter and leave control regime changes. Wet conditions lower the temperature and pressure targets and raise humidity. Wind responds to pressure departure. Rain is a separate random event.</p><p>Set hit equal to false to remove the information in the alert. Then vary ρ to correlate the new temperature and humidity shocks. Compare the exact wet chance with simulated frequency. Pin runs at different sample counts to compare their errors and ensemble times.</p></details>}
  { !spec.new&&<details><summary>{id==='space'?'Model assumptions & sensitivity':'More about this calculation'}</summary>{deep}</details>}</section>
 
- {error&&<aside role="alert">{error}</aside>}
+ <div id="visual"/>{busy&&<aside role="status">Computing results… The first native run may take longer while it compiles.</aside>}{error&&<aside role="alert">{error}</aside>}
  {r&&<>{dirty&&<aside>Plots show the previous run. Wait for the update or press Run.</aside>}{id==='markov'&&<Timeline key={JSON.stringify(r.config)} r={r}/>}
- {id==='gates_lab'&&<Circuit key={JSON.stringify(r.config)} r={r}/>}{spec.new&&<AcademyVisual r={r}/>}<Diagram r={r} active={focus.key}/><Results r={r} active={focus.key}/><button onClick={()=>pin(r)}>Pin for comparison</button><button onClick={()=>download(r)}>JSON</button><button onClick={()=>download(r,true)}>CSV</button>
- {old&&<details open><summary>Pinned run</summary><p>{JSON.stringify(old.config)}</p><Results r={old}/><button onClick={()=>pin(undefined)}>Remove</button></details>}
+ {id==='gates_lab'&&<Circuit key={JSON.stringify(r.config)} r={r}/>}{spec.new&&<AcademyVisual r={r}/>}<Diagram r={r} active={focus.key}/><div className={(old?'paired ':'')+(focus.control||focus.related.length?'linked-plots':'')}>{old&&<div><h3>A</h3><Results r={old}/></div>}<div>{old&&<h3>B</h3>}<Results r={r} active={focus.key}/></div></div>
+ <section id="compare"><h3>Compare experiments</h3>
+ <p>Set A in Experiment, pin it, then edit B with the same controls.</p>
+ <button disabled={dirty||busy} onClick={()=>pin(r)}>Pin for comparison</button>
+ {old&&<><button onClick={()=>{set(old.config);run(old.config)}}>Copy A to B</button><button disabled={busy} onClick={()=>compare(old.config,c)}>Run both</button></>}
+ {presets[id]&&<button disabled={busy} onClick={()=>{const [,k,a,b]=presets[id];compare({...spec.defaults,[k]:a},{...spec.defaults,[k]:b})}}>{presets[id][0]}</button>}
+ {pairs.map(({name,value})=><button key={name} onClick={()=>compare(...value as [any,any])}>Open {name}</button>)}
+ {old&&<Comparison a={old} b={r} save={()=>storePair([old.config,r.config])} remove={()=>pin(undefined)}/>}</section><button onClick={()=>download(r)}>JSON</button><button onClick={()=>download(r,true)}>CSV</button>
+ {old&&<details><summary>Pinned run</summary><p>{JSON.stringify(old.config)}</p></details>}
  <details><summary>Python · reproduce this run</summary><button onClick={()=>navigator.clipboard.writeText(r.code).then(()=>copy(true))}>{copied?'Copied':'Copy Python'}</button><pre>{r.code.split(/(#.*|\b(?:def|return|for|if|else|from|import|in|try|except)\b)/g).map((x,i)=>i%2?<em key={i}>{x}</em>:x)}</pre></details></>}
- <Practice spec={spec}/><section><h3>Recap</h3>{spec.takeaway}<details><summary>References</summary><p>{Object.entries(spec.refs||{}).map(([name,url])=><a key={name} href={String(url)}>{name} · </a>)}</p></details>
+ <div id="apply"/><Practice spec={spec} id={id}/><MorePractice spec={spec}/><section><h3>Recap</h3>{spec.takeaway}<details><summary>References</summary><p>{Object.entries(spec.refs||{}).map(([name,url])=><a key={name} href={String(url)}>{name} · </a>)}</p></details>
  {id==='space'&&<a href="#/atmosphere">Back to the atmospheric capstone</a>}
 
  {id==='atmosphere'&&<p>Regime selection and sensor conditioning use NumPy. A Torx affine gate could represent a linear Gaussian step. Clipping and event counting need additional logic. <a href="#/space">Optional synthetic TEC exercise</a></p>}<button onClick={()=>update(id,flags^1)}>{flags&1?'✓ Completed':'Mark complete'}</button></section>
@@ -177,8 +203,11 @@ const glossary={
  Probability:'A share of possible outcomes, from zero to one, weighted by how likely they are.',Seed:'A starting number that lets you replay a random sequence.',Mean:'The balance point or long-run average.',Variance:'Average squared distance from the mean.',SD:'Standard deviation, the square root of variance.',Kernel:'A rule assigning output probabilities to each input.',Prior:'Belief before using a reading.',Posterior:'Belief after using a reading.',Independent:'Learning one outcome leaves the chances of the other unchanged.',Correlation:'A score from −1 to 1 for linear association. Zero can hide curved dependence.',Gradient:'Slopes describing how a function changes.',Pbit:'A bit whose value is chosen by chance.',Pdit:'A random choice from a fixed list of labels.',Pmode:'A value on a continuous scale that can vary randomly.'}
 import {Navigation,Steps} from './Navigation'
 import './responsive.css'
-function LabPage(){
+import './tablet.css'
+function LabPage({data}:any){
  const path=useLocation().pathname
+ const key=path.slice(1,-4)
+ if(workshops[key])return <Workshop key={key} id={key} data={data} request={api}/>
  if(path==='/probability-lab')return <Probability/>
  if(path==='/monte-lab')return <Monte/>
  if(path==='/bayes-lab')return <Bayes/>
@@ -190,12 +219,32 @@ function App(){
  const path=useLocation().pathname.slice(1)
  const refresh=()=>api('scenarios').then(store)
  useEffect(()=>{Promise.all([api('lessons').then(set),api('progress').then(save),refresh()]).catch(e=>error(String(e)))},[])
- function update(k,v){save({...progress,[k]:v});api('progress',{[k]:v}).catch(e=>error(String(e)))}
+ const writes=React.useRef(Promise.resolve())
+ const revision=React.useRef(0)
+ function update(k,v){
+  const bit=(progress[k]||0)^v
+  const current=++revision.current
+  save(prev=>({...prev,[k]:v}))
+  writes.current=writes.current.then(async()=>{
+   const response=await api('progress',k==='dark'?{dark:v}:{[k]:v,_bit:bit})
+   if(current===revision.current&&response.value!=null)save(prev=>({...prev,[k]:response.value}))
+  }).catch(e=>error(String(e)))
+ }
+ useEffect(()=>{
+  if(!data?.sync)return
+  const reload=()=>{
+   const current=revision.current
+   writes.current.then(()=>api('progress')).then(next=>{if(current===revision.current)save(next)}).catch(()=>{})
+  }
+  window.addEventListener('focus',reload)
+  return ()=>window.removeEventListener('focus',reload)
+ },[data])
+ useEffect(()=>{if(data?.sync)return syncAcademy()},[data])
  const lab=modules.some(m=>path===m[1]+"-lab")
- if(!data&&lab&&err)return <div><div className="shell wide"><LabPage/></div></div>
+ if(err)return <main role="alert">{err} <button onClick={()=>location.reload()}>Retry</button></main>
  if(!data)return <p>{err||'Opening lab…'}</p>
- const keys=Object.keys(data.lessons),registry={...data.lessons,...data.archive},id=lab?path:Object.hasOwn(registry,path)?path:keys[0],following=id==='atmosphere'?'space':keys[keys.indexOf(id)+1]
+ const keys=Object.keys(data.lessons),registry={...data.lessons,...data.archive},id=!path?'home':lab?path:Object.hasOwn(registry,path)?path:keys[0],following=id==='atmosphere'?'space':keys[keys.indexOf(id)+1]
  return <div className={progress.dark?'dark':''}><Navigation definitions={glossary} {...{data,id,progress}} theme={()=>update('dark',!progress.dark)}>
- {lab?<LabPage/>:err||<Lesson previous={keys.indexOf(id)>0?{id:keys[keys.indexOf(id)-1],...registry[keys[keys.indexOf(id)-1]]}:undefined} key={id} {...{id,saved,refresh,update}} index={keys.indexOf(id)} total={keys.length} next={following&&{id:following,...registry[following]}} spec={registry[id]} torx={data.torx} flags={progress[id]||0}/>}</Navigation></div>
+ {id==='home'?null:lab?<React.Suspense fallback={<p role="status">Loading activity…</p>}><LabPage data={data}/></React.Suspense>:<Lesson previous={keys.indexOf(id)>0?{id:keys[keys.indexOf(id)-1],...registry[keys[keys.indexOf(id)-1]]}:undefined} key={id} {...{id,saved,refresh,update}} index={keys.indexOf(id)} total={keys.length} next={following&&{id:following,...registry[following]}} spec={registry[id]} torx={data.torx} flags={progress[id]||0}/>}</Navigation></div>
 }
 if(typeof document!=='undefined')createRoot(document.getElementById('root')!).render(<HashRouter><App/></HashRouter>)

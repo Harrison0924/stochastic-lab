@@ -53,6 +53,13 @@ with sync_playwright() as pw:
         check.get_by_label("Prediction").fill(str(answer))
         check.get_by_label("Prediction").press("Enter")
         expect(check.get_by_role("status")).to_contain_text("Correct.")
+        page.get_by_text('Apply · two more challenges').click()
+        expect(check).to_have_count(3)
+        for i, expected in enumerate(spec['transfer'][1::3], 1):
+            item = check.nth(i)
+            item.get_by_label('Prediction').fill(expected.replace('−','-'))
+            item.get_by_label('Prediction').press('Enter')
+            expect(item.get_by_role('status')).to_contain_text('Correct.')
         assert not errors, (key, errors)
         print(key, flush=True)
     browser.close()

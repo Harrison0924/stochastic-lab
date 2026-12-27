@@ -1,5 +1,11 @@
 // Lesson IDs follow the academy sequence. Each activity has a scenario, first action and takeaway.
+import {workshops} from './workshops'
 export const modules=[
+ ['metropolis','sampling','Sampling and MCMC','arrays','Arrays'],
+ ['trees','playground','JAX computational playground','execution','Execution'],
+ ['gates_lab','builder','Probabilistic circuit builder','ising','Ising'],
+ ['maxcut','energy','Energy landscapes and optimization','policy','Policy'],
+ ['benchmark','budget','Monte Carlo simulation budget','atmosphere','Capstone'],
  ['vectors','vector','Vectors','matrices','Matrix operations'],
  ['moments','probability','Probability','conditional','Joint and conditional probability'],
  ['bayes','bayes','Bayesian inference','station','Beta–Bernoulli updating'],
@@ -60,3 +66,5 @@ export const guides:Record<string,string[][]>={
  'A valid model conserves probability. Its long-run behavior depends on which transitions are possible and how often they occur.']
  ]
 }
+
+for(const [key,rows] of Object.entries(workshops))guides[key]=rows.map(row=>row.slice(1,4) as string[])

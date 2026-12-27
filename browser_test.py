@@ -46,6 +46,8 @@ def navigate(page,key):
 def check_learning(page):
     def lesson(key):
         navigate(page,key)
+        page.wait_for_url("**/#/"+key)
+        page.locator('.chapter a[aria-current][href="#/'+key+'"]').wait_for(state="attached")
         page.get_by_text("Read the numbers").wait_for()
     def symbol(key):
         return page.locator('[data-symbol="'+key+'"]').first
@@ -76,7 +78,7 @@ def check_learning(page):
     lesson("factors")
     with page.expect_response("**/runs") as reversed_run:
         page.get_by_text("Reverse order",exact=True).click()
-    assert reversed_run.value.json()["stats"]["Output at zero"]==2
+    assert abs(reversed_run.value.json()["stats"]["Output at zero"]-2)<1e-6, reversed_run.value.json()["config"]
     lesson("rain")
     for key,word in [("E","expected value"),("X","heads count"),("d","flips per trial"),("p","heads probability")]:
         symbol(key).hover()
@@ -125,7 +127,8 @@ def check_learning(page):
 def exercise(page,lessons,version):
     page.on("pageerror",lambda e:errors.append(str(e)))
     page.on("console",lambda m:errors.append(m.text) if m.type=="error" else None)
-    page.goto(base)
+    page.goto(base+'/#/functions')
+    page.locator('.chapter a[aria-current]').wait_for(state='attached')
     for width,height in [(1920,1080),(1440,900),(1024,768),(820,1180),(390,844)]:
         page.set_viewport_size({"width":width,"height":height})
         for key in lessons:
@@ -192,7 +195,7 @@ def exercise(page,lessons,version):
     errors[:]=[e for e in errors if "400 (Bad Request)" not in e]
     page.get_by_role("spinbutton",name="Switch probability",exact=True).fill("0.3")
     if version:
-        page.locator("select").first.select_option("Torx")
+        page.locator(".panel select").first.select_option("Torx")
         page.get_by_role("spinbutton",name="Samples").fill("10000")
         runs=[]
         for seed in [42,42,43]:
@@ -202,7 +205,7 @@ def exercise(page,lessons,version):
             freq=r["charts"][0]["series"]["Sample"][1]
             print(version,seed,r["ms"],freq,abs(freq-.3))
             assert abs(freq-.3)<.03
-            expect(page.locator("article > small")).to_contain_text("Torx")
+            expect(page.locator("article small").filter(has_text="Torx").first).to_contain_text("Torx")
             chart=page.locator(".recharts-wrapper").first
             bars=chart.locator(".recharts-bar-rectangles")
             def height(i):
@@ -222,7 +225,7 @@ def exercise(page,lessons,version):
         for key in ["gaussian","mixture","ising","gradient","benchmark"]:
             navigate(page,key)
             page.get_by_text("Read the numbers").wait_for()
-            page.locator("select").first.select_option("Torx")
+            page.locator(".panel select").first.select_option("Torx")
             assert submit(page)["backend"].startswith("Torx")
     else:print("SKIP native browser exercises: Torx unavailable")
 

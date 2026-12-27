@@ -2,6 +2,25 @@
 
 Follow the sections in order. Notebook references indicate related applications. The engine column identifies the implementation used here.
 
+## Interactive labs
+
+Use the lab immediately after its prerequisite. The numbered lessons retain their original order.
+
+After lesson | Lab route | Activities
+---|---|---
+vectors | `#/vector-lab` | Displacement, alignment and projection
+moments | `#/probability-lab` | Pegs, delivery times and normal curves
+bayes | `#/bayes-lab` | Faults, weather clues and reversed conditions
+markov | `#/markov-lab` | Weather, flows, equilibrium and row checks
+mc | `#/monte-lab` | Area, repeated sampling and trip deadlines
+metropolis | `#/sampling-lab` | Fresh draws, interacting bits, acceptance and burn-in
+trees | `#/playground-lab` | Arrays, vectorization, derivatives, compilation and key reuse
+gates_lab | `#/builder-lab` | Random bits, gates, composition and propagation
+maxcut | `#/energy-lab` | Valleys, descent, annealing, spins and cuts
+benchmark | `#/budget-lab` | Sample counts, errors, stratification and cost
+
+Append `?activity=2&mode=sandbox` to open the second activity in a lab with multiple activities.
+
 ## Mathematical Foundations
 
 Lesson | Prerequisites | Objective | Exercise | Engine | References

@@ -104,6 +104,7 @@ export function InteractiveEquation({id,c,r,spec,onSelect}:any){
  const model=useMemo(()=>spec.new?academyMath(id,valid?c:spec.defaults,valid?r:null,spec):notation(id,valid?c:spec.defaults,valid?r:null),[id,c,r,valid])
  return <div className="interactive-math">
  <small>Explore the symbols · hover, tap or use Tab</small>
+ {id==='functions'&&valid&&<div className="arithmetic">f({c.x}) = ({c.gain} × {c.x}) + ({c.bias})<br/>= {+(c.gain*c.x).toFixed(6)} + ({c.bias})<br/>= {+(c.gain*c.x+c.bias).toFixed(6)}</div>}
  <Expression source={model.tex} model={model} c={c} onSelect={onSelect}/>
  {id==='vectors'&&<details><summary>How to write this for a longer list</summary>
  <p>Σ is the Greek letter sigma. Read it as “add up”. Start at i = 1, multiply the pair at position i and repeat through position n. Here n = 2.</p>

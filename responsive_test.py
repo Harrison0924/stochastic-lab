@@ -3,7 +3,7 @@ import os
 from playwright.sync_api import sync_playwright
 
 url = os.getenv("LAB_TEST_URL", "http://127.0.0.1:18764/")
-sizes = [(320,568),(390,844),(430,932),(768,1024),(1024,768),(1440,900)]
+sizes = [(320,568),(390,844),(430,932),(768,1024),(820,1180),(1024,768),(1180,820),(1366,1024),(1440,900)]
 with sync_playwright() as pw:
     engine = os.getenv("LAB_ENGINE", "chromium")
     browser = getattr(pw, engine).launch(channel=os.getenv("LAB_BROWSER") or None)
@@ -39,7 +39,7 @@ with sync_playwright() as pw:
             chapter.click()
             assert chapter.get_attribute("aria-expanded")=="true"
         links = page.locator(".chapter a").evaluate_all("a=>a.map(x=>x.hash)")
-        assert len(set(links))==74
+        assert len(set(links))==79
         page.locator(".chapter a").last.click()
         page.wait_for_url("**/#/space")
         if mobile:

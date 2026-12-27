@@ -1,5 +1,15 @@
 # Stochastic Lab teaching checklist
 
+## Phase 2 acceptance checks
+
+- Run `tutor_check.py` across the 68 lessons and optional exercise. Verify the original question, its incorrect-answer hint, both added answers, keyboard focus, symbol selection and scrolling.
+- Check the transfer problems in `backend/transfer.txt` and `backend/transfer_more.txt`. Each row holds a scenario, result, explanation, extension, result and hint in that order. Check the denominator, units and independent-draw assumptions before editing answers.
+- In Focus, visit every stage. In Compare, pin A, change a single input, inspect the highlighted delta, save and reopen on a second profile. Replaying a seed should preserve sampled values when the algorithm and inputs match.
+- In each new lab, inspect a symbol, play and pause, change an input, switch modes and check a challenge. Opening a tab earns no credit. Verify a server achievement survives the import of older browser flags.
+- Run `responsive_test.py` in Chromium and WebKit at all listed widths. Run `touch_test.py` for emulated gestures. Physical Safari and installed standalone mode remain manual checks.
+
+## Original inventory checks
+
 Each check records an individual content pass, a default backend run, a rendered lesson and a check of its equation metadata, field labels, chart guides and practice content. The final column gives one concrete experiment to repeat during review. Counts include repeated symbols only once per metadata key in a lesson. Browser coverage and remaining limitations are in [the review](TUTOR_REVIEW.md).
 
 The [original inventory](lesson-baseline.json) preserves the original catalogue, shared renderer and lesson sources. The [current inventory](lesson-inventory.json) gives the terms, linked controls, defaults, steps, plots, examples, checks, hints, solutions and recaps. Numeric controls are recorded as default, minimum, maximum and step. Special controls such as gates and transition tables are in defaults.

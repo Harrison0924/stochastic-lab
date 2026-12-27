@@ -61,5 +61,14 @@ with sync_playwright() as pw:
     assert page.locator(".resume").get_attribute("href")=="#/markov-lab?activity=2"
     page.locator(".resume").tap()
     page.wait_for_url("**/#/markov-lab?activity=2")
+    for width,height in [(768,1024),(820,1180),(1024,768),(1180,820),(1366,1024),(1440,900)]:
+        page.set_viewport_size(dict(width=width,height=height))
+        visit("builder-lab?activity=3")
+        page.locator(".formula button").first.tap()
+        assert page.locator(".meaning").is_visible()
+        tap("Restart activity")
+        tap("Add gate")
+        assert page.locator("select[aria-label^=Gate]").count()==3
+        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
     print("Touch and resume passed")
     browser.close()

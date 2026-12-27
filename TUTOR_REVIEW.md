@@ -2,6 +2,26 @@
 
 The [chapter checklist](TUTOR_CHECKLIST.md) covers all 68 numbered lessons and the optional synthetic ionosphere exercise. The existing lesson identifiers, progress flags, saved scenarios, database schema, simulation engines and export paths remain in place.
 
+## Phase 2 review
+
+The five stages use the same configuration throughout. In focus mode, learners can stop at the current stage. The regular layout keeps the earlier charts, derivations, Python code and exports available. The live formula uses the current experiment, while the two narrated problems have their own stated inputs.
+
+The new sampling activities use finite chains with known targets. At a boundary an outward move proposes the current state. Rejections count as visits. The interacting-bit update chooses a wire at random. A flat trace has undefined correlation. The circuit illustration uses source columns and independently sampled gates. A PNOT changes the left wire. The two-state weather lab instead uses source rows. The three-state lesson multiplies a probability column by a column-stochastic matrix.
+
+The browser optimization model reports the best energy visited per trial, a success fraction within 0.01 of the minimum and a first-trial trace. Both four-vertex problems enumerate 16 assignments. The continuous reference follows from the derivative (x² − 1)(4x − 0.6) and checking the endpoints on [−2,2]. The valleys have heights −0.4 and 0.4. Descent is deterministic at a fixed start. The CPU simulation makes no hardware claim.
+
+The budget activity measures signed error against the exact uniform arrival probability. Its ordinary-sampling intervals use the Wilson formula. It reports standard error for independent ordinary draws only. Equal-width stratification confines uncertainty to at most one slice for this particular cutoff. Changing sample count cannot repair an incorrect distribution. Timings depend on scheduling, timer precision and caches. The JAX loop comparison includes first-call costs. The compilation activity separately times lowering, compilation, first execution and five synchronized repeat calls.
+
+The numerical tests and Playwright checks are regression evidence. They do not establish that every learner will interpret every symbol correctly. A physical iPad, the deployed access controls, native performance on Lightsail and Home Screen installation still need deployment checks.
+
+### Local regression results
+
+The Django suite passed 30 checks. A subsequent focused run also passed the added legacy-settings check for vectors and gates. TypeScript, Vite, the numerical browser-model tests and server rendering passed. The tutor walkthrough accepted all three answers on each of 69 pages. That verifies the grading path against the stored answers, not an independent proof of every worked solution.
+
+The responsive route sweep covered 79 destinations at 320×568, 390×844, 430×932, 768×1024, 820×1180, 1024×768, 1180×820, 1366×1024 and 1440×900 in Edge and Playwright WebKit. Chromium touch emulation exercised dragging and symbol taps. Two isolated browser profiles tested migration, comparison replay and challenge completion against a temporary database. The activity test checked playback and mode changes for all 22 new activities and simulated an unavailable JAX request.
+
+In the native Torx 0.0.3 swap test with 10,000 draws and target 0.3, seed 42 gave 0.2989 on both runs. Seed 43 gave 0.2955. The browser regression also reopened the saved scenario, completion flag, bookmark and theme after restarting the test server.
+
 ## Inventory
 
 [The baseline](lesson-baseline.json) records the original catalog and the renderer, examples, mathematical models and chart sources needed to interpret it. In particular, some old examples and symbols lived only in React. The legacy API formula alone did not identify the expression a student actually saw.

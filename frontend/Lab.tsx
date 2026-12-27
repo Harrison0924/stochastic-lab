@@ -26,7 +26,7 @@ export function Activities({title,items}:{title:string,items:Record<string,React
  const [scenario,action,summary]=guides[key][tab]
  const url=(i:number)=>'#/'+key+'-lab?activity='+(i+1)+(guided?'':'&mode=sandbox')
  const solved=(i:number)=>hasGoal(key+'-activity-'+i)
- const complete=()=>{saveGoal(key+'-activity-'+tab);window.dispatchEvent(new Event('lab-progress'));refresh(v=>v+1)}
+ const complete=()=>{try{localStorage.setItem('academy:last',url(tab).slice(1))}catch{};saveGoal(key+'-activity-'+tab);window.dispatchEvent(new CustomEvent('activity-solved',{detail:url(tab).slice(1)}));window.dispatchEvent(new Event('lab-progress'));refresh(v=>v+1)}
  useEffect(()=>{window.scrollTo(0,0)},[key,tab])
  const links=<Steps position={`Activity ${tab+1} of ${labels.length}`}
  previous={tab?[url(tab-1).slice(1),labels[tab-1]]:['/'+lesson,name]}
@@ -56,7 +56,7 @@ export function Equation({formula,live,result,terms,focus,select,observe}:{formu
    if(!part.startsWith('@')||!terms[id])return <span key={i}>{part}</span>
    const [tex,value,description,color]=terms[id]
    return <button key={i} className="math-key" data-symbol={id} aria-label={(numeric?"Current value ":"Symbol ")+(numeric?value:tex)+" · "+description} aria-pressed={focus===id} title={description}
-    style={{'--tone':color||'#8bdcf5'} as React.CSSProperties} onClick={()=>select(id)}>
+    style={{'--tone':color||'#8bdcf5'} as React.CSSProperties} onFocus={()=>select(id)} onMouseEnter={()=>select(id)} onClick={()=>select(id)}>
     {numeric?<span key={value} className="changed">{value}</span>:<span dangerouslySetInnerHTML={{__html:math(tex)}}/>}
    </button>
   })

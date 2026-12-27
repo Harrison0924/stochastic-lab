@@ -15,6 +15,7 @@ const bundle = await build({
   plugins: [{
     name: 'resolve-render-styles',
     setup(build) {
+      build.onLoad({filter:/trials\.ts$/,namespace:'file'}, args=>args.suffix==='?raw'?{contents:'',loader:'text'}:undefined)
       build.onResolve({filter: /\.css$/}, ({path, resolveDir}) => ({
         path: require.resolve(path, {paths: [resolveDir]})
       }))
@@ -78,7 +79,7 @@ for(const [id,spec] of Object.entries({...lessons,...archive})){
  assert.ok(!/NaN|undefined|Infinity/.test(JSON.stringify(model)),id)
  const charts=initial.charts.map(p=>({title:p.title,type:p.kind,series:Object.keys(p.series)}))
  inventory[id]={chapter:spec.section,title,concept,reading,example,goal,formula,equation:model.tex,extra:model.extra,terms,controls:spec.fields,defaults:c,steps:model.steps,task,charts,question,hint,answer,solution,takeaway,advanced:spec.new?spec.simple:advanced}
- const html=renderToStaticMarkup(createElement(exports.exports.Lesson,{id,spec,index:index++,flags:0,saved:{},initial}))
+ const html=renderToStaticMarkup(createElement(require('react-router-dom').MemoryRouter,null,createElement(exports.exports.Lesson,{id,spec,index:index++,flags:0,saved:{},initial})))
  assert(html.includes('Run experiment') && html.includes('Predict before') && html.includes('Read the numbers'),id)
  const guides=[...html.matchAll(/data-chart-guide="\d+"><strong>.*?<\/strong>(.*?)<\/p>/g)].map(m=>m[1])
  assert.equal(guides.length,charts.length,id)

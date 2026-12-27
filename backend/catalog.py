@@ -52,10 +52,12 @@ def tutor_rows(name):
     lines = Path(__file__).with_name(name + ".txt").read_text(encoding="utf-8-sig").splitlines()
     return {key: values for key, *values in (line.split("|") for line in lines)}
 
+transfer = {**tutor_rows("transfer"), **tutor_rows("transfer_more")}
 stories = tutor_rows("stories")
 practice = tutor_rows("practice")
 reading = tutor_rows("reading")
 for key, row in {**lessons, **archive}.items():
+    row["transfer"] = transfer[key]
     concept, example, hint, takeaway = stories[key]
     question, answer, solution = practice[key]
     row["reading"], row["task"] = reading[key]

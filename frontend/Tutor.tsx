@@ -1,7 +1,19 @@
 import React, {useState} from 'react'
 import {fmt} from './notation'
 
-export function Practice({spec}:any){
+const pitfalls={
+ functions:'The starting fee is paid once. Only the distance charge repeats.',
+ vectors:'Prices belong to specific items. Pair them before adding.',
+ moments:'Correlation has no units. Covariance also depends on both spreads.',
+ bayes:'The condition is a flag. Include false alarms in the group you divide by.',
+ gibbs:'With zero coupling, knowing the neighbor gives no preference for either sign.',
+ compiled:'A larger grid adds more terms, but each term still has the same zero input.',
+ pnot:'Starting at one means only a flip can produce zero. Staying put contributes nothing.',
+ ising:'Two negative signs agree. The minus sign in the energy rule is separate.',
+ losses:'An unpredictable outcome can still have a perfect probability forecast. KL measures the extra penalty.',
+ atmosphere:'Some wet days stay wet. Count those as well as new arrivals from dry days.'
+}
+export function Practice({spec,id}:any){
  const [, , ,question,hint,answer]=spec.text
  const [input,edit]=useState('')
  const [attempts,count]=useState(0)
@@ -24,7 +36,7 @@ export function Practice({spec}:any){
   <div role="status">
    {status==='invalid'&&'Enter a number. Use a decimal for a fraction.'}
    {correct&&<p>Correct. {spec.solution}</p>}
-   {['low','high'].includes(status)&&<p>That is too {status}. {hint} Try again.</p>}
+   {['low','high'].includes(status)&&<p>That is too {status}. {pitfalls[id]} {hint} Try again.</p>}
   </div>
   {attempts>0&&!correct&&<details><summary>Show the full solution</summary>{spec.solution}</details>}
  </section>

@@ -1,5 +1,7 @@
-﻿import {createContext,useContext,useEffect,useRef,useState,type ReactNode} from 'react'
+﻿import {Dashboard} from './Dashboard'
+import {createContext,useContext,useEffect,useRef,useState,type ReactNode} from 'react'
 import {Link,useLocation} from 'react-router-dom'
+import {saveCursor} from './shelf'
 import {modules,guides} from './course'
 
 const Open=createContext(()=>{})
@@ -29,6 +31,18 @@ export function Navigation({data,id,progress,theme,children,definitions}:{defini
  const [search,filter]=useState('')
  const [q,setQ]=useState('')
  const [resume,setResume]=useState(()=>read('stochastic:resume'))
+ const [focus,concentrate]=useState(false)
+ const [status,notify]=useState('')
+ const [recent,remember]=useState(()=>read('academy:last'))
+ useEffect(()=>{
+  function load(){setResume(read('stochastic:resume'));refresh(v=>v+1);notify('Synced');remember(read('academy:last'))}
+  function fail(){notify('Sync unavailable')}
+  const solved=(e:CustomEvent)=>{if(data.sync)saveCursor('academy:last',e.detail)}
+  window.addEventListener('activity-solved',solved)
+  window.addEventListener('academy-loaded',load)
+  window.addEventListener('academy-error',fail)
+  return ()=>{window.removeEventListener('activity-solved',solved);window.removeEventListener('academy-loaded',load);window.removeEventListener('academy-error',fail)}
+ },[])
  const [,refresh]=useState(0)
  const keys=Object.keys(data.lessons)
  const sections=[...new Set<string>(keys.map(k=>data.lessons[k].section))]
@@ -60,7 +74,7 @@ export function Navigation({data,id,progress,theme,children,definitions}:{defini
  useEffect(()=>{
   const media=matchMedia('(max-width:1080px)')
   const change=()=>{close();resize(media.matches)}
-  const saved=()=>refresh(n=>n+1)
+  const saved=()=>{refresh(n=>n+1);remember(read('academy:last'))}
   media.addEventListener('change',change)
   window.addEventListener('lab-progress',saved)
   return ()=>{media.removeEventListener('change',change);window.removeEventListener('lab-progress',saved)}
@@ -74,6 +88,10 @@ export function Navigation({data,id,progress,theme,children,definitions}:{defini
    const path=route.pathname+route.search
    try{localStorage.setItem('stochastic:resume',path)}catch{}
    setResume(path)
+   if(data.sync){
+    const timer=setTimeout(()=>saveCursor('stochastic:resume',path),400)
+    return ()=>clearTimeout(timer)
+   }
   }
  },[route.key,route.pathname,route.search,id])
  useEffect(()=>{
@@ -101,10 +119,15 @@ export function Navigation({data,id,progress,theme,children,definitions}:{defini
  const curriculum=<nav ref={list} id="curriculum" aria-label="Academy curriculum">
   <div className="nav-top">
    <div className="row"><strong>Curriculum</strong>{mobile&&<button onClick={close}>Close</button>}</div>
+   <Link to="/" onClick={close}>Learning dashboard</Link>
    <input type="search" placeholder="Search curriculum" aria-label="Search curriculum" value={search} onChange={e=>{filter(e.target.value);list.current?.scrollTo(0,0)}}/>
   </div>
   {term?<><p role="status">{matches.length} results</p>{matches.map(link)}</>:<>
-   {last&&resume&&<Link title="Saved on this browser" className="resume" to={resume} onClick={close}>Continue learning · {last.title}{resume.includes('activity=')?' · Activity '+new URLSearchParams(resume.split('?')[1]).get('activity'):''}</Link>}
+   {last&&resume&&<Link title={data.sync?"Synced study location":"Saved on this browser"} className="resume" to={resume} onClick={close}>Continue learning · {last.title}{resume.includes('activity=')?' · Activity '+new URLSearchParams(resume.split('?')[1]).get('activity'):''}</Link>}
+   <details><summary>Study record</summary><small>{status||(data.sync?'Connecting':'Lab achievements on this browser')}</small>
+    {recent&&<Link to={recent} onClick={close}>Last completed activity {recent}</Link>}
+    <strong>Bookmarks</strong>{entries.filter(e=>progress[e.key]&2).map(link)}
+   </details>
    {sections.map(title=>{
     const group=entries.filter(e=>e.section===title)
     const lessons=group.filter(e=>/^\d/.test(e.label))
@@ -120,14 +143,15 @@ export function Navigation({data,id,progress,theme,children,definitions}:{defini
  return <Open.Provider value={open}>
   <header>
    <button ref={menu} aria-label="Toggle curriculum" aria-controls="curriculum" aria-expanded={mobile?opened:!hidden} onClick={()=>mobile?open():collapse(!hidden)}>☰</button>
-   <strong><span>∿</span>Stochastic Lab</strong>
+   <strong><Link to="/" aria-label="Learning dashboard"><span>∿</span>Stochastic Lab</Link></strong>
+   <button aria-pressed={focus} onClick={()=>{concentrate(!focus);collapse(!focus)}}>{focus?'Exit focus':'Focus'}</button>
    <button onClick={()=>glossary.current?.showModal()}>Glossary</button>
    <button aria-label="Dark mode" aria-pressed={!!progress.dark} onClick={theme}>{progress.dark?'☀':'☾'}</button>
   </header>
  <dialog aria-label="Glossary" ref={glossary}><button onClick={()=>glossary.current?.close()}>Close</button><input aria-label="Search glossary" placeholder="Search glossary" value={q} onChange={e=>setQ(e.target.value)}/>{Object.entries(definitions).filter(x=>x.join(' ').toLowerCase().includes(q.toLowerCase())).map(([k,v])=><p key={k}><b>{k}</b>　{v}</p>)}</dialog>
-  <div className={'shell'+(mobile||hidden?' wide':'')}>
+  <div className={'shell'+(focus?' focused':'')+(mobile||hidden?' wide':'')}>
    {mobile?<dialog className="drawer" aria-label="Curriculum" ref={dialog} onClose={()=>{show(false);filter('');menu.current?.focus({preventScroll:true})}} onClick={e=>{if(e.target===e.currentTarget)close()}}>{curriculum}</dialog>:!hidden&&curriculum}
-   {children}
+   {id==='home'?<Dashboard {...{entries,sections,progress,last,resume}} status={status||(data.sync?'Connecting':'Local lab records')}/>:children}
   </div>
  </Open.Provider>
 }

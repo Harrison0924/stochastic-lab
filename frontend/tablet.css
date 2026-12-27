@@ -1,0 +1,55 @@
+.stages{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}
+.stages a{background:var(--wash);padding:11px 14px;border-radius:9px;font-weight:600;text-decoration:none}
+main,.workshop,.vl-stack{overflow-wrap:anywhere}
+.shell button{min-width:44px}
+.shell input[type=range]{touch-action:none}
+.paired{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,350px),1fr))}
+.paired>div{min-width:0}
+.spot{box-shadow:inset 3px 0 #ffcc67;padding-left:8px}
+.vl-grid>.workshop:first-child{position:static}
+.workshop svg{display:block;width:100%}
+.focused .eyebrow,.focused .steps,.focused .activities{display:none}
+.focused .activity-picker{display:block}
+@media(max-width:560px){header strong{font-size:0}header strong span{font-size:19px;margin:0}header{gap:3px}}
+@media(orientation:portrait) and (max-width:1080px){
+ .shell .layout,.shell .vl-grid{display:flex;flex-direction:column;align-items:stretch}
+ .layout article,.layout>div,.vl-grid>.vl-stack{display:contents}
+ .shell .layout .panel{order:0;position:static}
+ .shell .layout article>:is(.lesson,aside){order:-1}
+ .shell .layout article>:not(.lesson,aside){order:1}
+ .vl-grid>.vl-panel:first-child,.vl-stack>.live-math{position:static}
+}
+@media(min-width:960px) and (orientation:landscape){.shell .layout{display:grid;grid-template-columns:minmax(0,1fr) 274px}}
+
+
+.linked-plots section:has(svg){box-shadow:inset 4px 0 var(--accent)}
+
+.focused .stages{position:sticky;top:52px;background:var(--bg);z-index:5;padding:4px 0}
+.stages[data-stage=understand] a:nth-child(1),.stages[data-stage=visual] a:nth-child(2),
+.stages[data-stage=calculate] a:nth-child(3),.stages[data-stage=compare] a:nth-child(4),
+.stages[data-stage=apply] a:nth-child(5){background:var(--accent);color:var(--paper)}
+.focused main:has(.stages[data-stage=understand]) .layout article>:not(.lesson,aside),
+.focused main:has(.stages[data-stage=understand]) .panel,
+.focused main:has(.stages[data-stage=understand]) .lesson #calculate,
+.focused main:has(.stages[data-stage=understand]) .lesson #calculate~*,
+.focused main:has(.stages[data-stage=calculate]) .layout article>:not(.lesson,aside),
+.focused main:has(.stages[data-stage=visual]) .layout article>:is(.lesson,#compare,#compare~*),
+.focused main:has(.stages[data-stage=compare]) .layout article>:is(.lesson,#apply,#apply~*),
+.focused main:has(.stages[data-stage=apply]) .layout article>:not(#apply,#apply~*),
+.focused main:has(.stages[data-stage=apply]) .panel{display:none}
+.focused main:has(.stages:is([data-stage=apply],[data-stage=understand])) .layout{grid-template-columns:1fr}
+.focused main :is(#apply,#understand,#calculate,#compare,#visual){scroll-margin-top:110px}
+.arithmetic{font-variant-numeric:tabular-nums;font-size:17px;line-height:1.8}
+
+header strong a{color:inherit;text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
+.dashboard h2{font-size:18px;margin:0 0 12px}
+.dashboard a{display:flex;align-items:center;min-height:44px;font-weight:600;text-decoration:none}
+.dashboard a:hover{text-decoration:underline}
+.dashboard .overview{background:var(--wash)}
+.dashboard .continue{background:var(--accent);color:var(--paper);border-radius:9px;padding:10px 16px}
+.dashboard progress{width:100%;height:10px;accent-color:var(--accent);margin-bottom:12px}
+.dashboard .records{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,348px),1fr));gap:16px}
+.dashboard .records section{margin:0;min-width:0}
+.dashboard .track{display:grid;grid-template-columns:1fr auto;gap:4px 10px}
+.dashboard .track progress{grid-column:1/-1}
+.dashboard .track b{color:var(--text)}

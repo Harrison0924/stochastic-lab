@@ -6,6 +6,22 @@ On this Windows installation double-click **start.bat** to open http://127.0.0.1
 
 The lab uses one SQLite database at backend/lab.sqlite3. Keep the single-user server on loopback. Anyone with local access can read and change its data.
 
+## Interactive academy
+
+Use **Understand**, **Visualize**, **Calculate**, **Compare** and **Apply** to move through a lesson. **Focus** hides the curriculum and shows one stage at a time. Open **Explain another way** for an example, visual instructions, arithmetic or the mathematical rule. The second example doubles as a practice problem, followed by a further challenge. Lab progress is earned by solving a challenge and saving the verified result.
+
+Pin the current run as A. Edit a control for B, keep a shared seed for replay or resample to change the stream. **Run both** refreshes both sets of results. Named comparisons reopen from the original lesson or activity. They store settings and recompute outputs, so elapsed times may differ. The six comparison topics are available in the Gaussian, moments/conditional, Bayes, Monte Carlo, landscape and gate lessons. The browser circuit builder supports exact probability endpoints for demonstrations.
+
+## Lightsail and installation
+
+1. Back up the deployment database with a consistent SQLite backup. Preserve its existing path and environment, including the Django secret and allowed hosts. Build with `npm --prefix frontend run build`. Ship the new frontend and backend together, including both transfer text files. Restart the Python service. No schema migration or replacement database is required for this change.
+2. Keep Django on loopback and require the deployment's single-user login at the reverse proxy. Verify it covers all API paths. The repository has no built-in Django user authentication. The existing unguarded local mode is only for a trusted machine. Never expose it directly.
+3. Follow [the release guide](RELEASE_READINESS.md) before updating the hosted app. On a public hostname the whole application requires loopback proxy access, a private LAB_PROXY_TOKEN and a verified identity matching LAB_OWNER. The proxy must replace X-Lab-Token and X-Lab-User for every request. A token alone no longer grants access. Local development on loopback with neither variable set keeps legacy local storage and disables new server sync.
+4. Serve the Vite assets under `/assets/`, including `academy.webmanifest` as `application/manifest+json` and the three PNG icons. Avoid long immutable caching for those unversioned files. Bypass caches for `/api/`. Use the HTTPS site in Safari and choose Share → Add to Home Screen. Native computations require a live server. There is no service worker or offline API cache.
+5. Open each existing browser with the same origin and profile after enabling sync. Achievement flags and named comparisons merge on load and focus. The original local records remain. Verify **Study record** shows Synced before switching devices. Browser storage belongs to the origin, so an old localhost profile cannot automatically transfer to a different hostname.
+
+The [curriculum map](CURRICULUM_MAP.md) lists all ten labs. Run `node trials-test.mjs` inside frontend for deterministic model checks. Run `python academy_test.py` from the root for temporary-database sync and activity checks. Use `LAB_TEST_URL` for responsive and touch checks and `LAB_URL` for tutor checks against a disposable server. The Chromium touch script uses CDP. Set `LAB_ENGINE=webkit` for the responsive WebKit run and leave LAB_BROWSER unset.
+
 ## Fresh install
 
 Use 64-bit Python 3.13 and Node 22 with npm. Network access is needed once for package installation. On Windows PowerShell run
