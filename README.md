@@ -1,8 +1,14 @@
-# Stochastic Lab 3.0 · Applied Problem Solving Academy
+# Stochastic Lab 4.0 · local development preview
 
-Open **Applied Learning** at the home route. Dispatch supplies, revise the plan after a warning, then test it against synthetic demand and equipment failures. All observations, assumptions and costs in the station project are educational. Continue through equipment inference, native performance comparisons and contract optimization, then tackle the independent reef-clinic challenge. Use **Check decision** to save a feasible plan. **Project notebook** reopens prior stages in a temporary branch. **Save as comparison** keeps one alternate on the same server. **Make primary** swaps the active branch into the primary slot after confirmation.
+Open **Investigate → Visual Mathematical Laboratory** or `#/laboratory` for the synthetic two-pump reliability study. Start with **Population**, predict how an alarm changes the other pump’s risk, then carry the result through repairs and simulated histories. Use **Pin for comparison** before removing the shared shock. **Save version** keeps a branch in the reliability notebook at `#/laboratory?history=1`. Unsaved drafts are temporary. See the [independent educational review](INDEPENDENT_EDUCATIONAL_REVIEW.md) and [visual walkthrough](DEVELOPMENT_PROGRESS.md#reliability-walkthrough).
 
-**Mathematical Reference** at `#/reference` contains the lesson dashboard, bookmarks and optional exercises. **Sandbox** at `#/sandbox` opens free exploration. Existing lesson and lab links still work, including `#/station` for Beta–Bernoulli updating. See the [applied learning roadmap](APPLIED_LEARNING_ROADMAP.md) for model assumptions, extension scope and tests.
+**Learn** starts a twelve-chapter journey. Use the concept map to inspect dependencies or go directly to a transfer problem. **Investigate** opens the synthetic station project and its independent reef-clinic challenge. **Notebook** shows checked discoveries, progress and project decisions. **Reference** retains the full 3.0 catalog, legacy exercises and bookmarks. The independent sandbox remains at #/sandbox.
+
+The redesign has not been released. Read [development progress](DEVELOPMENT_PROGRESS.md), [the audit](REDESIGN_AUDIT.md), [curriculum architecture](CURRICULUM_ARCHITECTURE.md), [learning objectives](LEARNING_OBJECTIVES.md), [mathematical validation](MATHEMATICAL_VALIDATION.md) and [native readiness](NATIVE_ENGINE_READINESS.md).
+
+For a quick review, open #/learn?chapter=conditioning. Keep only the warning groups and select the storm overlap. Compare changing evidence in the next chapter, advance the weather forecast and classify a possible delivery. Inspect the saved result in Notebook. See [the warning investigation](docs/learning/conditioning.png), [forecast](docs/learning/forecast.png) and [circuit](docs/learning/circuit.png).
+
+The station timeline retains the 3.0 decision records. Save an alternate replay explicitly to keep it. See [the project model](APPLIED_LEARNING_ROADMAP.md) for assumptions and [the reference inventory](CURRICULUM_MAP.md) for the original lessons.
 
 See the [teaching review](TUTOR_REVIEW.md), [lesson checklist](TUTOR_CHECKLIST.md) and [curriculum map](CURRICULUM_MAP.md) for the current lesson structure, exercises and validation results.
 
@@ -16,11 +22,17 @@ Use **Understand**, **Visualize**, **Calculate**, **Compare** and **Apply** to m
 
 Pin the current run as A. Edit a control for B, keep a shared seed for replay or resample to change the stream. **Run both** refreshes both sets of results. Named comparisons reopen from the original lesson or activity. They store settings and recompute outputs, so elapsed times may differ. The six comparison topics are available in the Gaussian, moments/conditional, Bayes, Monte Carlo, landscape and gate lessons. The browser circuit builder supports exact probability endpoints for demonstrations.
 
-## Lightsail and installation
+## Release instructions for the owner
+
+This workspace is a local candidate. Before any deployment obtain explicit owner approval, resolve or formally triage the dependency advisories in RELEASE_READINESS.md and finish the physical-device checklist. Retain the currently working /srv/stochastic-lab/venv-phase2/bin/python environment. Do not reinstall JAX or Torx as part of a frontend release. Keep the current SQLite path, Waitress limits, systemd unit, Nginx owner boundary, TLS settings and NOVA services intact.
+
+After approval only, take a consistent SQLite backup, verify restoration separately, retain the current application files for rollback, build the reviewed source and release matched frontend assets and backend code. No new database schema is needed. Confirm unauthenticated and wrong-owner rejection for learning and readiness as well as all prior endpoints. Verify legacy progress and one disposable chapter record. Test the native checks sequentially while observing host memory and service latency. Stop on resource pressure or authentication regression. Roll back the matched code and assets without discarding newer owner data. The 3.0 code ignores the extra chapter records.
+
+## Lightsail and installation after approval
 
 1. Back up the deployment database with a consistent SQLite backup. Preserve its existing path and environment, including the Django secret and allowed hosts. Build with `npm --prefix frontend run build`. Ship the new frontend and backend together, including both transfer text files. Restart the Python service. No schema migration or replacement database is required for this change.
 2. Keep Django on loopback and require the deployment's single-user login at the reverse proxy. Verify it covers all API paths. The repository has no built-in Django user authentication. The existing unguarded local mode is only for a trusted machine. Never expose it directly.
-3. Follow [the release guide](RELEASE_READINESS.md) before updating the hosted app. On a public hostname the whole application requires loopback proxy access, a private LAB_PROXY_TOKEN and a verified identity matching LAB_OWNER. The proxy must replace X-Lab-Token and X-Lab-User for every request. A token alone no longer grants access. Local development on loopback with neither variable set keeps legacy local storage and disables new server sync.
+3. Follow [the release guide](RELEASE_READINESS.md) before updating the hosted app. On a public hostname the whole application requires loopback proxy access, a private LAB_PROXY_TOKEN and a verified identity matching LAB_OWNER. The proxy must replace X-Lab-Token and X-Lab-User for every request. A token alone no longer grants access. Local development on loopback with neither variable set keeps legacy achievements local. Station and chapter records still use the local Django database.
 4. Serve the Vite assets under `/assets/`, including `academy.webmanifest` as `application/manifest+json` and the three PNG icons. Avoid long immutable caching for those unversioned files. Bypass caches for `/api/`. Use the HTTPS site in Safari and choose Share → Add to Home Screen. Native computations require a live server. There is no service worker or offline API cache.
 5. Open each existing browser with the same origin and profile after enabling sync. Achievement flags and named comparisons merge on load and focus. The original local records remain. Verify **Study record** shows Synced before switching devices. Browser storage belongs to the origin, so an old localhost profile cannot automatically transfer to a different hostname.
 

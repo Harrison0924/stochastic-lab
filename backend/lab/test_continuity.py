@@ -45,7 +45,7 @@ class Academy(TestCase):
     def test_private_union(self):
         url = "/api/v1/achievements"
         headers = {"HTTP_X_LAB_TOKEN": "x"*40,"HTTP_X_LAB_USER":"owner"}
-        for endpoint in ("progress","scenarios","achievements","runs","lessons","station","station-benchmark"):
+        for endpoint in ("progress","scenarios","achievements","runs","lessons","station","station-benchmark","learning","readiness","equipment","equipment-compute"):
             for change in ({"HTTP_X_LAB_USER":"other"},{"HTTP_X_LAB_USER":""},{"HTTP_X_LAB_TOKEN":"invalid"},{"REMOTE_ADDR":"192.0.2.1"}):
                 for method in (self.client.get,self.client.post):
                     self.assertEqual(method("/api/v1/"+endpoint,**{**headers,**change}).status_code,403)

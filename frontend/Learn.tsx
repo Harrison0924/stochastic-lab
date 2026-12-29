@@ -1,0 +1,91 @@
+import {computing} from './Computing'
+import {practice} from './PracticePath'
+import {useEffect,useRef,useState} from 'react'
+import {Link,useLocation} from 'react-router-dom'
+import {chapters,Chapter,Concept} from './curriculum'
+import './station.css'
+import {core} from './Discovery'
+import type {Plan} from './stationModel'
+
+type Event='visited'|'applied'|'transfer'
+export type ExerciseProps={plans:Plan[],unit:Chapter,complete:(note?:string)=>void,api:(path:string,body?:unknown)=>Promise<any>}
+export const workspace:Record<string,number>={foundations:0,distributions:0,conditioning:1,inference:1,processes:2,simulation:3,chains:4,energy:5,compute:6,circuits:7,decisions:8,capstone:8}
+const address=(id:Concept)=>'/learn?chapter='+id
+function Transfer({unit,pass}:{unit:Chapter,pass:()=>void}){
+ const [choice,set]=useState(-1),[hint,reveal]=useState(0)
+ const [question,a,b,correct,why]=unit.transfer
+ return <section><h3>Try a different setting</h3><p>{question}</p>
+ {[a,b].map((label,k)=><button key={k} className="dispatch" aria-pressed={choice===k} onClick={()=>{set(k);if(k===correct)pass()}}>{label}</button>)}
+ {choice>=0&&<p role="status">{choice===correct?'That follows. '+why:'Reconsider the assumption. '+why}</p>}
+ {choice!==correct&&<><button disabled={hint===2} onClick={()=>reveal(hint+1)}>Hint {hint}/2</button>
+ {hint>0&&<p>{unit.misconception}</p>}{hint>1&&<p>{unit.alternative}</p>}</>}
+ </section>
+}
+export default function Learn({api,data}){
+ const route=useLocation()
+ const target=new URLSearchParams(route.search).get('chapter')
+ const [history,set]=useState<string[]>([]),[resume,restore]=useState<string>(),[error,warn]=useState('')
+ const [plans,store]=useState<Plan[]>([])
+ const map=useRef<HTMLDetailsElement>(null)
+ const writes=useRef(Promise.resolve())
+ useEffect(()=>{
+ let live=true
+ async function load(){
+ try{
+ await writes.current
+ const [state,book]=await Promise.all([api('learning'),api('station')])
+ if(live){set(old=>[...new Set([...old,...state.events])]);store(book.plans);restore(old=>old||state.cursor||chapters[0].id)}
+ }catch{if(live){restore(chapters[0].id);warn('Cannot sync learning history. Browser activities remain available.')}}
+ }
+ load()
+ window.addEventListener('focus',load)
+ return ()=>{live=false;window.removeEventListener('focus',load)}
+ },[])
+ const unit=chapters.find(u=>u.id===(target||resume))||chapters[0]
+ const Exercise={...core,...practice,...computing}[unit.id]
+ const index=chapters.indexOf(unit),next=chapters[index+1]
+ const has=(u:Chapter,event:Event)=>history.includes(u.id+'/'+event)
+ function mark(event:Event,note?:string){
+ if(event==='transfer'&&has(unit,event))return
+ writes.current=writes.current.then(async()=>{
+ const state=await api('learning',{id:unit.id,event,note})
+ set(old=>[...new Set([...old,...state.events])]);warn('')
+ }).catch(()=>warn('Progress could not be saved. Reconnect and retry this step.'))
+ }
+ useEffect(()=>{if(resume){map.current?.removeAttribute('open');mark('visited');window.scrollTo(0,0)}},[unit.id,!!resume])
+ useEffect(()=>{if(unit.id==='capstone'&&plans.length===9&&!has(unit,'applied'))mark('applied')},[unit.id,plans.length])
+ if(!resume)return <main>Opening your study record…</main>
+ const record=(u:Chapter)=>['visited','applied','transfer'].filter((e:Event)=>has(u,e)).join(' · ')||'Ready'
+ return <main className="station journey">
+ <div className="chapter-picker"><label>Chapter <select aria-label="Chapter" value={unit.id} onChange={e=>window.location.hash='/learn?chapter='+e.target.value}>
+ {chapters.map((u,k)=><option key={u.id} value={u.id}>{k+1}. {u.title}</option>)}</select></label>
+ <details ref={map}><summary>Concept map</summary><div className="concept-map">
+ {chapters.map((u,k)=><Link key={u.id} aria-current={unit===u?'step':undefined} to={address(u.id)} onClick={()=>map.current?.removeAttribute('open')}>
+ <small>{u.requires.length?'From '+u.requires.map(id=>chapters.findIndex(v=>v.id===id)+1).join(' + ')+' →':'Start here'}</small>
+ <b>{k+1} · {u.title}</b><span>{record(u)}</span></Link>)}</div></details></div>
+ {error&&<p role="alert">{error}</p>}
+ <div key={unit.id}>
+ <small>CHAPTER {index+1} OF 12　 /　 {record(unit)}</small>
+ <h1>{unit.title}</h1>
+ <p className="aim">{unit.objective}</p>
+ <p>{unit.problem}</p><small>Synthetic teaching example</small>
+ <details><summary>Review prerequisites or demonstrate understanding</summary>
+ {unit.requires.map(id=>{const u=chapters.find(x=>x.id===id);return <p key={id}><Link to={address(id)}>{u.title}</Link> · {u.intuition}</p>})}
+ <p>Already comfortable? Try the transfer question below. Choose any chapter in the map without repeating foundational exercises.</p></details>
+ <p>{unit.intuition}</p>
+ {unit.id==='processes'&&<details><summary>Matrix convention in the reference</summary>This chapter uses a row of probabilities times a matrix. The three-state reference stores starting states in columns and multiplies a column vector. Transpose both objects to translate conventions.</details>}
+ <Link className="labJump" to={'/laboratory?view='+workspace[unit.id]}>Visual laboratory · investigate equipment reliability →</Link>
+ <h2>{unit.investigation}</h2>
+ {Exercise&&<Exercise {...{plans,unit,api}} complete={note=>mark('applied',note)}/>}
+ <details><summary>Walk through the mathematics</summary><p>{unit.math}</p></details>
+ <details><summary>Show a simpler example</summary><p>{unit.worked}</p></details>
+ <details><summary>Explain another way</summary><p>{unit.alternative}</p></details>
+ <section><h3>{unit.stage===9?'Reef clinic':'Station dispatch'} · synthetic data</h3>
+ <p>{plans.length>=unit.stage?'Your decision is saved. Inspect it or replay on a protected branch.':plans.length+1<unit.stage?'Earlier dispatch choices are needed for this application. The project resumes at your next unsolved decision.':'Use the model to make a decision.'}</p>
+ <Link to={'/investigate?stage='+unit.stage+'&from='+unit.id}>Open project →</Link></section>
+ <Transfer unit={unit} pass={()=>mark('transfer')}/>
+ <p>{unit.connection}</p>
+ {next?<Link className="forward" to={address(next.id)}>Continue to {next.title} →</Link>:<Link to="/notebook">Review the project notebook</Link>}
+ <details><summary>Reference and implementation</summary><p>{unit.source}</p>{unit.refs.map(id=><Link className="booklink" key={id} to={'/'+id}>{(data.lessons[id]||data.archive[id])?.text[0]||id}</Link>)}</details>
+ </div></main>
+}

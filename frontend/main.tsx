@@ -1,4 +1,4 @@
-import {Study,MorePractice,Comparison,presets} from './Study'
+﻿import {Study,MorePractice,Comparison,presets} from './Study'
 const Workshop=React.lazy(()=>import('./Workshop').then(m=>({default:m.Workshop})))
 import {workshops} from './workshops'
 import {useShelf,syncAcademy} from './shelf'
@@ -21,6 +21,7 @@ import {ResponsiveContainer,ComposedChart,Area,Bar,Cell,ReferenceLine,ReferenceA
 import {InteractiveEquation} from './InteractiveMath'
 import {ChartExplanation,MatrixNote} from './ChartExplanation'
 import './style.css'
+import './journey.css'
 import {Diagram,Tutorial} from './Teaching'
 
 type Plot={title:string,x:(string|number)[],kind:string,series:Record<string,number[]>}
@@ -214,6 +215,8 @@ function LabPage({data}:any){
  if(path==='/markov-lab')return <Markov/>
  return path==='/vector-lab'?<VectorLab/>:null
 }
+const Equipment=React.lazy(()=>import('./PumpLab'))
+const Learn=React.lazy(()=>import('./Learn'))
 const Station=React.lazy(()=>import('./Station'))
 function App(){
  const [data,set]=state<any>(),[progress,save]=state<any>({}),[saved,store]=state({}),[err,error]=state('')
@@ -244,8 +247,8 @@ function App(){
  const lab=modules.some(m=>path===m[1]+"-lab")
  if(err)return <main role="alert">{err} <button onClick={()=>location.reload()}>Retry</button></main>
  if(!data)return <p>{err||'Opening lab…'}</p>
- const keys=Object.keys(data.lessons),registry={...data.lessons,...data.archive},id=path==='reference'?'home':!path||path==='sandbox'?'applied-project':lab?path:Object.hasOwn(registry,path)?path:keys[0],following=id==='atmosphere'?'space':keys[keys.indexOf(id)+1]
+ const keys=Object.keys(data.lessons),registry={...data.lessons,...data.archive},id=path==='laboratory'?'equipment':path==='reference'?'home':!path||path==='learn'?'journey':['investigate','notebook','sandbox'].includes(path)?'applied-project':lab?path:Object.hasOwn(registry,path)?path:keys[0],following=id==='atmosphere'?'space':keys[keys.indexOf(id)+1]
  return <div className={progress.dark?'dark':''}><Navigation definitions={glossary} {...{data,id,progress}} theme={()=>update('dark',!progress.dark)}>
- {id==='applied-project'?<React.Suspense fallback="Opening project..."><Station api={api} sandbox={path==='sandbox'}/></React.Suspense>:id==='home'?null:lab?<React.Suspense fallback={<p role="status">Loading activity…</p>}><LabPage data={data}/></React.Suspense>:<Lesson previous={keys.indexOf(id)>0?{id:keys[keys.indexOf(id)-1],...registry[keys[keys.indexOf(id)-1]]}:undefined} key={id} {...{id,saved,refresh,update}} index={keys.indexOf(id)} total={keys.length} next={following&&{id:following,...registry[following]}} spec={registry[id]} torx={data.torx} flags={progress[id]||0}/>}</Navigation></div>
+ {id==='equipment'?<React.Suspense fallback='Opening laboratory'><Equipment api={api}/></React.Suspense>:id==='journey'?<React.Suspense fallback="Opening chapters..."><Learn api={api} data={data}/></React.Suspense>:id==='applied-project'?<React.Suspense fallback="Opening project..."><Station key={path+window.location.hash} api={api} sandbox={path==='sandbox'}/></React.Suspense>:id==='home'?null:lab?<React.Suspense fallback={<p role="status">Loading activity…</p>}><LabPage data={data}/></React.Suspense>:<Lesson previous={keys.indexOf(id)>0?{id:keys[keys.indexOf(id)-1],...registry[keys[keys.indexOf(id)-1]]}:undefined} key={id} {...{id,saved,refresh,update}} index={keys.indexOf(id)} total={keys.length} next={following&&{id:following,...registry[following]}} spec={registry[id]} torx={data.torx} flags={progress[id]||0}/>}</Navigation></div>
 }
 if(typeof document!=='undefined')createRoot(document.getElementById('root')!).render(<HashRouter><App/></HashRouter>)

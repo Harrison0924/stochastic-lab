@@ -1,6 +1,8 @@
 # Stochastic Lab release readiness
 
-**Decision — hold production rollout until the owner authentication path, service configuration and rollback backup are verified.** This is a local review. No remote update, production request, push or service change was made. The working tree includes uncommitted Phase 2 files. A pull on Lightsail cannot deliver them until the reviewed release has been committed and published separately.
+**4.0 decision — hold for review and explicit owner approval.** Production remains on the owner-reported 3.0 deployment. No production probe or configuration change was performed. Keep the existing phase2 Python environment. Verify the new learning and readiness endpoints through the existing owner boundary, the checked backup and a matched code rollback before release.
+
+The following advisory inventory is carried forward from the 3.0 audit of the unchanged dependency locks. No fresh audit was performed during this pass. The remaining physical-device and educational checks are listed in [development progress](DEVELOPMENT_PROGRESS.md). Historical rollout notes below describe earlier phases.
 
 ## Advanced applied learning review · 2026-12-29
 

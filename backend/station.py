@@ -111,3 +111,30 @@ def benchmark(plan, size):
     if len({r["count"] for r in runs.values()}) != 1:
         raise ValueError("Inconsistent counts")
     return dict(runs=runs,trace=trace,compile=compile_ms,platform=jax.default_backend())
+
+CHAPTERS = ("foundations","distributions","conditioning","inference","processes","simulation",
+            "chains","energy","compute","circuits","decisions","capstone")
+
+
+def learning(request):
+    """Independent, monotone owner milestones keep concurrent device writes additive."""
+    if request.method == "POST":
+        if not 0 < int(request.META.get("CONTENT_LENGTH") or 0) < 1024:
+            raise ValidationError("Invalid learning event")
+        body = request.data
+        if not isinstance(body,dict) or body.get("id") not in CHAPTERS or body.get("event") not in ("visited","applied","transfer"):
+            raise ValidationError("Unknown milestone")
+        key = "learn4/"+body["id"]+"/"+body["event"]
+        note = body.get("note","")
+        if not isinstance(note,str) or len(note)>280 or note and body["event"]!="applied":
+            raise ValidationError("Invalid observation")
+        if note:
+            Record.objects.update_or_create(name=key,defaults={"data":note})
+        else:
+            Record.objects.get_or_create(name=key,defaults={"data":1})
+        # A separate cursor lets the owner revisit an earlier chapter.
+        Record.objects.update_or_create(name="learn4-cursor",defaults={"data":body["id"]})
+    rows = list(Record.objects.filter(name__startswith="learn4/").values_list("name","data"))
+    cursor = Record.objects.filter(name="learn4-cursor").values_list("data",flat=True).first()
+    return JsonResponse({"events":[k[7:] for k,_ in rows],"cursor":cursor,
+                         "notes":{k.split("/")[1]:v for k,v in rows if isinstance(v,str)}})

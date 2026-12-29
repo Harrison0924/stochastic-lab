@@ -1,34 +1,12 @@
-"""Run from the repository root after building frontend/dist."""
-import os
-import sys
-from tempfile import TemporaryDirectory
-from threading import Thread
-from pathlib import Path
-from wsgiref.simple_server import make_server, WSGIRequestHandler
-from django.core.wsgi import get_wsgi_application
-from django.core.management import call_command
-from playwright.sync_api import sync_playwright, expect
+from learning_server import url, server, sync_playwright, expect
 
-class Quiet(WSGIRequestHandler):
-    def log_message(self,*args):
-        pass
-
-sys.path.insert(0,str(Path("backend").resolve()))
-tmp = TemporaryDirectory(ignore_cleanup_errors=True)
-os.environ.update(DJANGO_SETTINGS_MODULE="settings",LAB_TEST_DATABASE=str(Path(tmp.name)/"test.sqlite3"),
-                  LAB_PROXY_TOKEN="",LAB_OWNER="",DJANGO_ALLOWED_HOSTS="127.0.0.1")
-application=get_wsgi_application()
-call_command("migrate",verbosity=0)
-server=make_server("127.0.0.1",0,application,handler_class=Quiet)
-Thread(target=server.serve_forever,daemon=True).start()
-url=f"http://127.0.0.1:{server.server_port}/"
 with sync_playwright() as pw:
     browser = pw.webkit.launch()
     page = browser.new_page(has_touch=True, viewport={"width":1024,"height":768})
     page.set_default_timeout(4000)
     page.on("pageerror",lambda e:print(e))
     assert page.request.get(url+"api/v1/station").json()["plans"] == []
-    page.goto(url)
+    page.goto(url+"#/investigate")
     root = page.locator("main.station")
 
     def tap(s):
@@ -106,7 +84,7 @@ with sync_playwright() as pw:
     page.reload()
     expect(root).to_contain_text("8/8 saved + capstone")
     other = browser.new_page(has_touch=True,viewport={"width":768,"height":1024})
-    other.goto(url)
+    other.goto(url+"#/investigate")
     expect(other.locator("main")).to_contain_text("Project complete")
     assert other.evaluate("document.documentElement.scrollWidth<=innerWidth")
     data=page.request.get(url+"api/v1/station").json()

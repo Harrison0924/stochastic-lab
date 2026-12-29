@@ -1,0 +1,111 @@
+import {useEffect,useState} from 'react'
+import {Link} from 'react-router-dom'
+import type {ExerciseProps} from './Learn'
+import {Bars,Verify} from './Discovery'
+import {flip} from './explorationMath'
+import {pct} from './advanced'
+import {randomStream} from './trials'
+
+export function Readiness({api}:{api:ExerciseProps['api']}){
+ const [report,show]=useState<Record<string,any>>({}),[pending,wait]=useState('')
+ const working=Object.values(report).some(v=>['Initializing','Compiling'].includes(v?.state))
+ useEffect(()=>{
+ let live=true
+ async function refresh(){
+  try{
+   const data=await api('readiness')
+   if(!live)return
+   show(old=>{
+    for(const k of Object.keys(data)){
+     if(data[k].state==='Unchecked'&&['Busy','Connection unavailable'].includes(old[k]?.state))data[k]=old[k]
+    }
+    return data
+   })
+  }catch{if(live)show({error:true})}
+ }
+ if(!pending&&!working)refresh()
+ const timer=pending||working?setInterval(refresh,1500):undefined
+ return ()=>{live=false;clearInterval(timer)}
+ },[pending,working])
+ async function probe(engine:string){
+ wait(engine)
+ show(old=>({...old,[engine]:{state:'Initializing'}}))
+ try{
+ const r=await api('readiness',{engine})
+ show(old=>({...old,error:false,[engine]:r}))
+ }catch{show(old=>({...old,[engine]:{state:'Connection unavailable'}}))}
+ finally{wait('')}
+ }
+ return <section><h3>Execution checks · server CPU</h3>
+ <p>Run a small example on demand. Successful checks are cached for ten minutes. Each engine is checked separately. The browser models above run without these checks.</p>
+ {['NumPy','JAX','Torx'].map(name=>{
+ const v=report[name]
+ return <div className="probe" key={name}><button disabled={!!pending} onClick={()=>probe(name)}>Test {name}</button>
+ <span role="status">{report.error?'Connection unavailable':v?.state||'Unchecked'}</span>
+ {v?.storm!=null&&<span>Row times kernel · {pct(v.storm)} storm</span>}
+ {v?.slope!=null&&<span>JIT value and gradient at 75% reserve · ${v.loss} and slope {v.slope}</span>}
+ {v?.ones!=null&&<span>Two independent 20% flips of zero · {v.ones}/{v.draws} ones vs exact 32% · seed {v.seed}</span>}</div>
+ })}
+ </section>
+}
+function Compute({complete,plans,api}:ExerciseProps){
+ const [key,seed]=useState(43),[node,inspect]=useState(0),[edited,change]=useState(false),[answer,choose]=useState(-1)
+ const rand=randomStream(key)
+ const rows=Array.from({length:3},()=>Array.from({length:4},()=>Math.floor(rand()*100)/100))
+ const uptime=(plans[4]?.uptime||96)/100
+ const original=rows[0][2]
+ if(edited)rows[0][2]=.99
+ const mask=rows.map(row=>row[2]<uptime)
+ const count=mask.filter(Boolean).length
+ const nodes=['Rows [3,4]','Uptime [3]','Compare [3]','Sum []']
+ const code=['u = random.uniform(key, (3, 4))','equipment = u[:, 2]','ok = equipment < uptime','total = jnp.sum(ok)']
+ return <><div className="bench"><section>
+ <h3>Follow one part of the station event</h3>
+ <p>Each row is one future. Columns represent weather, speed, equipment and demand draws. These rounded browser draws illustrate shapes. JAX uses its own generator.</p>
+ <button onClick={()=>{seed(43);change(false)}}>Replay key 43</button>
+ <button onClick={()=>{seed(key+1);change(false)}}>New stream</button>
+ <p>Seed {key}. In JAX reuse a key to reproduce an array. Use random.split(key) for distinct subkeys.</p>
+ <table><thead><tr>{['Sky','Speed','Gear','Load'].map(h=><th key={h}>{h}</th>)}</tr></thead>
+ <tbody>{rows.map((row,i)=><tr key={i}>{row.map((v,k)=><td key={k}>{k===2?<button aria-pressed={node===1} onClick={()=>inspect(1)}>{v.toFixed(2)}</button>:v.toFixed(2)}</td>)}</tr>)}</tbody></table>
+ <button aria-pressed={edited} onClick={()=>change(!edited)}>Replace first gear draw with 0.99</button>
+ <p>u.at[0,2].set(0.99) produces a new array. The source still holds {original.toFixed(2)}.</p>
+ </section><section><h3>Execution graph · tap a node</h3>
+ {nodes.map((s,k)=><button key={s} aria-pressed={node===k} onClick={()=>inspect(k)}>{k?'→ ':''}{s}</button>)}
+ <p className="readout"><code>{code[node]}</code></p>
+ <p>{['Three trials by four values. The first axis indexes trials.','Column 2 uses zero-based indexing. Taking it removes the column axis.', 'One threshold '+uptime+' is shared across rows. The mask is ['+mask.join(', ')+'].','Adding one for true and zero for false gives '+count+' working trips. The sum has no axes.'][node]}</p>
+ <p>Replace the first draw and follow the sum. How can you batch the row test without changing its meaning?</p>
+ {['Compare each gear draw before summing','Compare the mean gear draw once'].map((v,k)=><button key={v} aria-pressed={answer===k} onClick={()=>choose(k)}>{v}</button>)}
+ <Verify note={'Seed '+key+'. After replacing the first gear draw, '+count+' of three gear checks passed.'} key={[node,edited,answer].join()} complete={complete} why={!edited||node!==3?'Follow the updated array to the last node.':answer!==0?'Thresholding can discard information. The mean cannot tell how many rows passed.':''}/>
+ <details><summary>Why a gradient needs another graph</summary><p>A threshold count jumps. Its local derivative usually says nothing about the next jump. Differentiate a smooth reserve loss instead. At x = 0.75, 20x² + 20(1−x)² has slope 40x − 40(1−x) = 20. JAX tracks operations and propagates derivatives backward.</p><Link to="/autodiff">Inspect automatic differentiation</Link></details>
+ </section></div><Readiness api={api}/></>
+}
+function Circuits({complete,api}:ExerciseProps){
+ const [q,set]=useState(.2),[input,prepare]=useState(0),[step,trace]=useState(0),[answer,choose]=useState(-1)
+ const first=flip(input,q),second=flip(first,q)
+ const p=[input,first,second][step]
+ const rand=randomStream(43)
+ let ones=0
+ for(let j=0;j<512;j++){
+ let bit=input
+ for(let k=0;k<step;k++)if(rand()<q)bit=1-bit
+ ones+=bit
+ }
+ return <><div className="bench"><section><h3>From one bit to a circuit</h3>
+ <p>Initialize a bit. Each gate independently flips it with chance q. Follow the distribution from left to right.</p>
+ {[0,1].map(v=><button key={v} aria-pressed={input===v} onClick={()=>prepare(v)}>Input {v}</button>)}
+ <label>Flip q = {q}<input type="range" min="0" max="1" step=".1" value={q} onChange={e=>set(+e.target.value)}/></label>
+ {['Input','→ PNOT','→ PNOT again'].map((v,k)=><button key={v} aria-pressed={step===k} onClick={()=>trace(k)}>{v}</button>)}
+ <Bars labels={['Input P(1)','After one gate','After two gates']} values={[input,first,second]} focus={step} pick={trace}/>
+ </section><section><h3>What does Torx represent?</h3>
+ <p>The input and output are binary states. The gate represents a transition law. BranchingSimulator is a software sampling algorithm running on a CPU. No physical stochastic hardware is involved.</p>
+ <p className="readout">{step?('P(1) = '+pct(1-(step===1?input:first))+' × '+q+' + '+pct(step===1?input:first)+' × '+(1-q).toFixed(1)):'Initial state'} → {pct(p)}</p>
+ <p>Browser samples · {ones}/512 ones. To compare the native check below, start at zero and apply both gates with q = 0.2. Compare fractions, not seeds across engines.</p>
+ <p>Why can two flips return to the starting state?</p>
+ {['Two flips cancel','The second gate ignores its input'].map((v,k)=><button key={v} aria-pressed={answer===k} onClick={()=>choose(k)}>{v}</button>)}
+ <Verify note="Two independent 20% flips give 32% final ones starting at zero." key={[step,input,q,answer].join()} complete={complete} why={input!==0||q!==.2||step!==2?'Match the native reference with zero input and two 20% gates.':answer!==0?'Trace 0 → 1 → 0 alongside 0 → 0 → 0. Both paths end at zero.':''}/>
+ <details><summary>Couple three bits</summary><p>Start at 00, flip the first bit at random and conditionally toggle the second when the first is one. A certain controlled toggle gives only 00 and 11. The hardware-independent browser builder accepts this exact endpoint. The native logit gate needs a probability strictly between zero and one.</p>
+ <p>Add a third bit C. Pair factors f(A,B) and f(B,C) reward agreement. Given A and C, multiply the two weights for each possible B and normalize. With agreement weight 4 and both neighbors one, B is one with probability 16/17. A conditional update samples this law.</p>
+ <Link to="/builder-lab">Compose gates</Link> · <Link to="/factors">Trace a factor graph</Link></details>
+ </section></div><Readiness api={api}/></>
+}
+export const computing={compute:Compute,circuits:Circuits}

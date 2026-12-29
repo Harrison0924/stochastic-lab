@@ -1,5 +1,7 @@
 # Stochastic Lab curriculum map
 
+The [4.0 chapter graph](CURRICULUM_ARCHITECTURE.md) is the primary learning sequence. The stage numbers below describe project checkpoints.
+
 ## Applied path and reference index
 
 Start at the station workbench. The numbered catalog below remains available in Mathematical Reference. Each row here assigns a primary use to existing lesson IDs. Membership identifies supporting material, including optional prerequisites. It does not imply a rewritten lesson.

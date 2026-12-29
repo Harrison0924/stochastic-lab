@@ -1,6 +1,7 @@
-﻿import {Advanced,Debrief,result} from './Extensions'
+import {chapters} from './curriculum'
+import {Advanced,Debrief,result} from './Extensions'
 import {useEffect,useState} from 'react'
-import {Link} from 'react-router-dom'
+import {Link,useLocation} from 'react-router-dom'
 import {modules} from './course'
 import {batch,counts,feedback,evidence,initial,model,Plan,posterior,rates,routes,targets,weather} from './stationModel'
 import './station.css'
@@ -129,11 +130,29 @@ function Workbench({i,start,save,busy}:{i:number,start:Plan,save:(c:Plan)=>void,
  </section></div></>
 }
 export default function Station({api,sandbox}){
+ const location=useLocation()
+ const notebook=location.pathname==='/notebook'
+ const query=new URLSearchParams(location.search)
+ const origin=chapters.findIndex(u=>u.id===query.get('from'))
+ const [notesById,loadNotes]=useState<Record<string,string>>({})
+ const [events,updateEvents]=useState<string[]>([])
+ useEffect(()=>{
+  if(!notebook)return
+  const reload=()=>api('learning').then(r=>{updateEvents(r.events);loadNotes(r.notes||{})}).catch(e=>fail(e.message))
+  reload()
+  window.addEventListener('focus',reload)
+  return ()=>window.removeEventListener('focus',reload)
+ },[notebook])
+ const requested=Number(query.get('stage'))-1
  const [plans,store]=useState<Plan[]>([]),[revision,version]=useState(-1)
  const [savedAlternate,archive]=useState<Plan[]>([])
  const [fork,branch]=useState<Plan[]>(),[i,open]=useState(0),[busy,lock]=useState(false)
  const [error,fail]=useState(''),[done,finish]=useState(false)
- useEffect(()=>{api('station').then(x=>{archive(x.alternate||[]);store(x.plans);version(x.revision);open(Math.min(8,x.plans.length));finish(x.plans.length===9)}).catch(e=>fail(e.message))},[])
+ useEffect(()=>{api('station').then(x=>{archive(x.alternate||[]);store(x.plans);version(x.revision);const targeted=Number.isInteger(requested)&&requested>=0&&requested<=8
+ open(Math.min(targeted?requested:8,x.plans.length));finish(targeted?requested<x.plans.length:x.plans.length===9)
+ const k=Number(query.get('replay'))
+ if(query.has('replay')&&Number.isInteger(k)&&x.plans[k]){branch(x.plans.slice(0,k+1));open(k);finish(false)}
+ if(query.has('alternate')&&x.alternate?.length){branch(x.alternate);open(x.alternate.length-1);finish(true)}}).catch(e=>fail(e.message))},[])
  const active=fork||plans
  function go(k:number){open(k);finish(false);window.scrollTo(0,0)}
  async function persist(primary:Plan[],alternate:Plan[]){
@@ -157,12 +176,14 @@ export default function Station({api,sandbox}){
  const previous=active[i-1],current=active[i]
  const start=current?{...current,seen:0,...(i===3?{days:1}:{})}:{...(previous||initial),seen:0}
  return <main className="station">
- <div className="modes"><Link to="/">Applied Learning</Link><Link to="/reference">Mathematical Reference</Link><Link to="/sandbox">Sandbox</Link></div>
+ <div className="modes"><Link to={notebook?'/laboratory?history=1':'/laboratory'}>{notebook?'Reliability notebook':'Visual Mathematical Laboratory'}</Link><Link to="/sandbox">Simulation sandbox</Link><Link to="/">Resume chapter</Link></div>
  {sandbox?<><h1>Simulation sandbox</h1><p>Explore independently. Project decisions stay unchanged.</p>{modules.map(([,id,title])=><section key={id}><Link to={'/'+id+'-lab?activity=1&mode=sandbox'}>{title} →</Link></section>)}</>:<>
  <small>FIELD PROJECT 01　/　SYNTHETIC EDUCATIONAL DATA</small>
  <h1>Research station logistics & forecasting</h1>
- {error&&<p role="alert">{error} <button onClick={()=>location.reload()}>Reload</button></p>}
+ {error&&<p role="alert">{error} <button onClick={()=>window.location.reload()}>Reload</button></p>}
  {revision>=0&&<>
+ {!notebook&&<>
+ {requested>active.length&&<p>That decision needs earlier station work. Start with the first outstanding dispatch below.</p>}
  <div className="stages">{titles.map((t,k)=><button disabled={busy||k>active.length} key={t} aria-pressed={i===k} onClick={()=>go(k)}>{active[k]?'✓ ':''}{k+1} · {t}</button>)}</div>
  {fork||(!done&&current)?<p>Alternate replay · temporary, primary notebook protected. <button onClick={()=>{branch(undefined);go(Math.min(8,plans.length));finish(plans.length===9)}}>Return to primary</button></p>:null}
  {fork&&done&&<div><button disabled={busy} onClick={()=>persist(plans,fork)}>Save as comparison</button><button disabled={busy} onClick={promote}>Make primary</button></div>}
@@ -170,21 +191,28 @@ export default function Station({api,sandbox}){
  {done&&current?<section><small>{fork?'ALTERNATE':'SAVED'} · MISSION {i+1}</small><h2>{summary(i,current)}</h2>
  {i>=5?<Debrief i={i} c={current}/>:<><p>{notes[i]}</p>
  {routes.map((name,k)=><p key={k}>{summary(i,{...current,route:k})} · {feedback(i,{...current,route:k,seen:i===0?7:current.seen})||'Feasible'}</p>)}</>}
- {i<8?<button className="commit" onClick={()=>go(i+1)}>Continue - {titles[i+1]}</button>:<strong>Project complete</strong>}</section>:
+ {origin>=0&&requested===i&&chapters[origin+1]?<Link className="forward" to={'/learn?chapter='+chapters[origin+1].id}>Next chapter - {chapters[origin+1].title}</Link>:i<8?<button className="commit" onClick={()=>go(i+1)}>Continue - {titles[i+1]}</button>:<strong>Project complete</strong>}</section>:
  i>=5?<Advanced key={i+'-'+!!fork} {...{i,c:previous,save,busy,api}}/>:
  <Workbench key={i+'-'+!!fork} {...{i,start,save,busy}}/>}
- <details><summary>Project notebook · {Math.min(8,plans.length)}/8 saved{plans.length===9?" + capstone":""}</summary>
+ </>}
+ {notebook&&<section><h2>Chapter record</h2>
+ <p>Visited means opened. Applied means a completed investigation. Transfer records a correct choice in a different setting. None measures long-term retention.</p>
+ <div className="chapter-record">{chapters.map((u,k)=><details key={u.id}>
+ <summary>{k+1}. {u.title} · {events.filter(e=>e.startsWith(u.id+'/')).map(e=>e.split('/')[1]).join(' / ')||'Unvisited'}</summary>
+ {notesById[u.id]&&<p><b>Last investigation</b> · {notesById[u.id]}</p>}<p>{u.math}</p><p>{u.connection}</p><Link to={'/learn?chapter='+u.id}>Revisit investigation</Link>
+ </details>)}</div></section>}
+ <details open={notebook||undefined}><summary>Project notebook · {Math.min(8,plans.length)}/8 saved{plans.length===9?" + capstone":""}</summary>
+ {!plans.length&&<Link to="/investigate">Start the first dispatch</Link>}
  {savedAlternate.length>0&&<section><b>Saved comparison</b>{savedAlternate.map((v,k)=><p key={k}>{k+1}. {summary(k,v)}</p>)}
- <button disabled={busy} onClick={()=>{branch(savedAlternate);go(savedAlternate.length-1);finish(true)}}>Open comparison</button></section>}
+ <button disabled={busy} onClick={()=>{if(notebook){window.location.hash='/investigate?alternate=1';return}branch(savedAlternate);go(savedAlternate.length-1);finish(true)}}>Open comparison</button></section>}
  <div className="history">{plans.map((plan,k)=><section key={k}><b>{k+1}. {titles[k]}</b>
  <p>Input - {k===0?'Rate matrix and 4 essential crates':k===8?'New harbor log and red buoy':summary(k-1,plans[k-1])}</p>
  <p>{historyNotes[k]}</p><p>Primary · {summary(k,plan)}</p>
  {fork?.[k]&&<p>Alternate · {summary(k,fork[k])}</p>}
  {k===2&&<p>20/100 prior → warning groups 16 + 8 → 16/24 storm.</p>}
  {k===4&&<p>Success counts for seeds 71 and 197 · {[71,197].map(seed=>batch(plan,seed).filter(x=>x.ok).length).join(' / ')}</p>}
- <button disabled={busy} onClick={()=>{branch(plans.slice(0,k+1));go(k)}}>Replay from here</button></section>)}</div>
+ <button disabled={busy} onClick={()=>{if(notebook){window.location.hash='/investigate?replay='+k;return}branch(plans.slice(0,k+1));go(k)}}>Replay from here</button></section>)}</div>
  <p>Checked decisions sync through the owner database. Unchecked changes and unsaved alternate runs last only in this workspace.</p></details>
  </>}</>}
  </main>
 }
-

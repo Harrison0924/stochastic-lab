@@ -1,4 +1,4 @@
-﻿import {Dashboard} from './Dashboard'
+import {Dashboard} from './Dashboard'
 import {createContext,useContext,useEffect,useRef,useState,type ReactNode} from 'react'
 import {Link,useLocation} from 'react-router-dom'
 import {saveCursor} from './shelf'
@@ -26,7 +26,7 @@ export function Navigation({data,id,progress,theme,children,definitions}:{defini
  const menu=useRef<HTMLButtonElement>(null)
  const list=useRef<HTMLElement>(null)
  const [mobile,resize]=useState(()=>matchMedia('(max-width:1080px)').matches)
- const [hidden,collapse]=useState(false)
+ const [hidden,collapse]=useState(['journey','equipment','applied-project'].includes(id))
  const [opened,show]=useState(false)
  const [search,filter]=useState('')
  const [q,setQ]=useState('')
@@ -82,6 +82,7 @@ export function Navigation({data,id,progress,theme,children,definitions}:{defini
  useEffect(()=>{
   close()
   window.scrollTo(0,0)
+  if(!focus)collapse(['journey','equipment','applied-project'].includes(id))
   if(!current)return
   set(old=>({...old,[current.section]:true}))
   if(route.pathname!=='/'){
@@ -117,7 +118,7 @@ export function Navigation({data,id,progress,theme,children,definitions}:{defini
  }
  const matches=entries.filter(e=>normalize([e.section,e.title,e.words].join(' ')).includes(term))
  const curriculum=<nav ref={list} id="curriculum" aria-label="Academy curriculum">
-  <Link to="/">Applied Learning</Link><Link to="/reference">Mathematical Reference</Link><Link to="/sandbox">Sandbox</Link>
+  <Link to="/sandbox">Simulation sandbox</Link>
   <div className="nav-top">
    <div className="row"><strong>Curriculum</strong>{mobile&&<button onClick={close}>Close</button>}</div>
    <Link to="/reference" onClick={close}>Learning dashboard</Link>
@@ -149,7 +150,14 @@ export function Navigation({data,id,progress,theme,children,definitions}:{defini
    <button onClick={()=>glossary.current?.showModal()}>Glossary</button>
    <button aria-label="Dark mode" aria-pressed={!!progress.dark} onClick={theme}>{progress.dark?'☀':'☾'}</button>
   </header>
- <dialog aria-label="Glossary" ref={glossary}><button onClick={()=>glossary.current?.close()}>Close</button><input aria-label="Search glossary" placeholder="Search glossary" value={q} onChange={e=>setQ(e.target.value)}/>{Object.entries(definitions).filter(x=>x.join(' ').toLowerCase().includes(q.toLowerCase())).map(([k,v])=><p key={k}><b>{k}</b>　{v}</p>)}</dialog>
+ <div className="destinations" role="navigation" aria-label="Learning modes">
+   {['Learn','Investigate','Notebook','Reference'].map((label,n)=>{
+    const path=['/','/investigate','/notebook','/reference'][n]
+    const active=n===0?id==='journey':n===3?!['journey','equipment','applied-project'].includes(id):route.pathname===path||(id==='equipment'&&n===1)
+    return <Link key={label} aria-current={active?'page':undefined} to={path}>{label}</Link>
+   })}
+  </div>
+  <dialog aria-label="Glossary" ref={glossary}><button onClick={()=>glossary.current?.close()}>Close</button><input aria-label="Search glossary" placeholder="Search glossary" value={q} onChange={e=>setQ(e.target.value)}/>{Object.entries(definitions).filter(x=>x.join(' ').toLowerCase().includes(q.toLowerCase())).map(([k,v])=><p key={k}><b>{k}</b>　{v}</p>)}</dialog>
   <div className={'shell'+(focus?' focused':'')+(mobile||hidden?' wide':'')}>
    {mobile?<dialog className="drawer" aria-label="Curriculum" ref={dialog} onClose={()=>{show(false);filter('');menu.current?.focus({preventScroll:true})}} onClick={e=>{if(e.target===e.currentTarget)close()}}>{curriculum}</dialog>:!hidden&&curriculum}
    {id==='home'?<Dashboard {...{entries,sections,progress,last,resume}} status={status||(data.sync?'Connecting':'Local lab records')}/>:children}

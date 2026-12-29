@@ -1,0 +1,94 @@
+import {useState} from 'react'
+import {Bars,Verify} from './Discovery'
+import {weights} from './explorationMath'
+import {pct} from './advanced'
+import {rates,routes} from './stationModel'
+import type {ExerciseProps} from './Learn'
+
+function Freight({complete}:ExerciseProps){
+ const [q,load]=useState(4),[row,pick]=useState(-1),[term,show]=useState(0)
+ const costs=rates.map(([f,u])=>f+u*q)
+ const k=Math.max(0,row)
+ return <div className="bench"><section><h3>Rate card · synthetic dollars</h3>
+ <p>Pack the four essentials. Add a spare if the cheapest trip stays within $100.</p>
+ <button aria-pressed={q===4} onClick={()=>load(4)}>Four essential crates</button>
+ <button aria-pressed={q===5} onClick={()=>load(5)}>Include spare</button>
+ <p>Choose the cheapest feasible quote. Each bar represents cost against the $100 budget.</p>
+ <Bars scale={100} labels={routes.map((s,j)=>s+' $'+costs[j])} values={costs} focus={row} pick={pick}/>
+ </section><section><h3>{routes[k]} · trace the row</h3>
+ {rates[k].map((v,j)=><button key={j} aria-pressed={term===j} onClick={()=>show(j)}>{j?'+ ':''}{j?q:1} × ${v}</button>)}
+ <p className="readout">{term?q+' crates at $'+rates[k][1]+' per crate':'One booking at $'+rates[k][0]} contributes ${rates[k][term]*(term?q:1)} of ${costs[k]}.</p>
+ <Verify note="Five crates cost $100 on Pass, including the booking fee." key={row+'-'+q} complete={complete} why={row<0?'Select a carrier.':costs[row]>100?'This exceeds the cap. Check the fixed fee before removing the spare.':costs[row]>Math.min(...costs)?'Compare the complete totals.':q===4?'There is still room in the budget. Test a spare.':''}/>
+ </section></div>
+}
+function Tails({complete}:ExerciseProps){
+ const [values,set]=useState([6,6,6,6]),[focus,inspect]=useState(0),[deadline,move]=useState(7),[choice,select]=useState(-1)
+ const mean=values.reduce((s,v)=>s+v,0)/4
+ const late=values.filter(v=>v>deadline).length/4
+ return <div className="bench"><section><h3>Construct four observed trips</h3>
+ <p>Tap a trip to cycle its time 6 → 8 → 4 → 6 hours. Keep the six-hour average but create some late arrivals.</p>
+ {values.map((v,k)=><button key={k} onClick={()=>{select(-1);set(values.map((x,j)=>j===k?x===8?4:x+2:x))}}>Trip {k+1} · {v} h</button>)}
+ <Bars values={[4,6,8].map(h=>values.filter(v=>v===h).length/4)} labels={['4 h','6 h','8 h']} focus={focus} pick={inspect}/>
+ </section><section><h3>Move the closing boundary</h3>
+ <label>Close after {deadline} h<input type="range" min="6" max="8" value={deadline} onChange={e=>{select(-1);move(+e.target.value)}}/></label>
+ <p className="readout">{values.join(' + ')} hours over 4 trips → {mean} h mean. Late share {pct(late)}.</p>
+ <p>The selected {4+focus*2} h bar {4+focus*2>deadline?'is entirely late.':'does not count toward the late tail.'}</p>
+ <p>Which carrier has fewer late trips at the same mean?</p>
+ {['Your observed trips','Always six hours'].map((s,k)=><button key={s} aria-pressed={choice===k} onClick={()=>select(k)}>{s}</button>)}
+ <Verify note={'Trips '+values.join(', ')+' h, mean 6 h, late share '+pct(late)+' after '+deadline+' h.'} key={[...values,deadline,choice].join()} complete={complete} why={mean!==6?'Balance every two hours added with two hours removed.':!late?'Make at least one arrival strictly later than closing.':choice!==1?'The steady carrier always meets this cutoff. Compare late votes.':''}/>
+ </section></div>
+}
+function Walk({complete}:ExerciseProps){
+ const [method,select]=useState(0),[state,move]=useState(0),[draw,choose]=useState(.7),[visits,record]=useState<number[]>([])
+ const to=state^1,w=[4,1,1,4],a=w[to],b=w[state]
+ const probability=method?a/(a+b):Math.min(1,a/b)
+ const next=draw<probability?to:state
+ return <div className="bench"><section><h3>Two bits · four states</h3>
+ <p>Matching states weigh 4, mismatches weigh 1. Start at either mode. For this single update hold the first bit fixed.</p>
+ <Bars labels={['00','01','10','11']} values={w.map(x=>x/10)} focus={state} pick={k=>{move(k);record([])}}/>
+ {['Symmetric proposal','Gibbs redraw'].map((label,k)=><button key={k} aria-pressed={k===method} onClick={()=>select(k)}>{label}</button>)}
+ <label>Hand-picked uniform (illustration only) {draw.toFixed(2)}<input type="range" min="0" max=".99" step=".01" value={draw} onChange={e=>choose(+e.target.value)}/></label>
+ </section><section><h3>Which state enters the trace?</h3>
+ <p>Current {state.toString(2).padStart(2,'0')} → try {to.toString(2).padStart(2,'0')}</p>
+ <p className="readout">Change chance = {method?a+' / ('+a+' + '+b+')':'min(1, '+a+' / '+b+')'} = {pct(probability)}</p>
+ <p>Make one rejected proposal, then make a Gibbs update that changes the state. A single fixed coordinate cannot explore the full table. The station walk randomly selects which coordinate to change.</p>
+ <button onClick={()=>{record([...visits,method*2+Number(next!==state)]);move(next)}}>Record draw</button>
+ <p>{visits.slice(-5).map(v=>['Rejected · repeat','Accepted','Gibbs · same','Gibbs · moved'][v]).join(' → ')}</p>
+ <Verify note="A rejected neighbor repeats the current state. Gibbs can redraw either admissible value." key={visits.length} complete={complete} why={!visits.includes(0)?'Try leaving a high-weight state with a draw above the acceptance chance.':!visits.includes(3)?'Select Gibbs. A draw below its conditional change probability switches the bit.':''}/>
+ </section></div>
+}
+function Energy({complete}:ExerciseProps){
+ const [penalty,set]=useState(0),[temp,heat]=useState(1),[focus,pick]=useState(0),[answer,choose]=useState(-1)
+ const costs=[0,penalty,penalty,0],p=weights(costs,temp)
+ return <div className="bench"><section><h3>Two systems · 1 means failed</h3>
+ <p>Try a shared power penalty for mismatches. This toy pair is separate from the station observations.</p>
+ {[0,2,4].map(v=><button key={v} aria-pressed={penalty===v} onClick={()=>{choose(-1);set(v)}}>Mismatch +{v}</button>)}
+ <label>Temperature {temp}<input type="range" min=".5" max="5" step=".5" value={temp} onChange={e=>heat(+e.target.value)}/></label>
+ <Bars labels={['00','01','10','11'].map((s,k)=>s+' · E = '+costs[k])} values={p} focus={focus} pick={pick}/>
+ </section><section><h3>From penalty to probability</h3>
+ <p className="readout">exp(−{costs[focus]} / {temp}) = {Math.exp(-costs[focus]/temp).toFixed(3)}. Divide by Z = {(2+2*Math.exp(-penalty/temp)).toFixed(3)} → {pct(p[focus])}</p>
+ <p>First failure {pct(p[2]+p[3])} · second failure {pct(p[1]+p[3])}. Both together {pct(p[3])}.</p>
+ <p>Introduce a positive penalty. What happens to joint outages compared with independent failures?</p>
+ {['More frequent','Still 25%'].map((s,k)=><button key={k} aria-pressed={answer===k} onClick={()=>choose(k)}>{s}</button>)}
+ <Verify note={'Mismatch cost '+penalty+', temperature '+temp+', joint failure '+pct(p[3])+' with equal margins.'} key={[answer,penalty,temp].join()} complete={complete} why={!penalty?'All weights are equal at zero penalty. Couple the pair first.':answer!==0?'Look at 11 alone. Keeping each margin at a half does not force the overlap to a quarter.':''}/>
+ <details><summary>Why a sampler can get stuck</summary>00 and 11 are equally good global minima. A single bit flip must pass through a penalized state. At low temperature either valley can look like the only plausible one in a short run.</details>
+ </section></div>
+}
+function Reserve({complete}:ExerciseProps){
+ const [x,move]=useState(.9),[risk,set]=useState(20),[answer,choose]=useState(-1)
+ const loss=(v:number)=>20*v*v+risk*(1-v)**2
+ const slope=40*x-2*risk*(1-x)
+ return <div className="bench"><section><h3>Minimize expected loss in dollars</h3>
+ <p>Try a higher damage estimate. Select a point on the curve. Longer bars mean greater loss.</p>
+ {[20,60].map(r=><button key={r} aria-pressed={risk===r} onClick={()=>set(r)}>Damage ${r}</button>)}
+ <div className="curve">{Array.from({length:11},(_,i)=><button key={i} aria-label={'Reserve '+i*10+'%'} aria-pressed={Math.abs(x-i/10)<.01} onClick={()=>move(i/10)}><i style={{height:loss(i/10)*2+3}}/>{i*10}</button>)}</div>
+ <p>Reserve fraction (%) · selected cost ${loss(x).toFixed(2)}</p>
+ </section><section><h3>Which way is downhill?</h3>
+ <p className="readout">40 × {x} − 2 × {risk} × (1 − {x}) = {slope.toFixed(1)} dollars per unit reserve</p>
+ <p>Choose a nonflat point and predict a small improvement.</p>
+ {['Reduce reserve','Increase reserve'].map((s,k)=><button key={k} aria-pressed={answer===k} onClick={()=>choose(k)}>{s}</button>)}
+ {answer>=0&&<p>A small step costs ${loss(Math.min(1,Math.max(0,x+(answer?.01:-.01)))).toFixed(2)}.</p>}
+ <Verify note={'At reserve '+pct(x)+' and damage $'+risk+', slope '+slope.toFixed(2)+' dollars per unit reserve.'} key={[x,risk,answer].join()} complete={complete} why={Math.abs(slope)<1e-8?'This point is stationary. Select a different point.':answer!==Number(slope<0)?'Positive slope means moving right raises cost. Negative slope means it lowers cost.':''}/>
+ </section></div>
+}
+export const practice={foundations:Freight,distributions:Tails,chains:Walk,energy:Energy,decisions:Reserve}

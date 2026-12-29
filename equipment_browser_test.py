@@ -1,0 +1,137 @@
+﻿"""Run after frontend build with WebKit. The local server always uses a temporary database."""
+import re
+from pathlib import Path
+from learning_server import url,server,expect,sync_playwright
+
+shots=Path("docs/reliability")
+shots.mkdir(parents=True,exist_ok=True)
+with sync_playwright() as pw:
+    browser=pw.webkit.launch()
+    p=browser.new_page(has_touch=True,viewport=dict(width=1180,height=820))
+    p.set_default_timeout(7000)
+    errors=[]
+    p.on('pageerror',lambda e:errors.append(str(e)))
+    p.goto(url+"#/learn?chapter=inference")
+    p.locator('.labJump').tap()
+    root=p.locator('main.pump')
+
+    def tap(name):
+        root.get_by_role('button',name=name,exact=True).first.tap()
+
+    def go(name):
+        root.locator('.spaces').get_by_text(name,exact=True).tap()
+
+    def snap(name):
+        assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+1'), name
+        p.evaluate('window.scrollTo(0,0)')
+        root.locator('.pumpInspector').evaluate('el => el.scrollTop = 0')
+        p.screenshot(path=shots/(name+'.png'),full_page=True)
+
+    expect(root.locator('.pumpRibbon')).to_contain_text('20.29%')
+    tap('It stays fixed')
+    tap('Explain prediction')
+    expect(root).to_contain_text('Reconsider')
+    tap('It rises')
+    tap('Explain prediction')
+    expect(root).to_contain_text('That follows')
+    tap('Next operation')
+    tap('Next operation')
+    snap('evidence')
+    tap('Save version')
+    expect(root).to_contain_text('Saved version')
+    go('Population')
+    tap('Count table')
+    tap('Mass 00')
+    tap('Mass 11')
+    expect(root).to_contain_text('00 · 49 days')
+    expect(root).to_contain_text('11 · 21 days')
+    expect(root).to_contain_text('Total 100 days')
+    p.locator('[data-bin="3"]').drag_to(p.locator('[data-bin="0"]'))
+    expect(root).to_contain_text('00 · 50 days')
+    tap('Failure rates')
+    p.get_by_label('Shared shock',exact=True).press('Home')
+    go('Evidence')
+    expect(root).to_contain_text('30.00% → 30.00%')
+    tap('Pin for comparison')
+    tap('Save version')
+    expect(root).to_contain_text('Saved version')
+    saved=p.request.get(url+'api/v1/equipment').json()['versions']
+    assert saved[0]['parent']==saved[1]['id']
+    assert saved[1]['model']['shock']==10
+    p.reload()
+    expect(root).to_contain_text('30.00% → 30.00%')
+    root.locator('summary').filter(has_text='Reliability notebook').tap()
+    root.get_by_text('Open draft',exact=True).last.tap()
+    expect(root.locator('.pumpRibbon')).to_contain_text('20.29%')
+    root.locator('summary').filter(has_text='Reliability notebook').tap()
+    go('Forecast')
+    tap('00 to 11')
+    tap('Step')
+    expect(root).to_contain_text('day 3')
+    snap('forecast')
+    go('Trials')
+    tap('Construct a future')
+    root.get_by_label('Draw in thousandths',exact=True).press('End')
+    expect(root).to_contain_text('excluded from both')
+    tap('Return to random trial')
+    tap('Outage')
+    tap('Next operation')
+    tap('Next operation')
+    expect(root).to_contain_text('Wilson interval')
+    snap('trials')
+    go('Sampler')
+    tap('Unknown rates')
+    tap('500 draws · discard 50')
+    tap('Back')
+    expect(root).to_contain_text('Draw 499')
+    tap('Step')
+    tap('Chain A')
+    expect(root).to_contain_text('exact grid 18.56%')
+    snap('sampler')
+    tap('Gibbs')
+    expect(root).to_contain_text('slice sum')
+    root.locator('summary').filter(has_text='Synthetic calibration').tap()
+    tap('Use exact calibration in population')
+    go('Energy')
+    tap('Decrease Temperature')
+    snap('energy')
+    go('Compute')
+    tap('Measure on server CPU')
+    expect(root).to_contain_text('Native JAX gradient',timeout=45000)
+    snap('compute')
+    go('Circuit')
+    tap('Run full native Torx circuit')
+    expect(root).to_contain_text('Torx CPU simulator',timeout=45000)
+    snap('circuit')
+    go('Decision')
+    tap('Within risk limit and $5 of best feasible cost')
+    expect(root).to_contain_text('Risk exceeds the agreed limit')
+    root.locator('.pumpBars button').filter(has_text='Spare').tap()
+    tap('A trial succeeded')
+    expect(root).to_contain_text('cannot justify expected spending')
+    tap('Within risk limit and $5 of best feasible cost')
+    expect(root).to_contain_text('Supported.')
+    snap('decision')
+    p.set_viewport_size(dict(width=820,height=1180))
+    go('Sampler')
+    expect(root).to_contain_text('Draw 500')
+    snap('portrait')
+    p.set_viewport_size(dict(width=390,height=844))
+    for index in range(9):
+        root.locator('.spaces button').nth(index).tap()
+        assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),index
+    tap('Save version')
+    expect(root).to_contain_text('Saved version')
+    other=browser.new_page(has_touch=True)
+    other.goto(url+'#/laboratory')
+    expect(other.locator('main.pump')).to_contain_text('minimum expected cost')
+    versions=other.request.get(url+'api/v1/equipment').json()['versions']
+    assert versions[0]['parent']==saved[1]['id']
+    assert versions[0]['model']['choice']==2
+    assert not other.request.get(url+'api/v1/station').json()['plans']
+    assert not errors,errors
+    browser.close()
+server.shutdown()
+server.server_close()
+print('Pump model, replay, native results, width checks passed')
+

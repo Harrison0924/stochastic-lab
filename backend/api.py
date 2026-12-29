@@ -1,4 +1,4 @@
-import re,threading
+import re,threading,logging
 
 native_slot = threading.BoundedSemaphore(1)
 import inspect,json,math,time,importlib.metadata
@@ -139,6 +139,18 @@ def encode(x):
 
 @api_view(["GET","POST"])
 def api(request,section):
+    if section=="equipment":
+        from equipment import versions
+        return versions(request)
+    if section=="equipment-compute":
+        from equipment import compute
+        return compute(request,native_slot)
+    if section=="readiness":
+        from readiness import readiness
+        return readiness(request,native_slot)
+    if section=="learning":
+        from station import learning
+        return learning(request)
     if section=="station-benchmark":
         from station import benchmark, valid
         check(request.method=="POST" and 0<int(request.META.get("CONTENT_LENGTH") or 0)<1024)
@@ -150,6 +162,7 @@ def api(request,section):
         try:
             return JsonResponse(benchmark(plan,size))
         except Exception:
+            logging.getLogger(__name__).exception("Station benchmark failed")
             return JsonResponse({"error":"Native comparison unavailable. Check JAX and numerical agreement."},status=503)
         finally:
             native_slot.release()
@@ -228,6 +241,7 @@ def api(request,section):
             try:
                 return JsonResponse(run(key,c),json_dumps_params=dict(default=encode,allow_nan=False))
             except Exception:
+                logging.getLogger(__name__).exception("Lesson execution failed for %s",key)
                 return JsonResponse({"error":registry[key]["engineName"]+" could not finish. Check the engine installation or retry with smaller inputs."},status=503)
             finally:
                 if native:native_slot.release()

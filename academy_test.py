@@ -1,4 +1,4 @@
-"""Exercise authenticated sync with two isolated browser profiles and a temporary DB."""
+﻿"""Exercise authenticated sync with two isolated browser profiles and a temporary DB."""
 import os
 import secrets
 import subprocess
@@ -39,6 +39,7 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
         desktop.get_by_role("button", name="Focus",exact=True).click()
         for label,selector in [("Understand","#understand"),("Visualize",".recharts-wrapper, .function-plot, article svg"),("Calculate",".interactive-math"),("Compare","#compare"),("Apply",".practice")]:
             desktop.locator(".stages a").filter(has_text=label).click()
+            if label=="Apply": desktop.get_by_text("Optional foundational exercises",exact=True).click()
             expect(desktop.locator(selector).first).to_be_visible()
         desktop.get_by_role("button", name="Exit focus",exact=True).click()
         desktop.get_by_text("Pin for comparison",exact=True).click()
@@ -54,13 +55,15 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
         tablet.goto(url+"#/sampling-lab")
         tablet.wait_for_function("localStorage.getItem('lab-goal:vector-activity-0')==='1'")
         assert not tablet.evaluate("localStorage.getItem('lab-goal:sampling-activity-0')")
-        tablet.get_by_label("Challenge answer").fill("0.5")
+        tablet.get_by_role("button",name="Pin A",exact=True).tap()
+        tablet.get_by_text("Aim lower").tap()
+        tablet.get_by_label("Wait probability").press("ArrowRight")
         tablet.get_by_text("Save verified result",exact=True).tap()
         expect(tablet.get_by_text("✓ Solved",exact=True)).to_be_visible()
         tablet.wait_for_timeout(800)
         desktop.reload()
         desktop.wait_for_function("localStorage.getItem('lab-goal:sampling-activity-0')==='1'")
-        tablet.goto(url)
+        tablet.goto(url+"#/reference")
         expect(tablet.locator(".dashboard .track")).to_have_count(17)
         expect(tablet.locator(".dashboard")).to_contain_text("Rate change")
         for width,height in [(390,844),(768,1024),(1180,820),(1440,900)]:
@@ -84,9 +87,9 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
                 tablet.get_by_text("Run playback").tap()
                 tablet.get_by_text("Pause",exact=True).tap()
                 tablet.get_by_text("Sandbox",exact=True).tap()
-                expect(tablet.get_by_label("Challenge answer")).to_have_count(0)
+                expect(tablet.get_by_label("Activity objective")).to_have_count(0)
                 tablet.get_by_text("Guided",exact=True).tap()
-                expect(tablet.get_by_label("Challenge answer")).to_have_count(1)
+                expect(tablet.get_by_label("Activity objective")).to_have_count(1)
         tablet.route("**/runs",lambda route:route.abort())
         tablet.goto(url+"#/playground-lab")
         expect(tablet.locator(".workshop")).to_contain_text("JAX execution unavailable")

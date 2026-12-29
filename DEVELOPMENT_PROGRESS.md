@@ -1,0 +1,87 @@
+# Development progress · Stochastic Lab 4.0
+
+**Local release candidate for review. The full twelve-chapter educational standard remains open.** The 3.0 deployment, virtual environment, authentication settings, SQLite data and shared infrastructure were left alone. No package upgrades or deployment actions were taken.
+
+## Stages implemented
+
+| Stage | Changes | Checks |
+|---|---|---|
+| A | Subsystem audit, central typed chapter graph, prerequisite review, four destinations, concept map and independent progress events | Graph order and transfer keys, TypeScript, build |
+| B | Interactive population filter, conditional reversal, sensor comparisons, second signal, weather matrix construction, path versus ensemble, assembled trip and repeated draws | Exact fractions, common mistakes, WebKit correction flow and resume |
+| C | Freight units, equal-mean tails, sampler moves, coupled failure energy and local reserve slope. Shared station decisions remain available. | Reachability checks, exact weights, cost and gradient tests. The synthetic spare-crate exercise cap was corrected to $100. |
+| D | Array execution graph, reduction, differentiation comparison, two-gate probability propagation, protected execution checks with bounded workloads | Native CPU JIT and circuit checks, failure redaction, busy handling and cached results |
+| E | Linked dispatch return path, chapter notebook, saved discoveries, protected replay and existing reef-clinic transfer assessment | Full station path, stale write, comparison protection, second browser, chapter to project to next chapter and notebook replay |
+| F | Mathematical tests, independent assessment fixtures, responsive screenshots, documentation, deployment guardrails and release risks | See validation record below |
+
+The legacy workshop now retains one directional experiment about waiting probability and uses 21 task-specific checks for the remaining activities. These check configurations, model invariants, exact distributions, limits or numerical equivalence. The optional reference drills and original lesson IDs remain. The legacy equation panels now distinguish initial energy, cut size, cooling schedule, precision, budget, functional replacement, setup time and replay.
+
+## Representative captures
+
+Captured in headless WebKit with touch enabled using synthetic data and a disposable owner database.
+
+- [Conditioning](docs/learning/conditioning.png) and [Bayesian evidence](docs/learning/bayes.png)
+- [Forecast](docs/learning/forecast.png) and [one future](docs/learning/future.png)
+- [Coupled failures](docs/learning/energy.png), [execution graph](docs/learning/execution.png) and [circuit](docs/learning/circuit.png)
+- [Narrow phone view](docs/learning/phone.png)
+
+## Local validation record
+
+The production frontend build and 36 Django tests passed. The mathematical and curriculum suites passed. The reference renderer produced 69 lessons including the archived entry. The full Edge browser regression passed all five viewport sweeps and interaction checks. The targeted WebKit tests passed the new sequence and nine existing station decisions. The authenticated academy suite exercised comparison replay, two device profiles, 22 activities, the PWA manifest and simulated native outage. The tests use temporary databases. The original automation was updated to navigate to Reference, expand optional practice and perform the live comparison in place of a retired numeric prompt.
+
+## Remaining work before sign-off
+
+1. The graph and guided examples cover all twelve chapters. Depth still varies. The core sequence gives a short discovery and transfer prompt per chapter. A single successful response is weak evidence. Review alternative misconceptions, introduce delayed scenarios and evaluate unaided explanations with adult learners.
+2. The weather population selector works on observed groups. Individual event sorting and free placement of probability mass remain future work. Equation terms are directly tappable in some investigations. Other steps still use explanatory text and the linked legacy notation panels. Provide a consistent term-by-term walkthrough and more contextual remediation.
+3. The MCMC unit illustrates local obstacles and the applied project measures mixing on a small reference grid. It needs a controlled multi-chain multimodal comparison and fuller convergence diagnostics. The energy pair and three-bit conditional example are teaching models. The station baseline still uses independent weather and equipment draws, with a separate dependent stress calculation. No unobserved joint law has been inserted into saved 3.0 decisions.
+4. The execution diagram and native comparisons cover the fixed event, a smooth gradient and a two-flip circuit. Higher-dimensional factor graphs and stochastic optimization use existing reference labs. A single interactive native workflow joining multiple coupled factors with the station model remains open. The native check does not prove arbitrary native workloads fit shared-host memory.
+5. Chapter notes store the latest verified result. They do not save every intermediate diagram or a full history of tentative assumptions. The project retains checked primary and alternate decisions. The clinic briefing uses structured choices. Free-form reasoning is outside the automatic score.
+6. Physical iPad testing remains. Verify landscape split view, portrait reflow, Pencil taps and scrubbing, grid scrolling, larger text, VoiceOver, keyboard focus, dark mode, background resume, interrupted saves and installed PWA behavior on a real device. Verify the previous shell refreshes after a coordinated release.
+7. Review the existing dependency advisories in RELEASE_READINESS.md, then repeat the audits on the final lockfiles. Obtain explicit owner approval before any hosted action. Verify owner isolation, rollback, memory headroom and coexistence with NOVA in an approved environment.
+
+## Equipment laboratory pass · review
+
+Reviewed the existing twelve routes in WebKit. See INDEPENDENT_EDUCATIONAL_REVIEW.md for the initial findings and priorities. Existing 4.0 work remains in the working tree. The original station timeline stays separate from the reliability model.
+
+### Reliability model checkpoint
+
+Added a schema-1 pump model with separate joint law, evidence, transition kernel, exact history, seeded trials, diagnostic chains, temperature and expected costs. The owner endpoint appends versions under pumps/v1 without mutating earlier station records. Node oracles passed for the default 20.29% day-two outage, normalization, transition arithmetic, empirical sampling, chain updates and policy costs. UI wiring and browser validation follow.
+
+### Connected workbench checkpoint
+
+The Learn links and Investigate entry now share the same pump model across likelihoods, posterior forecasts, seeded histories and sampler diagnostics. The visual reviewer caught sticky navigation in element captures. The browser suite now captures complete pages. Protected append-only versions, parent selection, same-model comparisons, tablet rotation, phone widths and a second context restored successfully. The manual future is explicitly outside sample totals.
+
+### Advanced checkpoint
+
+Added the two-start grid walk with exact normalization, target and empirical occupancy, burn-in, conditional and proposal inspection, energy transformation, log-normalizer computation and a two-wire circuit. Executed actual CPU JAX and Torx locally. All 39 Django tests passed including invalid payloads, owner rejection and deterministic versus native gate checks. The operational endpoint enumerates four policies and preserves a separate user rationale. The native timings and manually edited path are deliberately ephemeral.
+
+## Reliability walkthrough
+
+Open `#/laboratory` and choose **New baseline draft** in the notebook if an older version opens. The bit order is A then B, with 1 for failure. Data are synthetic. The reliability study and the historical logistics project have separate records.
+
+1. Compare the editable survey with the point-rate model. Moving one day from 00 to 11 preserves the sample size. Adding one day changes the denominator. Switch back to the point rates for the following checks.
+2. In [Evidence](docs/reliability/evidence.png), inspect each contribution to the alarm. At the defaults P(11) is 15.40%. The A alarm raises it to 42.23%. Pin this model. Remove the shared shock in Population and explain why B now stays at 30% despite that alarm.
+3. Return to the baseline. Trace the [incoming probability flows](docs/reliability/forecast.png). The row-vector forecast gives 20.29% on day two. Advance once for the day-three screenshots. Inspect an [outage history](docs/reliability/trials.png) and alter a draw manually. Its fate can change without altering the batch estimate or its interval.
+4. Select **Unknown rates** in [Sampler](docs/reliability/sampler.png). The calibration log lost pump identities. Compare two local walks with fresh draws after 500 steps and 50 excluded draws. Each visit histogram implies a different predictive distribution. Compare both forecasts to the exactly enumerated grid at unit temperature. Only **Use exact calibration in population** or **Inferred rates** adopts this predictive model.
+5. Explore [temperature](docs/reliability/energy.png), differentiate the same smooth [normalizer](docs/reliability/compute.png), then test whether a [two-wire circuit](docs/reliability/circuit.png) matches more than one probability. The circuit is a separate proposed representation. It does not automatically replace the forecast.
+6. In [Decision](docs/reliability/decision.png) compare plans under the same risk cap. For the original day-two point model and $500 loss, Crew, Spare and Both are feasible. Spare minimizes expected cost at $55.15. Change the loss, explain your choice in the notebook and save. Open an earlier version and save a second child to compare assumptions.
+
+### Scope and remaining work
+
+| Workspace | Boundary of this preview |
+|---|---|
+| Population and Evidence | Discrete counts and a fixed acyclic two-pump model with one switchable sensor. Continuous density construction, arbitrary graph editing and an observation sequence editor remain open. |
+| Forecast and Trials | Four fixed states, a parameterized row kernel and a final-day outage event. Custom states and path-dependent objectives remain open. The shared shock parameter applies to the point prior, calibration and future transitions. A survey prior stays fixed. |
+| Sampler and Energy | Four cells or a discrete 9 × 9 rate grid. Two local chains can disagree despite seemingly stable traces. There is no continuous surface editor, general energy function builder or convergence certificate. |
+| Compute and Circuit | A fixed log-normalizer graph and supported PNOT, PSWAP and PCNOT gates. Native execution uses CPU software. Arbitrary graph transformations, continuous or hybrid wires and an editable factor graph remain open. |
+| Decision | Four discrete contracts, with a $5 near-optimality allowance for practice. Smooth reserve descent remains in the linked logistics investigation. |
+| Assessment and persistence | The warning chapter now requires a decision under loss. Guided predictions give explanatory feedback and do not award mastery. The notebook appends schema-1 models and notes under `pumps/v1/`, replaying computed results from inputs and seeds. It does not store every prediction, unsaved change, pinned view, timing or manual simulation path. |
+
+### Review pass verification
+
+The production-mode TypeScript and Vite build passed locally. Node checks passed in `equipment-test.mjs`, `curriculum-test.mjs`, `station-test.mjs` and `trials-test.mjs`. The pump oracles include recovering the prior from the two sensor outcomes, independent enumeration of paths ending in 11, repeated states, and changes to the minimizing policy. With default inputs except $50 damage the crew wins. With default inputs except zero shock the base plan wins.
+
+All 39 Django tests passed, including owner protection, invalid model rejection and local CPU execution. The legacy Edge sweep passed during the review. After the final lesson edits, WebKit passed `journey_browser_test.py`, `equipment_browser_test.py` and `station_browser_test.py` on disposable databases. The checks cover reversed evidence, a wrong protection purchase, reset of manually placed chain states, tap and drag count transfers, rejected arguments for a maintenance policy, second-context restore, tablet orientation changes and phone width. The browser also ran JAX and Torx requests. No production probes were made.
+
+### Personal evaluation
+
+Use a physical iPad for a think-aloud session. Try the prediction before expanding the calculation. Ask the learner to explain why A can inform B, identify what 5,000 trials cannot fix and explain a repeated MH state. Then ask for a contract recommendation after changing the loss, with an assumption that could reverse it. A day later, substitute two refrigerated rooms sharing power and ask which calculation transfers. Record where prompts were needed. Check Pencil drag, tap alternatives, VoiceOver order, [rotation](docs/reliability/portrait.png), split view and background resume. Browser automation cannot establish understanding or physical-device usability.
