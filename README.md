@@ -1,4 +1,8 @@
-# Stochastic Lab
+# Stochastic Lab 3.0 · Applied Problem Solving Academy
+
+Open **Applied Learning** at the home route. Dispatch supplies, revise the plan after a warning, then test it against synthetic demand and equipment failures. All observations, assumptions and costs in the station project are educational. Continue through equipment inference, native performance comparisons and contract optimization, then tackle the independent reef-clinic challenge. Use **Check decision** to save a feasible plan. **Project notebook** reopens prior stages in a temporary branch. **Save as comparison** keeps one alternate on the same server. **Make primary** swaps the active branch into the primary slot after confirmation.
+
+**Mathematical Reference** at `#/reference` contains the lesson dashboard, bookmarks and optional exercises. **Sandbox** at `#/sandbox` opens free exploration. Existing lesson and lab links still work, including `#/station` for Beta–Bernoulli updating. See the [applied learning roadmap](APPLIED_LEARNING_ROADMAP.md) for model assumptions, extension scope and tests.
 
 See the [teaching review](TUTOR_REVIEW.md), [lesson checklist](TUTOR_CHECKLIST.md) and [curriculum map](CURRICULUM_MAP.md) for the current lesson structure, exercises and validation results.
 

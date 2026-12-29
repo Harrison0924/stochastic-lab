@@ -117,9 +117,10 @@ export function Navigation({data,id,progress,theme,children,definitions}:{defini
  }
  const matches=entries.filter(e=>normalize([e.section,e.title,e.words].join(' ')).includes(term))
  const curriculum=<nav ref={list} id="curriculum" aria-label="Academy curriculum">
+  <Link to="/">Applied Learning</Link><Link to="/reference">Mathematical Reference</Link><Link to="/sandbox">Sandbox</Link>
   <div className="nav-top">
    <div className="row"><strong>Curriculum</strong>{mobile&&<button onClick={close}>Close</button>}</div>
-   <Link to="/" onClick={close}>Learning dashboard</Link>
+   <Link to="/reference" onClick={close}>Learning dashboard</Link>
    <input type="search" placeholder="Search curriculum" aria-label="Search curriculum" value={search} onChange={e=>{filter(e.target.value);list.current?.scrollTo(0,0)}}/>
   </div>
   {term?<><p role="status">{matches.length} results</p>{matches.map(link)}</>:<>

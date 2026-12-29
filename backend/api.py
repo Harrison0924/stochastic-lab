@@ -139,6 +139,23 @@ def encode(x):
 
 @api_view(["GET","POST"])
 def api(request,section):
+    if section=="station-benchmark":
+        from station import benchmark, valid
+        check(request.method=="POST" and 0<int(request.META.get("CONTENT_LENGTH") or 0)<1024)
+        check(isinstance(request.data,dict))
+        plan,size=request.data.get("plan"),request.data.get("size")
+        check(valid(plan,5) and type(size) is int and size in (200,1000,10000))
+        if not native_slot.acquire(timeout=3):
+            return JsonResponse({"error":"Native engine busy"},status=429)
+        try:
+            return JsonResponse(benchmark(plan,size))
+        except Exception:
+            return JsonResponse({"error":"Native comparison unavailable. Check JAX and numerical agreement."},status=503)
+        finally:
+            native_slot.release()
+    if section=="station":
+        from station import notebook
+        return notebook(request)
     sync=request.lab_sync
     if section=="achievements":
         if not sync:

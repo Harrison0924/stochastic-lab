@@ -2,6 +2,18 @@
 
 **Decision — hold production rollout until the owner authentication path, service configuration and rollback backup are verified.** This is a local review. No remote update, production request, push or service change was made. The working tree includes uncommitted Phase 2 files. A pull on Lightsail cannot deliver them until the reviewed release has been committed and published separately.
 
+## Advanced applied learning review · 2026-12-29
+
+Hold deployment for dependency triage and the outstanding device checks in APPLIED_LEARNING_ROADMAP.md. No production configuration or dependency versions changed.
+
+The online npm audit of the locked frontend reported 12 affected package entries. These totals include transitive findings and are not counts of confirmed production exploits.
+
+- Critical · [Vite development server](https://github.com/advisories/GHSA-p4f5-76q4-ffq7). The project sets the development server host to loopback. Keep it private. Test npm’s proposed 6.4.6 update in isolation before release.
+- High · react-router, react-router-dom, turbo-stream, lodash, nanoid, postcss, rollup and source-map-js. Review the router group together at npm’s proposed 7.18.8, including hash routes and bookmarks. Evaluate the remaining transitive fixes with a lockfile diff and clean build.
+- Moderate · @babel/runtime and yaml. Low · KaTeX. Check typesetting and accessible MathML before considering npm’s proposed KaTeX 0.19.4.
+
+OSV querybatch against requirements-full.lock flagged djangorestframework 3.16.1. Review [oversized body handling](https://github.com/advisories/GHSA-2m8g-3cmr-wg3w), GHSA-33wh-fxxf-88vv, GHSA-3547-9m27-7rxg, GHSA-g47c-3xmw-q6m2, GHSA-xw6w-gcfp-cf8m, PYSEC-2026-3827 and PYSEC-2026-3828. Advisory identifiers may overlap. Check the patched release against JSON parsing, owner rejection and notebook revision tests before updating the locks. Repeat both audits after remediation.
+
 ## Learning and continuity
 
 The former home route opened the first lesson and ran a simulation. It now opens a dashboard with the resume link, overall completion, seven chapters, ten labs, bookmarks, named comparisons and the first incomplete numbered lesson. Comparison links open the relevant experiment where Open replays its settings. The optional exercise is excluded from the denominator. Existing hash links, lesson IDs, flag bits and scenario formats remain in use. No new table is needed.

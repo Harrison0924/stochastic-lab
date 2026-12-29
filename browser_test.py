@@ -160,6 +160,7 @@ def exercise(page,lessons,version):
     page.set_viewport_size({"width":1440,"height":900})
     check_learning(page)
     navigate(page,"rain")
+    page.get_by_text("Optional foundational exercises",exact=True).click()
     expect(page.get_by_text("Show the full solution")).to_have_count(0)
     page.get_by_label("Prediction").fill("0.7")
     page.get_by_text("Check",exact=True).click()

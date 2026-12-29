@@ -45,7 +45,7 @@ class Academy(TestCase):
     def test_private_union(self):
         url = "/api/v1/achievements"
         headers = {"HTTP_X_LAB_TOKEN": "x"*40,"HTTP_X_LAB_USER":"owner"}
-        for endpoint in ("progress","scenarios","achievements","runs","lessons"):
+        for endpoint in ("progress","scenarios","achievements","runs","lessons","station","station-benchmark"):
             for change in ({"HTTP_X_LAB_USER":"other"},{"HTTP_X_LAB_USER":""},{"HTTP_X_LAB_TOKEN":"invalid"},{"REMOTE_ADDR":"192.0.2.1"}):
                 for method in (self.client.get,self.client.post):
                     self.assertEqual(method("/api/v1/"+endpoint,**{**headers,**change}).status_code,403)
@@ -69,3 +69,24 @@ class Academy(TestCase):
     @patch.dict("os.environ", {"LAB_PROXY_TOKEN": ""})
     def test_disabled(self):
         self.assertEqual(self.client.get("/api/v1/achievements").status_code, 403)
+
+    def test_station_continuity(self):
+        url = "/api/v1/station"
+        old = dict(route=2, uptime=96, load=4, deadline=8, groups=5, days=2,
+                   n=625, reason=1, seen=3)
+        body = dict(plans=[old]*5, alternate=[old], revision=0)
+        def write():
+            return self.client.post(url,body,content_type="application/json")
+        self.assertEqual(write().status_code,200)
+        self.assertEqual(write().status_code,409)
+        body.update(revision=1,plans=body["plans"]+[dict(old,sampler=1,burn=50)])
+        self.assertEqual(write().status_code,200)
+        body.update(revision=2)
+        body["plans"][-1]["burn"]=-1
+        self.assertEqual(write().status_code,400)
+        saved=self.client.get(url).json()
+        self.assertEqual(saved["alternate"],[old])
+        self.assertEqual(saved["plans"][-1]["burn"],50)
+        endpoint="/api/v1/station-benchmark"
+        self.assertEqual(self.client.post(endpoint,dict(plan=saved["plans"][-1],size=10001),
+                                          content_type="application/json").status_code,400)

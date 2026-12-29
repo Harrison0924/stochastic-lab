@@ -92,6 +92,9 @@ function Experiment({id,t,data,request}:any){
  useEffect(()=>{if(frame>=1)play(false)},[frame])
  if(native&&!spec)return <p>Connect to Django for JAX activities.</p>
  const [formula,label,value,terms]=equation(id,t,c)
+ const baseline=old&&equation(id,t,old)[2]
+ const direction=baseline<value?'higher':'lower'
+ const changed=old&&Number.isFinite(baseline)&&Number.isFinite(value)&&baseline!==value
  const modify=gates=>change('gates',gates)
  const result=server&&JSON.stringify(server.config)===JSON.stringify(c)?server:null
  const output:Outcome=native&&result?nativeChart(result):out
@@ -133,8 +136,11 @@ function Experiment({id,t,data,request}:any){
  <p>A · {JSON.stringify(old)}</p><button onClick={()=>save([old,c])}>Save comparison</button><button onClick={()=>set(old)}>Restore A</button></>}
  {pairs.map(({name,value})=><button key={name} onClick={()=>{pin(value[0]);set(value[1])}}>Open {name}</button>)}
  </div>
- {guided&&<div className="vl-panel"><label>My prediction<input placeholder="What will change?"/></label><label>{row[4]}<input aria-label="Challenge answer" type="number" value={answer} onChange={e=>type(e.target.value)}/></label>
- <Goal task={row[4]} ok={!!output&&answer!==''&&Math.abs(+answer-row[5])<.0001} why={row[3]} hints={[row[2],row[6]]}/></div>}
+ {guided&&<div className="vl-panel">
+ <p>Pin A, then change {Object.keys(terms)[0]} to make {label} {answer||'move in your chosen direction'}. Compare the two model values.</p>
+ {['higher','lower'].map(goal=><button key={goal} aria-pressed={answer===goal} onClick={()=>type(goal)}>Aim {goal}</button>)}
+ {old&&<p>A = {rounded(baseline)} &rarr; B = {rounded(value)}</p>}
+ <Goal task={'Compare '+label} ok={!!output&&!!previous&&changed&&answer===direction} why={!old?'Pin a starting model.':!changed?'Change the highlighted equation input.':answer!==direction?'The value moved '+direction+'. Check how the input enters the equation.':row[3]} hints={[row[2],row[6]]}/></div>}
  </div></>
 }
 export function Workshop({id,data,request}){

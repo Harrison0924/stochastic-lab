@@ -1,6 +1,23 @@
 # Stochastic Lab curriculum map
 
-Follow the sections in order. Notebook references indicate related applications. The engine column identifies the implementation used here.
+## Applied path and reference index
+
+Start at the station workbench. The numbered catalog below remains available in Mathematical Reference. Each row here assigns a primary use to existing lesson IDs. Membership identifies supporting material, including optional prerequisites. It does not imply a rewritten lesson.
+
+Stage | Supporting IDs
+---|---
+1 · Freight functions and linear algebra | functions, vectors, matrices, transform, affine
+2 · Distributions and deadlines | rain, dice, uniform, moments, integration, gaussian, mixture
+3 · Conditional evidence | conditional, bayes, station
+4 · Weather dynamics | kernels, markov, eigen, rates, convergence, filtering
+5 · Trial design and operational limits | mc, estimators, benchmark, atmosphere, space (archived)
+6 · Dependent inference | gibbs, metropolis, factors, block, hybrid, langevin
+7 · Computation | arrays, broadcast, keys, autodiff, batches, compiled, scan, trees, execution
+8 · Optimization | tangent, direction, landscape, losses, optimize, gradient, maxcut, policy
+Probabilistic circuits and energy extension | exponential, logits, pbit, dial, pmode, pnot, pswap, pcnot, reset, copy, jump, shift, gates_lab, ising, boltzmann, contrast
+Optional mathematical reference for continuous and spatial models | diffusion, reaction, denoise, convolution
+
+See [implementation status and remaining conversions](APPLIED_LEARNING_ROADMAP.md). All eight stages now save assessed decisions. The independent reef-clinic challenge follows optimization.
 
 ## Interactive labs
 

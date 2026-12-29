@@ -146,7 +146,7 @@ export function Lesson({id,spec,torx,flags,update,saved,refresh,index,initial,to
  {old&&<Comparison a={old} b={r} save={()=>storePair([old.config,r.config])} remove={()=>pin(undefined)}/>}</section><button onClick={()=>download(r)}>JSON</button><button onClick={()=>download(r,true)}>CSV</button>
  {old&&<details><summary>Pinned run</summary><p>{JSON.stringify(old.config)}</p></details>}
  <details><summary>Python · reproduce this run</summary><button onClick={()=>navigator.clipboard.writeText(r.code).then(()=>copy(true))}>{copied?'Copied':'Copy Python'}</button><pre>{r.code.split(/(#.*|\b(?:def|return|for|if|else|from|import|in|try|except)\b)/g).map((x,i)=>i%2?<em key={i}>{x}</em>:x)}</pre></details></>}
- <div id="apply"/><Practice spec={spec} id={id}/><MorePractice spec={spec}/><section><h3>Recap</h3>{spec.takeaway}<details><summary>References</summary><p>{Object.entries(spec.refs||{}).map(([name,url])=><a key={name} href={String(url)}>{name} · </a>)}</p></details>
+ <div id="apply"/><Link to="/">Return to applied learning &rarr;</Link><details><summary>Optional foundational exercises</summary><Practice spec={spec} id={id}/><MorePractice spec={spec}/></details><section><h3>Recap</h3>{spec.takeaway}<details><summary>References</summary><p>{Object.entries(spec.refs||{}).map(([name,url])=><a key={name} href={String(url)}>{name} · </a>)}</p></details>
  {id==='space'&&<a href="#/atmosphere">Back to the atmospheric capstone</a>}
 
  {id==='atmosphere'&&<p>Regime selection and sensor conditioning use NumPy. A Torx affine gate could represent a linear Gaussian step. Clipping and event counting need additional logic. <a href="#/space">Optional synthetic TEC exercise</a></p>}<button onClick={()=>update(id,flags^1)}>{flags&1?'✓ Completed':'Mark complete'}</button></section>
@@ -214,6 +214,7 @@ function LabPage({data}:any){
  if(path==='/markov-lab')return <Markov/>
  return path==='/vector-lab'?<VectorLab/>:null
 }
+const Station=React.lazy(()=>import('./Station'))
 function App(){
  const [data,set]=state<any>(),[progress,save]=state<any>({}),[saved,store]=state({}),[err,error]=state('')
  const path=useLocation().pathname.slice(1)
@@ -243,8 +244,8 @@ function App(){
  const lab=modules.some(m=>path===m[1]+"-lab")
  if(err)return <main role="alert">{err} <button onClick={()=>location.reload()}>Retry</button></main>
  if(!data)return <p>{err||'Opening lab…'}</p>
- const keys=Object.keys(data.lessons),registry={...data.lessons,...data.archive},id=!path?'home':lab?path:Object.hasOwn(registry,path)?path:keys[0],following=id==='atmosphere'?'space':keys[keys.indexOf(id)+1]
+ const keys=Object.keys(data.lessons),registry={...data.lessons,...data.archive},id=path==='reference'?'home':!path||path==='sandbox'?'applied-project':lab?path:Object.hasOwn(registry,path)?path:keys[0],following=id==='atmosphere'?'space':keys[keys.indexOf(id)+1]
  return <div className={progress.dark?'dark':''}><Navigation definitions={glossary} {...{data,id,progress}} theme={()=>update('dark',!progress.dark)}>
- {id==='home'?null:lab?<React.Suspense fallback={<p role="status">Loading activity…</p>}><LabPage data={data}/></React.Suspense>:<Lesson previous={keys.indexOf(id)>0?{id:keys[keys.indexOf(id)-1],...registry[keys[keys.indexOf(id)-1]]}:undefined} key={id} {...{id,saved,refresh,update}} index={keys.indexOf(id)} total={keys.length} next={following&&{id:following,...registry[following]}} spec={registry[id]} torx={data.torx} flags={progress[id]||0}/>}</Navigation></div>
+ {id==='applied-project'?<React.Suspense fallback="Opening project..."><Station api={api} sandbox={path==='sandbox'}/></React.Suspense>:id==='home'?null:lab?<React.Suspense fallback={<p role="status">Loading activity…</p>}><LabPage data={data}/></React.Suspense>:<Lesson previous={keys.indexOf(id)>0?{id:keys[keys.indexOf(id)-1],...registry[keys[keys.indexOf(id)-1]]}:undefined} key={id} {...{id,saved,refresh,update}} index={keys.indexOf(id)} total={keys.length} next={following&&{id:following,...registry[following]}} spec={registry[id]} torx={data.torx} flags={progress[id]||0}/>}</Navigation></div>
 }
 if(typeof document!=='undefined')createRoot(document.getElementById('root')!).render(<HashRouter><App/></HashRouter>)

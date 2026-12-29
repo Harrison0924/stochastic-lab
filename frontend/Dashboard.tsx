@@ -27,7 +27,7 @@ export function Dashboard({entries,sections,progress,last,resume,status}){
  }
  return <main className="dashboard">
   <div className="eyebrow">STOCHASTIC LAB · {status}</div>
-  <h1>Learning dashboard</h1>
+  <h1>Mathematical Reference</h1><Link to="/">Resume station missions &rarr;</Link>
   <section className="overview">
    <h2>{complete} of {lessons.length} lessons complete</h2>
    <progress aria-label="Curriculum" value={complete} max={lessons.length}/>
