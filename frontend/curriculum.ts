@@ -106,7 +106,7 @@ export const chapters:Chapter[]=[
  id:'compute',title:'Computational mathematics and JAX',requires:['simulation','chains'],stage:7,
  objective:'Choose an implementation using workload shape, accuracy and measured time.',
  problem:'One delivery is cheap to simulate. A service must evaluate many forecasts repeatedly before dispatch.',
- intuition:'One row is one future. A loop visits rows, an array expression handles columns, vmap batches a row rule and JIT compiles it for reuse.',
+ intuition:'Start with a single reading. Store several readings in a list, then arrange lists into a table. Once you can follow a value through the table, use the same idea to process many possible futures.',
  investigation:'Trace an execution',worked:'For 100 calls, count setup once, one first execution and 99 warm calls. A 20 ms setup needs 40 calls saving 0.5 ms each to break even.',
  math:'For n rows and four random values per row the shape is [n,4]. Comparing a column with one threshold broadcasts it across n rows. Sum Boolean successes to get one count.',
  alternative:'A graph shows the dependencies. Inputs feed comparisons, then a logical AND and a reduction. Batching changes the schedule while keeping the event fixed.',

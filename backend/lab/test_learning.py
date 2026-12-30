@@ -9,6 +9,31 @@ from station import CHAPTERS
 
 
 class LearningTests(TestCase):
+    def test_sensor_workbench_native(self):
+        if importlib.util.find_spec("jax") is None:
+            self.skipTest("JAX unavailable")
+        import jax
+        import jax.numpy as jnp
+        import numpy as np
+        from experiments import broadcast
+        with jax.default_device(jax.devices("cpu")[0]):
+            x = jnp.arange(1, 7).reshape(2, 3)
+            b = jnp.array([10, 20, 30])
+            y = x + b
+            self.assertEqual(y.tolist(), [[11, 22, 33], [14, 25, 36]])
+            self.assertEqual(y.sum(axis=0).tolist(), [25, 47, 69])
+            self.assertEqual(y.sum(axis=1).tolist(), [66, 75])
+            self.assertEqual(int(y.sum()), 141)
+            self.assertEqual((x + b.at[1].set(25))[:, 1].tolist(), [27, 30])
+            self.assertEqual(int(b[1]), 20)
+            self.assertEqual(jax.vmap(lambda row: row + b)(x).tolist(), y.tolist())
+            z = jnp.arange(1, 13).reshape(2, 2, 3) + jnp.array([10, 20])[:, None, None]
+            for axis in range(3):
+                np.testing.assert_array_equal(z.sum(axis=axis, keepdims=True),
+                                              np.sum(np.asarray(z), axis=axis, keepdims=True))
+            _, legacy = broadcast(2, 1)
+            self.assertEqual(legacy["Row reduction"].tolist(), [4, 8, 12])
+
     def test_events_and_cursor(self):
         url="/api/v1/learning"
         for key in CHAPTERS:

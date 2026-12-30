@@ -1,4 +1,33 @@
-# Development progress · Stochastic Lab 4.0
+# Development progress · Stochastic Lab 4.1
+
+## 4.1 · Foundations
+
+The [review inventory](FOUNDATIONS_REVIEW.md) records initial findings. First checkpoint completed the dense teaching model, linked table and equation views, 3D stack, branching through shape mismatches, sum, mean, minimum and maximum, playback and a transfer task. The visual and numerical layers share row-major addresses and explicit contribution lists. NumPy fixtures and the local touch journey passed. Next work covers related foundational operations and feedback.
+
+**Second checkpoint.** Shared table, address, edit, playback, number line and feedback components now cover products, coordinate maps, local slopes and probability contributions. A binary graph enumerates exact evidence combinations and exposes the moments of its first two indicators. The equipment study reports changes only when one mathematical input changes. Comparing complete versions remains a separate action.
+
+**Third checkpoint.** Learn 9 traces a gear check from selected entries to a count. Reversing the order of comparison and aggregation exposes a common modeling error. The smooth derivative example supports continuous contours, thermal density and scalar graph construction. No native dependency, authentication, schema, production configuration or deployment change was required.
+
+### Run the sequence locally
+
+1. From the repository root build with `npm.cmd --prefix frontend run build`. Use the existing environment and WebKit cache. For the numerical checks set `PYTHON` to the absolute path to the virtual environment interpreter and run `node array-test.mjs` inside `frontend`. Run `foundations_browser_test.py` from the root with that interpreter. It creates a temporary database and refreshes the [screenshots](docs/foundations).
+2. In `#/broadcast`, edit the second offset. The corrected column goes from 22 and 25 to 27 and 30. Undo. Summing over axis 0 gives 25, 47, 69. Axis 1 gives 66, 75. Combining all positions gives 141. Ask the learner to predict how a length-two vector fails, [repair it](docs/foundations/mismatch.png), then solve the transfer problem without cues.
+3. Select a 3D example. In Objects choose a layer and then a column. Check the same address in both representations. Rotate the device and select an axis for a [3D reduction](docs/foundations/portrait.png). Compare with [phone layout](docs/foundations/phone.png).
+
+### Verification during this pass
+
+- The production-mode TypeScript and Vite build passed locally. Vite still reports large chunks and ignored library directives. No deployment was run.
+- `array-test.mjs` compared 100 ordered shape pairs with NumPy and exercised every supported axis, operation, singleton, scalar, slice and keep-dimensions mode in the fixture set. It also checked exact joint evidence, invalid graphs, conditional feedback and gradients against centered differences. Existing curriculum, station, trial and equipment Node checks passed.
+- All 40 Django tests passed locally, including actual CPU JAX array calculations and native Torx checks, owner protection and data continuity. The legacy Edge sweep passed at five viewport sizes during integration. WebKit chapter, station and equipment journeys passed using disposable databases.
+- The final WebKit foundations journey passed twice after correcting a number-field timing issue and the graph node replacement selector. It tested an incorrect prediction, bidirectional term selection, the 20 → 25 offset edit, undo, an invalid shape, axis retention, tensor views, an alternate table, derivative graph edits and a conditional link removal. See [representative screenshots](docs/foundations). These tests measure mathematical and software behavior. No human learning outcomes were measured.
+
+### Boundaries of 4.1
+
+Arrays use up to three axes with lengths one to four, small integer edits, single-index slices and one-axis or whole-array reductions. Local examples reset on navigation. Independent challenges give feedback without silently crediting existing chapter mastery. Learner-created graph drafts do not sync to the equipment notebook. The binary network is bounded to five ordered variables and the smooth graph to twelve scalar operations. The continuous map uses a quadratic surface. Generated code is inspectable and runs separately. The existing native engine still powers its own experiments. This pass does not add unrestricted graph execution, arbitrary energy surfaces or hybrid Torx gates.
+
+Legacy reference drills, advanced experiments and some application panels still lack the complete four-level explanation pattern. This is a focused foundation sequence. Physical iPad and Pencil, VoiceOver and real learner transfer remain unverified. Observe whether the learner can explain a new axis choice a day later, then distinguish sensor bias from sampling variability without hints.
+
+## Earlier 4.0 checkpoints
 
 **Local release candidate for review. The full twelve-chapter educational standard remains open.** The 3.0 deployment, virtual environment, authentication settings, SQLite data and shared infrastructure were left alone. No package upgrades or deployment actions were taken.
 

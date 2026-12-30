@@ -3,6 +3,7 @@ import {createContext,useContext,useEffect,useRef,useState,type ReactNode} from 
 import {Link,useLocation} from 'react-router-dom'
 import {saveCursor} from './shelf'
 import {modules,guides} from './course'
+import {concepts,Help} from './MathLens'
 
 const Open=createContext(()=>{})
 type Step=[string,string]
@@ -157,7 +158,11 @@ export function Navigation({data,id,progress,theme,children,definitions}:{defini
     return <Link key={label} aria-current={active?'page':undefined} to={path}>{label}</Link>
    })}
   </div>
-  <dialog aria-label="Glossary" ref={glossary}><button onClick={()=>glossary.current?.close()}>Close</button><input aria-label="Search glossary" placeholder="Search glossary" value={q} onChange={e=>setQ(e.target.value)}/>{Object.entries(definitions).filter(x=>x.join(' ').toLowerCase().includes(q.toLowerCase())).map(([k,v])=><p key={k}><b>{k}</b>　{v}</p>)}</dialog>
+  <dialog aria-label="Glossary" ref={glossary}><button onClick={()=>glossary.current?.close()}>Close</button><input aria-label="Search glossary" placeholder="Search glossary" value={q} onChange={e=>setQ(e.target.value)}/>
+  <details open={!!q}><summary>Interactive prerequisites</summary>
+   {concepts.filter(t=>t.toLowerCase().includes(q.trim().toLowerCase())).map(t=><Help key={t} start={t}/>)}
+  </details>
+  {Object.entries(definitions).filter(x=>x.join(' ').toLowerCase().includes(q.toLowerCase())).map(([k,v])=><p key={k}><b>{k}</b>　{v}</p>)}</dialog>
   <div className={'shell'+(focus?' focused':'')+(mobile||hidden?' wide':'')}>
    {mobile?<dialog className="drawer" aria-label="Curriculum" ref={dialog} onClose={()=>{show(false);filter('');menu.current?.focus({preventScroll:true})}} onClick={e=>{if(e.target===e.currentTarget)close()}}>{curriculum}</dialog>:!hidden&&curriculum}
    {id==='home'?<Dashboard {...{entries,sections,progress,last,resume}} status={status||(data.sync?'Connecting':'Local lab records')}/>:children}

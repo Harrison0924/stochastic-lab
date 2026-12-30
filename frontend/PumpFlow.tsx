@@ -3,7 +3,7 @@ import {bits,labels,system,sum,draw,trials,historyOf,moveObservation} from './eq
 import {Props,Range,Choices,Playback,Inspector,pc,Bars} from './PumpTools'
 import {randomStream} from './trials'
 
-export function Population({m,patch}:Props){
+export function Population({m,patch,feedback}:Props){
  const [k,select]=useState(3),[cdf,cut]=useState(1)
  const [source,mark]=useState<number|null>(null)
  function transfer(to:number,from=source){
@@ -38,9 +38,10 @@ export function Population({m,patch}:Props){
  }}>{bits[i]} · {v} days</button>
  <button aria-label={'Add '+bits[i]} disabled={v>=997} onClick={()=>add(i,1)}>+</button></div>)}</>:<p>Using the posterior predictive table from the sampler’s 20 calibration trials. The point-rate controls no longer determine the prior.</p>}
  {m.source!=='table'&&<Range name="Shared shock" value={m.shock} set={shock=>patch({shock})} min={0} max={40}/>}
+ {feedback}
  <Bars labels={labels} p={p} chosen={k} select={select}/>
  </section>
- <Inspector title="From states to a count" formula="P(X = x) = Σ mass of states with x failures" chosen={k} select={select}
+ <Inspector help="Distribution" title="From states to a count" formula="P(X = x) = Σ mass of states with x failures" chosen={k} select={select}
  terms={bits.map((s,i)=>[s,pc(p[i]),m.source==='table'?m.counts[i]+' of '+sum(m.counts)+' observations. Increasing this count shrinks the shares of other states.':m.source==='grid'?'Average this joint cell over all 81 possible pairs of failure rates.':i===3?'P(11) = c + (1−c)ab. Either power fails or both individual pumps fail. Increasing common risk c raises joint risk.':'Multiply each pump outcome by the no-shock chance. Moving mass to a shared shock reduces this cell.'])}
  steps={['State '+bits[k]+' contributes '+pc(p[k])+' to X = '+(+bits[k][0]+ +bits[k][1])+'.','E[X] = 1 × '+pmf[1].toFixed(3)+' + 2 × '+pmf[2].toFixed(3)+' = '+mean.toFixed(3)+' pumps.','Var(X) = E[X²] − E[X]² = '+variance.toFixed(3)+' pumps².']}
  code={'p = '+JSON.stringify(p)+'\nmean = p[1]+p[2]+2*p[3]\nprint(mean, mean+2*p[3]-mean**2)'}>
@@ -49,7 +50,7 @@ export function Population({m,patch}:Props){
  </Inspector></div>
 }
 
-export function Evidence({m,patch}:Props){
+export function Evidence({m,patch,feedback}:Props){
  const [k,select]=useState(3)
  const {prior:p,likelihood:l,raw,posterior:q}=system(m)
  const sensors=['A','B','off'] as const,signals=['alarm','quiet','none'] as const
@@ -67,9 +68,10 @@ export function Evidence({m,patch}:Props){
  {linked&&<><Range name="Alarm if down" value={m.hit} set={hit=>patch({hit})}/>
  <Range name="Alarm if running" value={m.falseAlarm} set={falseAlarm=>patch({falseAlarm})}/></>}
  <Choices items={['Alarm','Silence','No evidence']} value={signals.indexOf(m.signal)} set={i=>patch({signal:signals[i]})}/>
+ {feedback}
  <p>Teal · updated. Gold · prior. B failure {pc(b0)} → {pc(b1)}.</p>
  <Bars p={q} labels={labels} compare={p} chosen={k} select={select}/>
- </section><Inspector title="Reweight the four explanations" formula="P(state | report) = prior × likelihood / total" chosen={k} select={select}
+ </section><Inspector help="Likelihood" title="Reweight the four explanations" formula="P(state | report) = prior × likelihood / total" chosen={k} select={select}
  terms={bits.map((v,i)=>[v,pc(raw[i]),'Prior '+pc(p[i])+' × likelihood '+pc(l[i])+'. '+(!linked||m.signal==='none'?'No evidence changes this cell.':(v[m.sensor==='A'?0:1]==='1'?(m.signal==='alarm'?'True positive':'False negative'):(m.signal==='alarm'?'False positive':'True negative'))+'. A larger likelihood gives this cell more of the updated mass.')])}
  steps={['Unnormalized mass for '+bits[k]+' = '+raw[k].toFixed(5)+'.','Sum all four contributions = '+sum(raw).toFixed(5)+'.','Divide the selected mass by that sum → '+pc(q[k])+'.']}
  code={'prior = '+JSON.stringify(p)+'\nlike = '+JSON.stringify(l)+'\nw = [x*y for x,y in zip(prior,like)]\nprint([x/sum(w) for x in w])'}>
@@ -78,7 +80,7 @@ export function Evidence({m,patch}:Props){
  </Inspector></div>
 }
 
-export function Forecast({m,patch}:Props){
+export function Forecast({m,patch,feedback}:Props){
  const [start,from]=useState(3),[end,to]=useState(3),[seed,resample]=useState(71)
  const s=system(m),p=s.history[m.days-1],flows=p.map((v,k)=>v*s.rows[k][end])
  const rng=randomStream(seed)
@@ -89,13 +91,14 @@ export function Forecast({m,patch}:Props){
  <Range name="Daily failure if up" value={m.fail} set={fail=>patch({fail})}/>
  <Range name="Repair if down" value={m.repair} set={repair=>patch({repair})}/>
  <Range name="Daily common shock" value={m.shock} set={shock=>patch({shock})} min={0} max={40}/>
+ {feedback}
  <p>Shock overrides repairs. Otherwise both pumps update independently. These constant rates ignore time since last service.</p>
  <div className="pumpMatrix"><small>From ↓</small>{bits.map(b=><b key={b}>→ {b}</b>)}
  {s.rows.map((r,i)=><div key={i} style={{display:'contents'}}><b>{bits[i]}</b>{r.map((v,j)=><button key={j} aria-label={bits[i]+' to '+bits[j]} aria-pressed={start===i&&end===j} onClick={()=>{from(i);to(j)}}>{(v*100).toFixed(1)}%</button>)}</div>)}</div>
  <Playback step={m.days} max={10} seek={days=>patch({days})}/>
  <p>One seeded history · {path.map(v=>bits[v.state]).join(' → ')}</p>
  <button onClick={()=>resample(seed+1)}>Another path</button>
- </section><Inspector title={'Incoming flows to '+bits[end]} formula="p′ⱼ = Σᵢ pᵢ Kᵢⱼ" chosen={start} select={from}
+ </section><Inspector help="Matrix" title={'Incoming flows to '+bits[end]} formula="p′ⱼ = Σᵢ pᵢ Kᵢⱼ" chosen={start} select={from}
  terms={bits.map((b,i)=>[b+' → '+bits[end],pc(flows[i]),pc(p[i])+' in '+b+' yesterday × '+pc(s.rows[i][end])+' conditional transition. This is just one route to today’s destination.'])}
  steps={['Multiply each starting share by its entry in column '+bits[end]+'.','Adding the four flows gives '+pc(s.final[end])+' in '+bits[end]+'.','After 500 steps this cell has '+pc(steady[end])+'. This is a numerical check, not a general convergence proof.']}
  code={'p = '+JSON.stringify(p)+'\nK = '+JSON.stringify(s.rows)+'\nprint([sum(a*b for a,b in zip(p,col)) for col in zip(*K)])'}>
@@ -108,7 +111,7 @@ export function Forecast({m,patch}:Props){
  </Inspector></div>
 }
 
-export function Trials({m,patch}:Props){
+export function Trials({m,patch,feedback}:Props){
  const s=system(m),[filter,set]=useState(0),[t,pick]=useState(0),[index,inspect]=useState(0)
  const [batch,second]=useMemo(()=>[trials(m,s),trials(m,s,m.seed+1)],[m])
  const [hand,edit]=useState<number[]|null>(null)
@@ -120,6 +123,7 @@ export function Trials({m,patch}:Props){
  {hand?<p>Edited path · excluded from both estimates. Tap a day and drag its draw. All later transitions reuse their original uniforms with the new starting state.</p>:<>
  <Choices items={['100 draws','500 draws','5,000 draws']} value={[100,500,5000].indexOf(m.n)} set={k=>{patch({n:[100,500,5000][k]});inspect(0)}}/>
  <button onClick={()=>{patch({seed:m.seed%999997+2});inspect(0)}}>New batches</button>
+ {feedback}
  <p>Seed {m.seed} · {batch.lost}/{m.n} joint outages. Next seed · {second.lost}/{m.n}.</p>
  <Choices items={['All','Service','Outage']} value={filter} set={k=>{set(k);inspect(0)}}/>
  {item?<><Range name="History" unit={' of '+list.length} min={1} max={list.length} value={Math.min(index+1,list.length)} set={v=>inspect(v-1)}/>
@@ -130,7 +134,7 @@ export function Trials({m,patch}:Props){
  <p>Draw {d.u.toFixed(5)} lands in [{d.lo.toFixed(5)}, {d.hi.toFixed(5)}). {bits[d.state]} is selected.</p>
  <div className="pumpDraw">{row.map((v,k)=><i key={k} style={{width:100*v+'%',backgroundColor:d.state===k?'#117971':'#b8cccc'}}/>)}<b style={{left:100*d.u+'%'}}/></div>
  <p>00 · 01 · 10 · 11 in cumulative order. Day zero uses the posterior. Later draws use the row for the previous pair.</p>
- </section><Inspector title="Estimate the chance of losing both" formula="p̂ = final 11 count / independent histories" chosen={step} select={pick}
+ </section><Inspector help="Probability" title="Estimate the chance of losing both" formula="p̂ = final 11 count / independent histories" chosen={step} select={pick}
  terms={path.map((v,i)=>['Day '+i,bits[v.state],i===m.days?(hand?'Outside the sample. This would contribute ':'Only final 11 contributes one outage vote. This history contributes ')+Number(v.state===3)+'.':'This state selects the next row. An outage here might be repaired before dispatch.'])}
  steps={['Batch estimate '+pc(batch.estimate)+' vs exact '+pc(s.final[3])+'.','Estimated SE = √[p̂(1−p̂)/n] = '+pc(Math.sqrt(batch.estimate*(1-batch.estimate)/m.n))+'.','95% Wilson interval '+pc(batch.low)+' to '+pc(batch.high)+'. Across repeated independent batches this procedure aims for 95% coverage of model risk.']}>
  <p>Steps within a history are dependent. Histories are independent under fixed assumptions. More draws reduce Monte Carlo noise. A wrong failure rate can bias every batch.</p>

@@ -5,6 +5,11 @@ import {Bars,Verify} from './Discovery'
 import {flip} from './explorationMath'
 import {pct} from './advanced'
 import {randomStream} from './trials'
+import {ArrayBench} from './ArrayBench'
+import {ProductsBench} from './ProductsBench'
+import {GradientBench} from './GradientBench'
+import {Lens} from './MathLens'
+import {Options} from './VisualMath'
 
 export function Readiness({api}:{api:ExerciseProps['api']}){
  const [report,show]=useState<Record<string,any>>({}),[pending,wait]=useState('')
@@ -50,6 +55,7 @@ export function Readiness({api}:{api:ExerciseProps['api']}){
 }
 function Compute({complete,plans,api}:ExerciseProps){
  const [key,seed]=useState(43),[node,inspect]=useState(0),[edited,change]=useState(false),[answer,choose]=useState(-1)
+ const [trial,select]=useState(0),[order,arrange]=useState(0)
  const rand=randomStream(key)
  const rows=Array.from({length:3},()=>Array.from({length:4},()=>Math.floor(rand()*100)/100))
  const uptime=(plans[4]?.uptime||96)/100
@@ -57,27 +63,46 @@ function Compute({complete,plans,api}:ExerciseProps){
  if(edited)rows[0][2]=.99
  const mask=rows.map(row=>row[2]<uptime)
  const count=mask.filter(Boolean).length
- const nodes=['Rows [3,4]','Uptime [3]','Compare [3]','Sum []']
- const code=['u = random.uniform(key, (3, 4))','equipment = u[:, 2]','ok = equipment < uptime','total = jnp.sum(ok)']
- return <><div className="bench"><section>
+ const gear=rows.map(r=>r[2]),mean=gear.reduce((a,b)=>a+b,0)/3
+ const nodes=['Rows [3,4]','Gear [3]',order?'Mean []':'Compare [3]',order?'Compare []':'Sum []']
+ const code=['u = jax.random.uniform(key, (3, 4))',edited?'equipment = u.at[0,2].set(0.99)[:, 2]':'equipment = u[:, 2]',order?'avg = jnp.mean(equipment)':'ok = equipment < uptime',order?'test = avg < uptime':'total = jnp.sum(ok)']
+ const numpy=['u = rng.random((3, 4))',edited?'v = u.copy(); v[0,2] = 0.99; equipment = v[:, 2]':'equipment = u[:, 2]',order?'avg = np.mean(equipment)':'ok = equipment < uptime',order?'test = avg < uptime':'total = np.sum(ok)']
+ const effects=['Three trials by four draws. One row represents one future.','Take column 2 from every row. Fixing that column leaves three values.',order?'Averaging erases individual outcomes.':'Compare each draw with the same threshold '+uptime+'. A mask is a list of yes or no results.',order?'One yes or no about the average cannot count successes.':'Adding one for true and zero for false gives '+count+' working trips. The sum has no axes.']
+ return <><ArrayBench/><details><summary>From elementwise addition to matrix operations</summary>
+ <p>Use + to add matching entries. Use @ to multiply each row by each column and sum the paired products. NumPy and JAX use the same operators on arrays.</p><ProductsBench/></details>
+ <h3>Apply the same operations to delivery trials</h3><div className="bench"><section>
  <h3>Follow one part of the station event</h3>
  <p>Each row is one future. Columns represent weather, speed, equipment and demand draws. These rounded browser draws illustrate shapes. JAX uses its own generator.</p>
- <button onClick={()=>{seed(43);change(false)}}>Replay key 43</button>
- <button onClick={()=>{seed(key+1);change(false)}}>New stream</button>
+ <button onClick={()=>{seed(43);change(false);choose(-1)}}>Replay key 43</button>
+ <button onClick={()=>{seed(key+1);change(false);choose(-1)}}>New stream</button>
  <p>Seed {key}. In JAX reuse a key to reproduce an array. Use random.split(key) for distinct subkeys.</p>
  <table><thead><tr>{['Sky','Speed','Gear','Load'].map(h=><th key={h}>{h}</th>)}</tr></thead>
- <tbody>{rows.map((row,i)=><tr key={i}>{row.map((v,k)=><td key={k}>{k===2?<button aria-pressed={node===1} onClick={()=>inspect(1)}>{v.toFixed(2)}</button>:v.toFixed(2)}</td>)}</tr>)}</tbody></table>
- <button aria-pressed={edited} onClick={()=>change(!edited)}>Replace first gear draw with 0.99</button>
- <p>u.at[0,2].set(0.99) produces a new array. The source still holds {original.toFixed(2)}.</p>
+ <tbody>{rows.map((row,i)=><tr key={i}>{row.map((v,k)=><td key={k}>{k===2?<button aria-pressed={i===trial} onClick={()=>{select(i);inspect(1)}}>{v.toFixed(2)}</button>:v.toFixed(2)}</td>)}</tr>)}</tbody></table>
+ <button aria-pressed={edited} onClick={()=>{change(!edited);choose(-1);select(0);inspect(1)}}>Replace first gear draw with 0.99</button>
+ <p>Source [0,2] = {original.toFixed(2)} → working copy {gear[0].toFixed(2)}. {edited?(original<uptime)===mask[0]?'Both values give the same test result.':'Only trial 0 crosses the threshold.':'Select replacement to compare.'} The other 11 positions stay fixed.</p>
+ <details><summary>Functional update and random keys</summary>
+ <p>A functional update returns a new value. In NumPy explicitly copy before assigning. In JAX give each independent random operation a distinct key. Different libraries need not draw identical numbers.</p>
+ <pre>{'v = u.copy()\nv[0,2] = 0.99\n\nv = u.at[0,2].set(0.99)\nkey = jax.random.key('+key+')\nk1, k2 = jax.random.split(key)'}</pre></details>
  </section><section><h3>Execution graph · tap a node</h3>
  {nodes.map((s,k)=><button key={s} aria-pressed={node===k} onClick={()=>inspect(k)}>{k?'→ ':''}{s}</button>)}
- <p className="readout"><code>{code[node]}</code></p>
- <p>{['Three trials by four values. The first axis indexes trials.','Column 2 uses zero-based indexing. Taking it removes the column axis.', 'One threshold '+uptime+' is shared across rows. The mask is ['+mask.join(', ')+'].','Adding one for true and zero for false gives '+count+' working trips. The sum has no axes.'][node]}</p>
+ <Options label="Operation order" items={['Compare first','Average first']} current={order} onPick={i=>{arrange(i);choose(-1);inspect(2)}}/>
+ <p className="readout">{[rows[trial].join(' · '),gear.join(' · '),order?mean.toFixed(4):mask.join(' · '),order?String(mean<uptime):mask.map(Number).join(' + ')+' = '+count][node]}</p>
+ <Lens label={['Trials','Equipment column',order?'Mean':'Pass flags',order?'One decision':'Pass count'][node]} value={node===0?'all draws':node===1?gear.join(', '):node===2?(order?mean.toFixed(4):mask.join(', ')):order?String(mean<uptime):count}
+ shape={node===0?[3,4]:node===1||node===2&&!order?[3]:[]} help={node===0?'Matrix':node===1?'Index':'Axis'}>
+ {effects[node]} {order?'The individual votes are no longer available after averaging.':'The trial order is preserved until the final sum.'}
+ </Lens>
+ <p>Trial {trial} · {gear[trial]} &lt; {uptime} gives {String(mask[trial])}. The mean is {mean.toFixed(4)}. Its single test gives {String(mean<uptime)}.</p>
+ <details><summary>Translate this node to NumPy and JAX</summary>
+ <p>NumPy · <code>{numpy[node]}</code></p><p>JAX · <code>{code[node]}</code></p>
+ <p>To reproduce the displayed calculation, supply the actual browser values instead of generating different draws.</p>
+ <pre>{'import jax.numpy as jnp\nu = jnp.array('+JSON.stringify(rows)+')\nuptime = '+uptime+'\nequipment = u[:, 2]\n'+code.slice(2).join('\n')+'\nprint('+(order?'test':'total')+')'}</pre>
+ <p>Vectorization applies the same rule across a batch. For equipment shape (3,), <code>jax.vmap(lambda x: x &lt; uptime)(equipment)</code> returns three flags, just like a loop. JIT traces operations for the input shapes, then compiles them. A short run may never repay setup.</p>
+ <Link to="/laboratory?view=6">Measure a smooth graph and trace its derivative</Link></details>
  <p>Replace the first draw and follow the sum. How can you batch the row test without changing its meaning?</p>
  {['Compare each gear draw before summing','Compare the mean gear draw once'].map((v,k)=><button key={v} aria-pressed={answer===k} onClick={()=>choose(k)}>{v}</button>)}
- <Verify note={'Seed '+key+'. After replacing the first gear draw, '+count+' of three gear checks passed.'} key={[node,edited,answer].join()} complete={complete} why={!edited||node!==3?'Follow the updated array to the last node.':answer!==0?'Thresholding can discard information. The mean cannot tell how many rows passed.':''}/>
+ <Verify note={'Seed '+key+'. After replacing the first gear draw, '+count+' of three gear checks passed.'} key={[key,node,edited,answer,order].join()} complete={complete} why={!edited||node!==3?'Follow the updated array to the last node.':order||answer!==0?'Thresholding can discard information. The mean cannot tell how many rows passed.':''}/>
  <details><summary>Why a gradient needs another graph</summary><p>A threshold count jumps. Its local derivative usually says nothing about the next jump. Differentiate a smooth reserve loss instead. At x = 0.75, 20x² + 20(1−x)² has slope 40x − 40(1−x) = 20. JAX tracks operations and propagates derivatives backward.</p><Link to="/autodiff">Inspect automatic differentiation</Link></details>
- </section></div><Readiness api={api}/></>
+ </section></div><details><summary>Build a smooth graph and trace its gradient</summary><GradientBench/></details><Readiness api={api}/></>
 }
 function Circuits({complete,api}:ExerciseProps){
  const [q,set]=useState(.2),[input,prepare]=useState(0),[step,trace]=useState(0),[answer,choose]=useState(-1)

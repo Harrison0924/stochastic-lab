@@ -8,6 +8,7 @@ import source from './trials.ts?raw'
 import {useShelf} from './shelf'
 
 const engines={sampling,builder,energy,budget}
+import {ArrayBench} from './ArrayBench'
 const jaxIds=['arrays','batches','autodiff','compiled','keys']
 const names={n:'Samples per batch',budget:'Total draws',wait:'Wait probability',weight:'Relative weight',burn:'Discard first',deadline:'Deadline (min)',trials:'Trials',iterations:'Steps per trial',start:'Starting x',p:'Threshold p',size:'Array length',noise:'Standard deviation',index:'Array index',delta:'Step size'}
 const colors=['#61e1c2','#ffb356','#98b7ff','#ed97df']
@@ -119,6 +120,7 @@ function Experiment({id,t,data,request}:any){
  const modify=gates=>change('gates',gates)
  const [task,meets,hint]=investigate(id,t,c,old,output)
  return <>
+ {native&&t===0&&<details><summary>Explore shapes and indexing before editing the list</summary><ArrayBench/></details>}
  <div className="vl-panel workshop">
  <small>{native?result?.backend||'JAX requested':id==='builder'?'Browser analytical model + sampled paths · no native Torx execution':'Browser CPU simulation · no physical hardware'}</small>
  {id==='builder'&&<p>{data?.torx?'Torx package '+data.torx+' · test native gates in the ': 'Native Torx package unavailable · '}<a href="#/gates_lab">circuit lesson</a></p>}

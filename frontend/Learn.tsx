@@ -1,5 +1,8 @@
 import {computing} from './Computing'
 import {practice} from './PracticePath'
+import {ProductsBench} from './ProductsBench'
+import {Curve,Transform} from './CoordinateLab'
+import {DistributionBench,NetworkBench} from './DistributionBench'
 import {useEffect,useRef,useState} from 'react'
 import {Link,useLocation} from 'react-router-dom'
 import {chapters,Chapter,Concept} from './curriculum'
@@ -73,6 +76,12 @@ export default function Learn({api,data}){
  {unit.requires.map(id=>{const u=chapters.find(x=>x.id===id);return <p key={id}><Link to={address(id)}>{u.title}</Link> · {u.intuition}</p>})}
  <p>Already comfortable? Try the transfer question below. Choose any chapter in the map without repeating foundational exercises.</p></details>
  <p>{unit.intuition}</p>
+ {unit.id==='foundations'&&<>
+ <details><summary>Start with one variable and a rule</summary><Curve initial={0}/></details>
+ <details><summary>Build a quote from a row and a column</summary><ProductsBench/></details>
+ <details><summary>What else can a matrix do?</summary><Transform/></details></>}
+ {unit.id==='distributions'&&<details><summary>Compare mass, density and spread</summary><DistributionBench/></details>}
+ {['conditioning','inference'].includes(unit.id)&&<details><summary>Construct a small network and test dependence</summary><NetworkBench/></details>}
  {unit.id==='processes'&&<details><summary>Matrix convention in the reference</summary>This chapter uses a row of probabilities times a matrix. The three-state reference stores starting states in columns and multiplies a column vector. Transpose both objects to translate conventions.</details>}
  <Link className="labJump" to={'/laboratory?view='+workspace[unit.id]}>Visual laboratory · investigate equipment reliability →</Link>
  <h2>{unit.investigation}</h2>

@@ -2,6 +2,7 @@ import {useState} from 'react'
 import {Activities,Equation,useGuide,Hints,saveGoal,hasGoal} from './Lab'
 import {measure,challenge,modes,type Vec} from './vectorMath'
 import './vector.css'
+import {Lens} from './MathLens'
 
 const notes={
   ax:'Horizontal travel of a in blocks. Left of the origin counts as negative.',
@@ -21,7 +22,7 @@ const initial:Vec[]=[[4,1],[1,3]]
 const ticks=Array.from({length:11},(_,i)=>i-5)
 const point=([x,y]:Vec)=>[40*x,-40*y]
 
-function Plane({vectors,focus,move}:{vectors:Vec[],focus:Focus,move:(i:number,v:Vec)=>void}){
+function Plane({vectors,focus,move,pick}:{vectors:Vec[],focus:Focus,move:(i:number,v:Vec)=>void,pick:(i:number)=>void}){
   const {turn,angle,projection}=measure(vectors[0],vectors[1])
   const [ax,ay]=point(vectors[0])
   const [px,py]=point(projection??[0,0])
@@ -64,7 +65,7 @@ function Plane({vectors,focus,move}:{vectors:Vec[],focus:Focus,move:(i:number,v:
         <circle cx={x} cy={y} r="12" stroke={color} fill={color} fillOpacity=".17"/>
         <text x={x+15} y={y+(i?22:-13)} fill={color} fontWeight="bold" fontSize="19">{name}</text>
         <circle aria-label={'Drag '+name} cx={x} cy={y} r="21" stroke="transparent" strokeWidth="28" vectorEffect="non-scaling-stroke" fill="transparent" style={{touchAction:'none',cursor:'grab'}}
-          onPointerDown={e=>e.currentTarget.setPointerCapture(e.pointerId)}
+          onPointerDown={e=>{pick(i);e.currentTarget.setPointerCapture(e.pointerId)}}
           onPointerMove={e=>{if(e.currentTarget.hasPointerCapture(e.pointerId))drag(e,i)}}/>
       </g>
     })}
@@ -83,7 +84,14 @@ function Walk(){
   const [[x,y],[u,v]]=vectors, m=measure(vectors[0],vectors[1])
   const result=challenge(mode,target,m)
   const angle=m.angle===null?'undefined':fmt(m.angle)+'°'
-  function move(i:number,p:Vec){remember(vectors);select(geometry?"angle":(i?"b":"a")+(p[0]!==vectors[i][0]?"x":"y"));set(old=>old.map((q,j)=>i===j?p:q));check(false)}
+  function move(i:number,p:Vec){
+    if(p.every((v,j)=>vectors[i][j]===v))return
+    remember(vectors)
+    const both=p.every((v,j)=>vectors[i][j]!==v)
+    select(geometry?'angle':both?'dot':(i?'b':'a')+(p[0]!==vectors[i][0]?'x':'y'))
+    set(old=>old.map((q,j)=>i===j?p:q));check(false)
+  }
+  function pick(i:number){view(true);select(i?'b':'a')}
   function reset(){remember(initial);set(initial);restart(version+1);check(false);select('ax');view(false)}
   const tasks=['Move either tip. Then choose a challenge above.','Make the dot product zero.','Make the dot product positive.','Make the dot product negative.',`Make the dot product exactly ${target}.`,'Build a right angle with two nonzero arrows.']
   const hints=[
@@ -94,7 +102,8 @@ function Walk(){
   return <>
     <div className="vl-panel">
       <div className="row"><b>Walks a and b · one block per grid step</b><button onClick={reset}>Reset</button></div>
-      <Plane vectors={vectors} focus={focus} move={move}/>
+      <Plane vectors={vectors} focus={focus} move={move} pick={pick}/>
+      <div className="row">{vectors.map((p,i)=><button key={i} aria-pressed={focus===(i?'b':'a')} onClick={()=>pick(i)}>Inspect {i?'b':'a'} · ({p.join(', ')})</button>)}</div>
       <div className="row">{vectors.map(([a,b],i)=><strong key={i} style={{color:colors[i]}}>{i?'b':'a'} = ({a}, {b})</strong>)}<strong style={{color:gold}}>θ = {angle}</strong></div>
       <div style={{color:'#90b4ff'}}>● Projection of a onto b {m.projection?'= ('+m.projection.map(fmt).join(', ')+')':'undefined for zero b'}</div>
       <div className="lab-fields">{vectors.map((vec,i)=>vec.map((value,j)=>{
@@ -114,7 +123,11 @@ function Walk(){
        result={geometry?'a · b ≈ '+fmt(m.geometric):`a · b = ${x*u} + (${y*v}) = ${m.dot}`}
        observe={`Horizontal ${prior[0][0]*prior[1][0]} → ${x*u}, vertical ${prior[0][1]*prior[1][1]} → ${y*v}. ${m.angle===null?'A zero-length walk has no heading.':m.dot===0?'At 90° there is no forward component.':m.dot>0?'Positive means some movement along b.':'Negative means some movement against b.'} ${before.dot!==m.dot?'Total changed by '+(m.dot-before.dot)+'.':''}`}/>
       <div className="row"><button aria-pressed={!geometry} onClick={()=>{view(false);select('ax')}}>Components</button><button aria-pressed={geometry} onClick={()=>{view(true);select('angle')}}>Lengths and angle</button></div>
-      <div>At a right angle the projection shrinks to zero. Since cos(90°) = 0, perpendicular walks have zero dot product.</div>
+      <Lens label="Dot product" value={m.dot} unit="blocks²" help="Dot product">
+       <div className="compare-math"><div><strong>Componentwise</strong>[{x*u}, {y*v}] keeps the two contributions.</div>
+       <div><strong>Combined</strong>{x*u} + ({y*v}) = {m.dot} measures overall alignment.</div></div>
+       {m.angle===null?'A zero vector has no direction. Zero product alone does not prove a right angle.':'At a right angle the components cancel or both vanish.'}
+      </Lens>
       {guided&&<>      <div className="vl-panel">
         <label>Experiment<select value={mode} onChange={e=>{const t=+e.target.value;choose(t);aim(2*(1+Math.floor(Math.random()*5)));reset();if(t===2){const start:Vec[]=[[4,1],[-2,3]];set(start);remember(start)}}}>
           {modes.map((label,i)=><option key={label} value={i}>{i?label:'Explore first'}{hasGoal(label)?' ✓':''}</option>)}

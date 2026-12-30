@@ -7,6 +7,8 @@ import {Landscape} from './PumpLandscape'
 import {Compute,Circuit,Decision} from './PumpCompute'
 import './station.css'
 import './equipment.css'
+import {pumpFeedback} from './pumpFeedback'
+import {ChangeNote,Change} from './VisualMath'
 
 const chapters=['distributions','inference','processes','simulation','chains','energy','compute','circuits','decisions']
 const views=[Population,Evidence,Forecast,Trials,Landscape,Landscape,Compute,Circuit,Decision]
@@ -33,6 +35,7 @@ export default function Equipment({api}){
  const [answer,predict]=useState(-1),[review,check]=useState(false),[pin,compare]=useState<Pair>()
  const [expanded,toggle]=useState(query.has('history'))
  const [more,showMore]=useState(false)
+ const [feedback,describe]=useState<Change>()
  useEffect(()=>{
  let live=true
  api('equipment').then(({versions:list})=>{
@@ -46,6 +49,7 @@ export default function Equipment({api}){
  },[])
  const s=system(m),page=m.page,View=views[page],lesson=lessons[page]
  function patch(change:Partial<Pair>){
+ describe(pumpFeedback(m,{...m,...change}))
  set(old=>({...old,...change}))
  if(change.page!==undefined||change.mode){predict(-1);check(false)}
  status('Unsaved draft')
@@ -76,7 +80,7 @@ export default function Equipment({api}){
  <Choices items={[lesson[3],lesson[4]]} value={answer} set={k=>{predict(k);check(false)}}/>
  {answer>=0&&<button onClick={()=>check(true)}>Explain prediction</button>}
  {review&&<p role="status">{answer===lesson[5]?'That follows. ':'Reconsider. '}{lesson[6]}</p>}</div>}
- <View key={page} {...{m,patch,api}}/>
+ <View key={page} {...{m,patch,api}} feedback={<ChangeNote value={feedback}/>}/>
  <div className="pumpFoot">
  <Link to={'/learn?chapter='+chapters[page]}>Related chapter</Link>
  <button onClick={()=>compare(m)}>Pin for comparison</button>

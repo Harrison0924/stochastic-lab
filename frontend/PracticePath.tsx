@@ -3,12 +3,14 @@ import {Bars,Verify} from './Discovery'
 import {weights} from './explorationMath'
 import {pct} from './advanced'
 import {rates,routes} from './stationModel'
+import {Lens,usePrior} from './MathLens'
 import type {ExerciseProps} from './Learn'
 
 function Freight({complete}:ExerciseProps){
  const [q,load]=useState(4),[row,pick]=useState(-1),[term,show]=useState(0)
  const costs=rates.map(([f,u])=>f+u*q)
  const k=Math.max(0,row)
+ const old=usePrior(q)
  return <div className="bench"><section><h3>Rate card · synthetic dollars</h3>
  <p>Pack the four essentials. Add a spare if the cheapest trip stays within $100.</p>
  <button aria-pressed={q===4} onClick={()=>load(4)}>Four essential crates</button>
@@ -17,7 +19,10 @@ function Freight({complete}:ExerciseProps){
  <Bars scale={100} labels={routes.map((s,j)=>s+' $'+costs[j])} values={costs} focus={row} pick={pick}/>
  </section><section><h3>{routes[k]} · trace the row</h3>
  {rates[k].map((v,j)=><button key={j} aria-pressed={term===j} onClick={()=>show(j)}>{j?'+ ':''}{j?q:1} × ${v}</button>)}
- <p className="readout">{term?q+' crates at $'+rates[k][1]+' per crate':'One booking at $'+rates[k][0]} contributes ${rates[k][term]*(term?q:1)} of ${costs[k]}.</p>
+ <Lens label={term?'Cargo':'Booking'} value={rates[k][term]*(term?q:1)} unit="dollars" help="Dot product">
+ {term?q+' crates at $'+rates[k][1]+' per crate':'One booking at $'+rates[k][0]} contributes ${rates[k][term]*(term?q:1)} of ${costs[k]}.
+ {old!==undefined&&<p>At {routes[k]} · {old} → {q} crates. Cost ${rates[k][0]+old*rates[k][1]} → ${costs[k]}. Each extra crate adds ${rates[k][1]}. The booking fee stays fixed. {costs[k]>100?'This load exceeds the cap.':'Budget left $'+(100-costs[k])+'.'}</p>}
+ </Lens>
  <Verify note="Five crates cost $100 on Pass, including the booking fee." key={row+'-'+q} complete={complete} why={row<0?'Select a carrier.':costs[row]>100?'This exceeds the cap. Check the fixed fee before removing the spare.':costs[row]>Math.min(...costs)?'Compare the complete totals.':q===4?'There is still room in the budget. Test a spare.':''}/>
  </section></div>
 }
@@ -25,14 +30,19 @@ function Tails({complete}:ExerciseProps){
  const [values,set]=useState([6,6,6,6]),[focus,inspect]=useState(0),[deadline,move]=useState(7),[choice,select]=useState(-1)
  const mean=values.reduce((s,v)=>s+v,0)/4
  const late=values.filter(v=>v>deadline).length/4
+ const prior=usePrior({values,deadline})
+ const group=4+2*focus,count=values.filter(v=>v===group).length
  return <div className="bench"><section><h3>Construct four observed trips</h3>
  <p>Tap a trip to cycle its time 6 → 8 → 4 → 6 hours. Keep the six-hour average but create some late arrivals.</p>
- {values.map((v,k)=><button key={k} onClick={()=>{select(-1);set(values.map((x,j)=>j===k?x===8?4:x+2:x))}}>Trip {k+1} · {v} h</button>)}
+ {values.map((v,k)=><button key={k} onClick={()=>{const next=v===8?4:v+2;select(-1);inspect((next-4)/2);set(values.map((x,j)=>j===k?next:x))}}>Trip {k+1} · {v} h</button>)}
  <Bars values={[4,6,8].map(h=>values.filter(v=>v===h).length/4)} labels={['4 h','6 h','8 h']} focus={focus} pick={inspect}/>
  </section><section><h3>Move the closing boundary</h3>
  <label>Close after {deadline} h<input type="range" min="6" max="8" value={deadline} onChange={e=>{select(-1);move(+e.target.value)}}/></label>
  <p className="readout">{values.join(' + ')} hours over 4 trips → {mean} h mean. Late share {pct(late)}.</p>
- <p>The selected {4+focus*2} h bar {4+focus*2>deadline?'is entirely late.':'does not count toward the late tail.'}</p>
+ <Lens label={group+' h group'} value={pct(count/4)} help="Expected value">
+ {count} of four trips contribute {group} × {count}/4 = {group*count/4} h to the mean. {group>deadline?'Each is late.':'Arriving at or before closing counts as on time.'}
+ {prior&&<p>Late share {pct(prior.values.filter(v=>v>prior.deadline).length/4)} → {pct(late)}. {prior.deadline!==deadline?'Closing moved from '+prior.deadline+' to '+deadline+' h. The same trips cross the boundary only when their late status changes. The mean stays fixed.':'Mean '+prior.values.reduce((s,v)=>s+v,0)/4+' → '+mean+' h. One changed trip shifts the mean by one quarter of its time change. Closing stays fixed.'}</p>}
+ </Lens>
  <p>Which carrier has fewer late trips at the same mean?</p>
  {['Your observed trips','Always six hours'].map((s,k)=><button key={s} aria-pressed={choice===k} onClick={()=>select(k)}>{s}</button>)}
  <Verify note={'Trips '+values.join(', ')+' h, mean 6 h, late share '+pct(late)+' after '+deadline+' h.'} key={[...values,deadline,choice].join()} complete={complete} why={mean!==6?'Balance every two hours added with two hours removed.':!late?'Make at least one arrival strictly later than closing.':choice!==1?'The steady carrier always meets this cutoff. Compare late votes.':''}/>

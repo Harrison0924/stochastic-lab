@@ -4,6 +4,7 @@ import {randomStream} from './trials'
 import {conditionalMessage,predictWeather,sensors,update} from './explorationMath'
 import {pct} from './advanced'
 import type {ExerciseProps} from './Learn'
+import {Lens,usePrior} from './MathLens'
 
 export function Verify({why,complete,label='Check reasoning',note}:{why:string,complete:(note?:string)=>void,label?:string,note?:string}){
  const [message,set]=useState('')
@@ -17,10 +18,16 @@ function Condition({complete}:ExerciseProps){
  const [mask,set]=useState(0),[num,choose]=useState(-1)
  const names=['Storm · warning','Storm · silent','Calm · warning','Calm · silent']
  const total=counts.reduce((sum,n,k)=>sum+(mask&1<<k?n:0),0)
+ const previous=usePrior(mask)
+ const changed=previous==null?-1:counts.findIndex((_,i)=>!!((mask^previous)&1<<i))
  return <div className="bench"><section>
  <h3>100 observed days</h3><p>Each dot is a day. Select the groups to keep after hearing a warning.</p>
  <div className="pairs">{names.map((name,k)=><button key={name} className="days" aria-pressed={!!(mask&1<<k)} onClick={()=>set(mask^1<<k)}>{name} · {counts[k]}<span>{Array.from({length:counts[k]},(_,j)=><i key={j}/>)}</span></button>)}</div>
  <p>Population kept · {counts.map((n,k)=>mask&1<<k?n:0).filter(Boolean).join(' + ')||'none'} = {total} days</p>
+ <Lens label="Kept population" value={total} unit="days" help="Conditional probability">
+ {changed>=0&&<p>{names[changed]} · {mask&1<<changed?'added':'removed'} {counts[changed]} days. {changed%2?'These days were silent.':'These days produced warnings, regardless of the weather.'}</p>}
+ The log stays at 100. You are changing which days count in the denominator. {total===0?'A fraction with zero days is undefined.':'One kept day now counts for '+pct(1/total)+' of the group.'}
+ </Lens>
  </section><section><h3>Which kept group is a storm?</h3>
  {names.map((name,k)=><button disabled={!(mask&1<<k)} aria-pressed={num===k&&!!(mask&1<<k)} key={k} onClick={()=>choose(k)}>{name}</button>)}
  <p>Selected overlap / kept population</p>
@@ -35,6 +42,7 @@ function Bayes({complete}:ExerciseProps){
  const [hit,falseAlarm]=sensors[kind]
  const p=twice?posterior:.2
  const a=update(p,hit,falseAlarm)
+ const prev=usePrior({p,hit,falseAlarm,posterior:a.p})
  const direction=hit>falseAlarm?0:hit===falseAlarm?1:2
  const exposure=50*a.p
  const reason=focus<0?'Inspect either branch of the warning population.':
@@ -51,7 +59,11 @@ function Bayes({complete}:ExerciseProps){
  </section><section><h3>Trace a warning branch</h3>
  <button aria-pressed={focus===0} onClick={()=>select(0)}>{pct(p)} × {hit} = {pct(a.storm)}</button>
  <button aria-pressed={focus===1} onClick={()=>select(1)}>{pct(1-p)} × {falseAlarm} = {pct(a.calm)}</button>
- <p>{focus===0?'Hit rate multiplies the storm share. This term also goes on top.':focus===1?'False positives contribute to all warnings, even though they add no storms.':'Tap a branch to see why it counts.'}</p>
+ <Lens label={focus===0?'True warning':focus===1?'False warning':'Warnings'} value={pct(focus===0?a.storm:focus===1?a.calm:a.total)} help="Likelihood">
+ {focus===0?'The hit rate multiplies the storm share. This branch belongs in both the numerator and denominator.':focus===1?'False positives contribute to all warnings, even though they add no storms.':'Tap a branch to see why it counts.'}
+ {prev&&<p>{prev.p!==p?'Starting risk '+pct(prev.p)+' → '+pct(p)+'. The same test now weights a different population.':'Hit rate '+pct(prev.hit)+' → '+pct(hit)+', false alarm rate '+pct(prev.falseAlarm)+' → '+pct(falseAlarm)+'. Starting risk stays fixed.'}
+ {answer>=0&&' After the report, risk '+pct(prev.posterior)+' → '+pct(a.p)+'. Compare expected storm damage with the fee.'}</p>}
+ </Lens>
  <p>All warnings · {pct(a.total)} of days. Does this signal raise storm risk?</p>
  {['Raises','Unchanged','Lowers'].map((s,k)=><button key={s} aria-pressed={answer===k} onClick={()=>choose(k)}>{s}</button>)}
  {answer>=0&&<p className="readout">{pct(a.storm)} / {pct(a.total)} = {pct(a.p)}</p>}
@@ -67,6 +79,7 @@ function Weather({complete}:ExerciseProps){
  const p=predictWeather(day-1)
  const factors=[1-a,a,1-b,b],start=[1-p,1-p,p,p]
  const flows=factors.map((v,k)=>v*start[k])
+ const prior=usePrior({a,b,day,risk:flows[1]+flows[3]})
  const rand=randomStream(237)
  let storm=rand()<posterior
  const path=[storm]
@@ -77,7 +90,11 @@ function Weather({complete}:ExerciseProps){
  {a>=0&&b>=0&&<div className="pairs">{flows.map((v,k)=><button key={k} aria-pressed={cell===k} onClick={()=>trace(k)}>{k<2?'Calm':'Storm'} → {k%2?'storm':'calm'}<br/>{factors[k].toFixed(1)}<progress max={1} value={v}/></button>)}</div>}
  </section><section><h3>Day {day} · forecast and path</h3>
  {a>=0&&b>=0?<><p>Start {pct(p)} storm. Each bar shows joint mass, the share that takes that path.</p>
+ <Lens label={'Day '+day+' storm risk'} value={pct(flows[1]+flows[3])} help="Matrix">
  {cell>=0&&<mark>{pct(start[cell])} × {factors[cell].toFixed(1)} = {pct(flows[cell])} arriving {cell%2?'stormy':'calm'}</mark>}
+ <p>Combine the two routes into a storm. The other column takes the remaining probability, so no mass disappears.</p>
+ {prior&&prior.a>=0&&prior.b>=0&&<p>Storm forecast {pct(prior.risk)} → {pct(flows[1]+flows[3])}. {prior.day!==day&&prior.a===a&&prior.b===b?'Only the horizon changed. Reuse each day’s forecast to start the next.':'Compare onset and persistence separately. Each rate multiplies only its own starting group on the first day.'}</p>}
+ </Lens>
  <p className="readout">{pct(flows[1])} + {pct(flows[3])} ≈ {pct(flows[1]+flows[3])} storm</p>
  <p>One simulated sequence · {path.map(v=>v?'Storm':'Calm').join(' → ')}</p>
  {ready&&<><label>Days ahead<input type="range" min="1" max="8" value={day} disabled={cell<0} onChange={e=>advance(+e.target.value)}/></label>
@@ -93,12 +110,18 @@ function Future({complete,plans}:ExerciseProps){
  const ok=m.hours[picks[0]]<=c.deadline&&picks[1]===0&&picks[2]+4<=c.load
  const rows=batch({...c,n},71)
  const wins=rows.filter(v=>v.ok).length
+ const prev=usePrior({n,wins})
+ const spread=(count:number)=>pct(Math.sqrt(m.success*(1-m.success)/count))
  return <div className="bench"><section><h3>Assemble one possible future</h3>
  <p>{plans[3]?'Your station plan':'Worked Ferry plan'} · day {c.days} · storm {pct(m.p)} · deadline {c.deadline} h · {c.load} crates</p>
  {[[...m.hours.map((h,k)=>['Calm','Storm A','Storm B'][k]+' '+h+' h')],['Working','Broken'],['Need four','Need five']].map((group,k)=><div key={k}>{group.map((s,j)=><button key={s} aria-pressed={picks[k]===j} onClick={()=>{set(picks.map((v,i)=>k===i?j:v));choose(-1);run(0)}}>{s}</button>)}</div>)}
  <p>Which vote does this trip earn?</p>
  {['Failure','Success'].map((s,j)=><button key={s} disabled={!ready} aria-pressed={prediction===j} onClick={()=>choose(j)}>{s}</button>)}
- {prediction>=0&&<p>Timely {+(m.hours[picks[0]]<=c.deadline)} × running {+(picks[1]===0)} × stocked {+(picks[2]+4<=c.load)} = {+ok}</p>}
+ {prediction>=0&&<Lens label="One delivery" value={ok?'success':'failure'} help="Probability">
+ Timely {+(m.hours[picks[0]]<=c.deadline)} × running {+(picks[1]===0)} × stocked {+(picks[2]+4<=c.load)} = {+ok}.
+ {ok?' All three requirements hold.':' A single failed requirement removes the vote.'} This constructed trip does not enter the random estimate.
+ </Lens>}
+ {n>0&&prev?.n>0&&prev.n!==n&&<p role="status">Batch {prev.n} → {n} histories. Estimate {pct(prev.wins/prev.n)} → {pct(wins/n)}. Expected sampling spread {spread(prev.n)} → {spread(n)}. The same seed shares a prefix. More histories reduce typical noise, but this particular estimate may move farther from exact risk.</p>}
  </section><section><h3>Repeat under the same model</h3>
  <p>Equal storm branches, independent {c.uptime}% uptime and 10% chance of needing five crates. The hand-built trip is excluded from random counts.</p>
  {[50,500,5000].map(v=><button key={v} disabled={prediction!==+ok} onClick={()=>run(v)}>{v} draws</button>)}

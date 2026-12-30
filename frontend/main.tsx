@@ -3,6 +3,12 @@ const Workshop=React.lazy(()=>import('./Workshop').then(m=>({default:m.Workshop}
 import {workshops} from './workshops'
 import {useShelf,syncAcademy} from './shelf'
 import {LabEntry} from './Lab'
+import {ArrayBench,NativeBroadcast} from './ArrayBench'
+import {PointTrace,ReferenceTrace,hasPointLesson} from './ReferenceTrace'
+import {ProductsBench} from './ProductsBench'
+import {Curve,Transform} from './CoordinateLab'
+import {GradientBench} from './GradientBench'
+import {DistributionBench,NetworkBench} from './DistributionBench'
 import {modules,guides} from './course'
 const Probability=React.lazy(()=>import('./Probability').then(m=>({default:m.Probability})))
 const Monte=React.lazy(()=>import('./Monte').then(m=>({default:m.Monte})))
@@ -38,6 +44,9 @@ async function api(path:string,data?:any){
 import {AcademyVisual,Plane} from './Academy'
 import './academy.css'
 function PlotView({p,r,index,active}:{p:Plot,r:Run,index:number,active:string}){
+ const [chosen,inspect]=state<number|null>(null)
+ const trace=hasPointLesson(r.lesson)
+ const point=Math.min(chosen??0,p.x.length-1)
  if(String(p.kind)==='plane')return <section><h3>{p.title}</h3><Plane p={p}/><ChartExplanation r={r} index={index}/></section>
  if(r.lesson==='functions'||r.lesson==='vectors')return <section><h3>{r.lesson==='functions'?'How input changes output':'From pairs to a total'}</h3>{r.lesson==='functions'?<FunctionPlot c={r.config}/>:<Products c={r.config} active={active}/>}<ChartExplanation r={r} index={index}/></section>
  const bell=r.lesson==='gaussian'&&index===0
@@ -47,7 +56,8 @@ function PlotView({p,r,index,active}:{p:Plot,r:Run,index:number,active:string}){
  const rain=r.lesson==='rain'&&index===0&&['E','d','p','X'].includes(active)
  const mark=bell&&['mu','sigma','bias','eps'].includes(active)
  const keys=Object.keys(p.series),data=p.x.map((x,i)=>({x,band:p.series.P05?[p.series.P05[i],p.series.P95[i]]:undefined,...Object.fromEntries(keys.map(k=>[k,p.series[k][i]]))}))
- return <section className={gate||pair||rain||mark?"related-plot":""}><h3>{p.title}</h3><AxisGuide r={r} index={index}/><ResponsiveContainer width="100%" height={272}><ComposedChart data={data} accessibilityLayer margin={{right:20,top:12}}>
+ return <section className={gate||pair||rain||mark?"related-plot":""}><h3>{p.title}</h3><AxisGuide r={r} index={index}/><ResponsiveContainer width="100%" height={272}><ComposedChart data={data} accessibilityLayer margin={{right:20,top:12}}
+ onClick={trace?e=>{const j=e?.activeTooltipIndex;if(typeof j==='number'&&j>=0&&j<data.length)inspect(j)}:undefined}>
  <CartesianGrid vertical={false} stroke="var(--line)" strokeDasharray="4 4"/><XAxis dataKey="x" tickFormatter={fmt} type={bell||p.kind==='scatter'?'number':'category'} domain={['auto','auto']} tickLine={false} minTickGap={24}/><YAxis width={54} tickFormatter={fmt} axisLine={false} tickLine={false}/><Tooltip formatter={fmt} labelFormatter={fmt} contentStyle={{background:'var(--paper)'}}/><Legend/>
  {bell&&<ReferenceArea x1={mean-sd} x2={mean+sd} fill="#5288bc" fillOpacity={(active==='sigma'||active==='eps') ? .34 : .09} className={active==='sigma'?'active-sigma':''}/>}
  {bell&&<ReferenceLine x={mean} stroke="#9967b2" strokeWidth={active==='mu'||active==='bias'?4:1.5} label="Mean" className={active==='mu'?'active-mean':''}/>}
@@ -56,10 +66,14 @@ function PlotView({p,r,index,active}:{p:Plot,r:Run,index:number,active:string}){
  const selected=gate?p.series.Theory[j]>0&&j!==r.config.initial:pair?j===0||j===3:j===Math.round(r.config.p*r.config.days)
  return <Cell key={j} fillOpacity={selected?1:.35} strokeWidth={selected?3:1}/>
  })}</Bar>:p.kind==='scatter'?<Scatter key={k} {...props} opacity={.5}/>:<Line key={k} {...props} type={p.kind==='step'?'stepAfter':'linear'} dot={data.length<12} strokeWidth={i<3?2.5:1}/>})}
- </ComposedChart></ResponsiveContainer><ChartExplanation r={r} index={index}/></section>
+ {trace&&chosen!==null&&point>=0&&<ReferenceLine x={p.x[point]} stroke="var(--accent)" strokeWidth={3} strokeDasharray="5 3" isFront/>}
+ </ComposedChart></ResponsiveContainer>
+ {trace&&<PointTrace p={p} r={r} index={index} point={point} pick={inspect}/>}
+ <ChartExplanation r={r} index={index}/></section>
 }
 function Results({r,active=""}:{r:Run,active?:string}){
  return <><small>{r.backend} · {r.config.n!=null&&r.config.n+' samples · '}{r.config.seed!=null&&'seed '+r.config.seed+' · '} {r.ms.toFixed(2)} ms</small>
+ {r.lesson==='broadcast'&&<NativeBroadcast stats={r.stats} config={r.config}/>}
  {r.charts.map((p,i)=><PlotView key={p.title} p={p} index={i} r={r} active={active}/>)}<section><h3>Read the numbers</h3>{r.lesson==='vectors'&&<details><summary>Separate topic · length and shape</summary><p>Shape counts entries. Here there are two. To find the length of the quantity vector, square each entry, add the squares and take the square root. √({fmt(r.config.x**2)} + {fmt(r.config.y**2)}) ≈ {fmt(r.stats.Length)}. This measures distance from zero and does not use prices.</p></details>}{Object.entries(r.stats).filter(([k])=>r.lesson!=='vectors'||k==='Dot product').map(([k,v])=><div className="stat" key={k}>{k}<strong>{Array.isArray(v)&&Array.isArray(v[0])?<table><tbody>{v.map((row,i)=><tr key={i}>{row.map((x,j)=><td key={j} style={{background:'rgba(26,155,139,'+Math.min(.35,Math.abs(x)*.3)+')'}}>{fmt(x)}</td>)}</tr>)}</tbody></table>:Array.isArray(v)?v.map(fmt).join(' · '):fmt(v)}</strong>{Array.isArray(v)&&Array.isArray(v[0])&&<MatrixNote name={k}/>}</div>)}</section></>
 }
 function download(r:Run,csv=false){
@@ -120,6 +134,23 @@ export function Lesson({id,spec,torx,flags,update,saved,refresh,index,initial,to
  return <main><div className="eyebrow">{index<0?'OPTIONAL EXERCISE':'LESSON '+String(index+1).padStart(2,'0')+' / '+total} · {spec.section} · {spec.engineName}</div>
  <div className="row"><h1>{title}</h1><button onClick={()=>update(id,flags^2)}>{flags&2?'★ Saved':'☆ Bookmark'}</button></div>
  <div className="row">{before?<a href={'#/'+before[1]+'-lab?activity='+guides[before[1]].length}>← Previous · {before[2]} lab</a>:previous&&<a href={'#/'+previous.id}>← {previous.text[0]}</a>}<LabEntry id={id}/></div>
+ {['matrices','vectors'].includes(id)&&<ProductsBench dot={id==='vectors'}/>}
+ {id==='transform'&&<Transform/>}
+ {['functions','exponential','tangent'].includes(id)&&<Curve initial={id==='functions'?0:id==='exponential'?2:1}/>}
+ {['direction','autodiff','landscape'].includes(id)&&<GradientBench/>}
+ {['moments','dice','uniform'].includes(id)&&<DistributionBench density={id==='uniform'}/>}
+ {['conditional','bayes'].includes(id)&&<NetworkBench/>}
+ {['matrices','vectors','transform','functions','exponential','tangent','direction','autodiff','landscape','moments','dice','uniform','conditional','bayes'].includes(id)&&<>
+ <h2>Apply the idea to the reference model</h2>
+ <p>The example above has its own inputs. The experiment below uses separate controls and saved comparisons.
+ {id==='direction'&&' Here the vertical error counts twice, so the vertical slope changes from 2y to 4y.'}
+ {id==='tangent'&&' Here a multiplier scales the input before squaring. Its square scales the slope.'}
+ {id==='landscape'&&' Switch from a single bowl to a one-dimensional curve with a tilt. Look for more than one low point.'}
+ {['vectors','matrices'].includes(id)&&' The workbench counts positions from zero. The reference below labels the first row or component as 1.'}</p></>}
+ {(id==='arrays'||id==='broadcast')&&<>
+ <ArrayBench initial={id==='arrays'?0:1}/>
+ <h2>Native JAX · another example</h2>
+ <p>{id==='broadcast'?'This store example starts at zero and uses three rows and two columns. The two controls below belong to this table. Compare the row sums with the sensor exercise.':'Here the list starts at zero. Inspect a replacement while retaining the original array.'}</p></>}
  <p className="lead">{spec.concept}</p><Study spec={spec} id={id} c={c} r={dirty?null:r}/>
  {['space','atmosphere'].includes(id)&&<aside>Synthetic observations only · No validated forecasts or safety guidance.</aside>}
  <div className="layout"><article>
@@ -158,6 +189,7 @@ export function Lesson({id,spec,torx,flags,update,saved,refresh,index,initial,to
  {c.matrix&&<><p className={focus.control==="matrix"?"related-control":""}>From columns → rows<br/>0 A · 1 B · 2 C</p>{c.matrix.map((row,i)=><div key={i}>{row.map((v,j)=><input key={j} aria-label={'To '+i+' from '+j} type="number" min="0" max="1" step=".05" value={v} onChange={e=>{let a=structuredClone(c.matrix);a[i][j]=e.target.valueAsNumber;change('matrix',a)}}/>)}</div>)}</>}
  {Object.entries(spec.fields).map(([k,a]:any)=><div className={focus.control===k||focus.related.includes(k)?"control related":"control"} key={k}><label>{controlLabel(id,k,labels[k]||k)}<input type="number" min={a[1]} max={a[2]} step={a[3]} value={c[k]??''} onChange={e=>change(k,e.target.value===''?null:e.target.valueAsNumber)}/></label>{k!=='seed'&&<input aria-label={(id==='vectors'?controlLabel(id,k,k):k)+' slider'} type="range" min={a[1]} max={a[2]} step={a[3]} value={c[k]??a[0]} onChange={e=>change(k,+e.target.value,true)}/>}</div>)}
  <Button variant="contained" fullWidth disabled={busy} sx={{bgcolor:'#13796e',textTransform:'none',boxShadow:'none',py:1.2}} onClick={()=>run()}>{busy?'Computing…':'▶　Run experiment'}</Button>
+ <ReferenceTrace run={r} pending={dirty||busy||!!error}/>
  {c.seed!=null&&<button disabled={busy} onClick={()=>{let a={...c,seed:Math.floor(Math.random()*1e9)};set(a);run(a)}}>Resample</button>}
  <button disabled={!r||dirty||busy} onClick={async()=>{const name=prompt('Save settings as');if(name)try{await api('scenarios',{name,lesson:id,config:c});refresh()}catch(e){fail(String(e))}}}>Save run</button>
  {Object.entries(saved).filter(([_,v]:any)=>v.lesson===id).map(([name,v]:any)=><div key={name}><button onClick={()=>{const loaded={...spec.defaults,...v.config};set(loaded);run(loaded)}}>↺ {name}</button></div>)}

@@ -1,4 +1,8 @@
-# Stochastic Lab 4.0 · local development preview
+# Stochastic Lab 4.1 · local development preview
+
+For the new visual sequence, open **Learn → Computational mathematics and JAX** or go directly to `#/arrays` and `#/broadcast`. Pick **Objects** to compare a scalar, list, table and stack. In **Broadcast**, select the middle correction and change 20 to 25. Check the two highlighted additions, undo the edit, then use **Reduce** to collect a total per sensor. **Try it** changes which positions share a correction.
+
+See the [foundational review and lesson inventory](FOUNDATIONS_REVIEW.md), [interactive calibration](docs/foundations/broadcast.png), [tensor slices](docs/foundations/tensor.png) and [guided test plan](DEVELOPMENT_PROGRESS.md#41--foundations). The browser workbench uses temporary teaching data. The native JAX example lower on the page retains its historical store table, configuration and comparison records.
 
 Open **Investigate → Visual Mathematical Laboratory** or `#/laboratory` for the synthetic two-pump reliability study. Start with **Population**, predict how an alarm changes the other pump’s risk, then carry the result through repairs and simulated histories. Use **Pin for comparison** before removing the shared shock. **Save version** keeps a branch in the reliability notebook at `#/laboratory?history=1`. Unsaved drafts are temporary. See the [independent educational review](INDEPENDENT_EDUCATIONAL_REVIEW.md) and [visual walkthrough](DEVELOPMENT_PROGRESS.md#reliability-walkthrough).
 
