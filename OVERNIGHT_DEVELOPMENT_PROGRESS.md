@@ -7,3 +7,7 @@ The working tree was clean. The interrupted reference test had exited successful
 ### Baseline verified
 
 40 Django tests passed. All five numerical .mjs suites passed. Running render-test.mjs against the default port hit a different lesson schema and failed on spec.transfer. Added render_local.py to target a fresh WSGI application and temporary database. All 69 pages then passed. Updated DEVELOPMENT_PROGRESS.md and FOUNDATIONS_REVIEW.md. No source edits were needed to recover the previous pass. Next measure the route payload and audit the navigation.
+
+## Audit and risk reduction
+
+preview_review.py completed 45 visits on the baseline build. See PRODUCTION_QUALITY_AUDIT.md and docs/preview. Updated the frontend lock, three Python manifests, backend/access.py, backend/api.py and test_learning.py. Extracted ReferenceLesson.tsx and client.ts from main.tsx and updated the renderer. npm audit and OSV found no remaining matches in the proposed locks. The reference renderer and quality browser suite passed on the new assets. The first DRF test directory inherited an unreadable ACL. Explicitly checked imports in a readable second directory. The old environment passed 41 tests. Retest the proposed package independently. Next build the exploration route.

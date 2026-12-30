@@ -7,7 +7,7 @@ import assert from 'node:assert/strict'
 const require = createRequire(import.meta.url)
 const hasKatex = existsSync('node_modules/katex')
 const bundle = await build({
-  stdin: {contents:"export {Lesson} from './main';export {academyMath} from './Academy';export {notation} from './notation';export {controlLabel} from './Tutor'",resolveDir:process.cwd()}, platform: 'node', packages: 'external',
+  stdin: {contents:"export {Lesson} from './ReferenceLesson';export {academyMath} from './Academy';export {notation} from './notation';export {controlLabel} from './Tutor'",resolveDir:process.cwd()}, platform: 'node', packages: 'external',
   bundle: true, write: false, loader: {'.css': 'empty'},
   alias: {'lab-equation': hasKatex ? './math.js' : './plain.js'},
   // Resolve package CSS before esbuild externalizes it as a Node require().

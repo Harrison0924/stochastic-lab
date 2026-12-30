@@ -1,6 +1,6 @@
 asgiref==3.13.0
 Django==5.2.20
-djangorestframework==3.16.1
+djangorestframework==3.18.3
 equinox==0.13.8
 extro-torx==0.0.3
 greenlet==3.5.6

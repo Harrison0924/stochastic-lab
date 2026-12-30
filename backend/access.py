@@ -17,15 +17,19 @@ def trusted(request):
     request.lab_sync = False
     if request.META.get("REMOTE_ADDR") not in ("127.0.0.1", "::1"):
         return False
+    # DRF JSON views are exempt from form CSRF. Check both local and proxy writes.
+    if request.method == "POST":
+        origin = headers.get("Origin")
+        allowed = {"https://" + request.get_host()}
+        if host in LOCAL:
+            allowed.add("http://" + request.get_host())
+        if (origin is not None and origin not in allowed) or headers.get("Sec-Fetch-Site") == "cross-site":
+            return False
     if not token and not owner and set(settings.ALLOWED_HOSTS) <= LOCAL:
         return host in LOCAL and not any(k in headers for k in (
             "X-Lab-Token", "X-Lab-User", "Forwarded", "X-Forwarded-For", "X-Forwarded-Proto", "X-Real-IP"))
     if len(token.strip()) < 32 or not owner.strip() or owner != owner.strip():
         return False
-    # DRF JSON views are exempt from Django form CSRF. Reject foreign browser writes.
-    if request.method == "POST" and "Origin" in headers:
-        if headers["Origin"] not in ("https://" + request.get_host(), "http://" + request.get_host() if host in LOCAL else None):
-            return False
     request.lab_sync = (
         secrets.compare_digest(token.encode(), headers.get("X-Lab-Token", "").encode())
         and secrets.compare_digest(owner.encode(), headers.get("X-Lab-User", "").encode())

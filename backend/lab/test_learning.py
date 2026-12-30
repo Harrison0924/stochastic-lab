@@ -9,6 +9,14 @@ from station import CHAPTERS
 
 
 class LearningTests(TestCase):
+    def test_local_write_boundary(self):
+        for headers in ({"HTTP_ORIGIN":"https://elsewhere.invalid"}, {"HTTP_SEC_FETCH_SITE":"cross-site"}):
+            response = self.client.post("/api/v1/learning", {"id":"simulation","event":"visited"},
+                                        content_type="application/json", **headers)
+            self.assertEqual(response.status_code, 403)
+        oversize = self.client.post("/api/v1/learning", {"note":"x"*16000}, content_type="application/json")
+        self.assertEqual(oversize.status_code, 400)
+
     def test_sensor_workbench_native(self):
         if importlib.util.find_spec("jax") is None:
             self.skipTest("JAX unavailable")
