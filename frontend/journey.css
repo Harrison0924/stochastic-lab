@@ -64,3 +64,9 @@ main.journey{max-width:1060px;font-size:16px}
 .chapter-picker details[open]{flex:1 1 100%;min-width:0}
 .chapter-picker details[open] p{margin:4px 0;font-size:14px}
 .chapter-picker .concept-map{max-height:min(52vh,460px)}
+
+.journey .trace-check{margin:1rem 0;border-top:1px solid var(--line)}
+.journey .trace-tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.journey .trace-tiles button{display:grid;place-items:center;gap:5px;margin:0;padding:8px 0;min-width:0}
+.journey .trace-tiles button small{font-size:.76rem;color:inherit}
+.journey .trace-tiles b{font:600 1.1rem monospace}

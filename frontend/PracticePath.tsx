@@ -1,6 +1,6 @@
 import {useState} from 'react'
 import {Bars,Verify} from './Discovery'
-import {weights} from './explorationMath'
+import {weights, pairWeights, repeatTrace, rightBitStep} from './explorationMath'
 import {pct} from './advanced'
 import {rates,routes} from './stationModel'
 import {Lens,usePrior} from './MathLens'
@@ -48,17 +48,39 @@ function Tails({complete}:ExerciseProps){
  <Verify note={'Trips '+values.join(', ')+' h, mean 6 h, late share '+pct(late)+' after '+deadline+' h.'} key={[...values,deadline,choice].join()} complete={complete} why={mean!==6?'Balance every two hours added with two hours removed.':!late?'Make at least one arrival strictly later than closing.':choice!==1?'The steady carrier always meets this cutoff. Compare late votes.':''}/>
  </section></div>
 }
+const bit=(s:number)=>s.toString(2).padStart(2,'0')
+
+function CountRepeats({start,choice,pick}:{start:0|3,choice:number,pick:(value:number)=>void}){
+ const [i,inspect]=useState(0)
+ const trace=repeatTrace(start),step=trace[i]
+ const moves=trace.filter(t=>t.next!==t.state)
+ const count=(rows:typeof trace)=>rows.filter(t=>t.next===start).length
+ const share=(rows:typeof trace)=>count(rows)+' / '+rows.length+' = '+pct(count(rows)/rows.length)
+ return <div className="trace-check">
+ <h3>Would deleting repeats change the estimate?</h3>
+ <p>Both machines agree at {bit(start)}. Estimate how often they agree while the first bit stays {bit(start)[0]}. Inspect a fresh, hand-picked Metropolis trace starting at {bit(start)}. Each tile shows the state after one proposal.</p>
+ <div className="trace-tiles">{trace.map((t,j)=><button key={j} aria-pressed={i===j} onClick={()=>inspect(j)}>
+ <small>Step {j+1}</small><b>{bit(t.next)}</b><small>{t.state===t.next?'Stay':'Move'}</small></button>)}</div>
+ <p className="readout" aria-live="polite">Step {i+1} · {bit(step.state)} → try {bit(step.to)}. Draw {step.draw.toFixed(2)} {step.draw<step.probability?' < ':' ≥ '}min(1, {step.a}/{step.b}) = {step.probability}. Record {bit(step.next)}.</p>
+ <p>Which records belong in the estimate of time spent in agreement?</p>
+ {['Count only changes','Count every step'].map((s,k)=><button key={s} aria-pressed={choice===k} onClick={()=>pick(k)}>{s}</button>)}
+ {choice>=0&&<div role="status">
+ <p><strong>Only changes · {share(moves)}</strong> · Every move flips the bit, so the destinations alternate even when one state is much more likely.</p>
+ <p><strong>Every step · {share(trace)}</strong> · Each rejection spends another step at {bit(start)}. Removing those steps loses the time the machines agree.</p>
+ <p>Holding one bit fixed leaves two possibilities. The exact conditional chance of agreement is 4/(4 + 1) = 80%. This short example matches it by design. A random run could differ, and a fixed first bit cannot test the other half of the table.</p>
+ </div>}
+ </div>
+}
+
 function Walk({complete}:ExerciseProps){
  const [method,select]=useState(0),[state,move]=useState(0),[draw,choose]=useState(.7),[visits,record]=useState<number[]>([])
- const to=state^1,w=[4,1,1,4],a=w[to],b=w[state]
- const probability=method?a/(a+b):Math.min(1,a/b)
- const next=draw<probability?to:state
+ const {to,a,b,probability,next}=rightBitStep(state,draw,method===1)
+ const [choice,pick]=useState(-1)
  const previous=usePrior({state,method,draw,probability})
  const [last,save]=useState('')
- const bit=(s:number)=>s.toString(2).padStart(2,'0')
  return <div className="bench"><section><h3>Two bits · four states</h3>
- <p>Matching states weigh 4, mismatches weigh 1. Start at either mode. For this single update hold the first bit fixed.</p>
- <Bars labels={['00','01','10','11']} values={w.map(x=>x/10)} focus={state} pick={k=>{move(k);record([]);save('')}}/>
+ <p>Two machines each run (1) or stop (0). Matching states weigh 4, mismatches weigh 1. Divide each weight by 4 + 1 + 1 + 4 = 10 for the bars. A tap restarts the walk. Hold the first bit fixed to inspect one update.</p>
+ <Bars labels={['00','01','10','11']} values={pairWeights.map(x=>x/10)} focus={state} pick={k=>{move(k);record([]);save('');pick(-1)}}/>
  {['Symmetric proposal','Gibbs redraw'].map((label,k)=><button key={k} aria-pressed={k===method} onClick={()=>select(k)}>{label}</button>)}
  <label>Hand-picked uniform (illustration only) {draw.toFixed(2)}<input type="range" min="0" max=".99" step=".01" value={draw} onChange={e=>choose(+e.target.value)}/></label>
  </section><section><h3>Which state enters the trace?</h3>
@@ -72,7 +94,8 @@ function Walk({complete}:ExerciseProps){
  <button onClick={()=>{save(bit(state)+' → '+bit(next)+' because '+draw.toFixed(2)+(draw<probability?' < ':' ≥ ')+probability.toFixed(2));record([...visits.slice(-98),method*2+Number(next!==state)]);move(next)}}>Record draw</button>
  {last&&<p role="status">Last update · {last}. The equation above now starts at the recorded state.</p>}
  <p>{visits.slice(-5).map(v=>['Rejected · repeat','Accepted','Gibbs · same','Gibbs · moved'][v]).join(' → ')}</p>
- <Verify note="A rejected neighbor repeats the current state. Gibbs can redraw either admissible value." key={visits.length} complete={complete} why={!visits.includes(0)?'Try leaving a high-weight state with a draw above the acceptance chance.':!visits.includes(3)?'Select Gibbs. A draw below its conditional change probability switches the bit.':''}/>
+ {visits.includes(0)&&visits.includes(3)&&<CountRepeats start={state>=2?3:0} choice={choice} pick={pick}/>}
+ <Verify note="Time in a state includes rejections. Counting only moves distorts the target. Gibbs can redraw either admissible value." key={visits.length+'-'+choice} complete={complete} why={!visits.includes(0)?'Try leaving a high-weight state with a draw above the acceptance chance.':!visits.includes(3)?'Select Gibbs. A draw below its conditional change probability switches the bit.':choice<0?'Compare the five steps with the moves alone.':choice===0?'Counting changes measures destinations after a move. Which records show time spent waiting?':''}/>
  </section></div>
 }
 function Energy({complete}:ExerciseProps){

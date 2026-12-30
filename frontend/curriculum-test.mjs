@@ -59,3 +59,17 @@ goal('playground',2,{x:0},{'Automatic slope':-2,'Manual slope':-2})
 goal('playground',3,{size:512},{'First call ms':1,'Compile ms':1,'Repeat median ms':1})
 goal('playground',4,{seed:22},{'Replay max error':0})
 console.log('Model-specific objective fixtures passed')
+
+const {repeatTrace, rightBitStep}=await import('data:text/javascript;base64,'+Buffer.from(exercise.outputFiles[0].text).toString('base64'))
+for(const first of [0,3]){
+ const rows=repeatTrace(first)
+ assert.deepEqual(rows.map(t=>t.next),[first,first,first,first^1,first])
+ assert.deepEqual(rows.filter(t=>t.state!==t.next).map(t=>t.next),[first^1,first])
+ for(const gibbs of [true,false]){
+  const out=rightBitStep(first,.25,gibbs),back=rightBitStep(first^1,.79,gibbs)
+  near(.8*out.probability,.2*back.probability)
+  assert.equal(out.next,first)
+  assert.equal(back.next,first)
+ }
+}
+console.log('Conditional flow, repeated states and jump-only bias passed')

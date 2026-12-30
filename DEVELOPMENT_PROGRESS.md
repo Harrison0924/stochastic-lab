@@ -1,4 +1,6 @@
-# Development progress · Stochastic Lab 4.1
+# Development progress · Stochastic Lab
+
+For the 5.0 preview see the [checkpoint journal](OVERNIGHT_DEVELOPMENT_PROGRESS.md), [validation](MATHEMATICAL_VALIDATION.md), [quality review](EDUCATIONAL_QUALITY_REVIEW.md) and [next work](NEXT_DEVELOPMENT_ROADMAP.md). The 4.1 history below remains available for comparison.
 
 ## 4.1 · Inspection and consistency checkpoint
 

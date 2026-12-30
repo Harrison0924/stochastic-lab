@@ -15,3 +15,21 @@ export function weights(costs:number[],temp:number){
 }
 export function flip(p:number,q:number){return p*(1-q)+(1-p)*q}
 export const conditionalMessage=(mask:number)=>mask===5?'':mask===3?'Those are all storms. You measured the sensor hit rate. Keep warnings regardless of weather.':mask&10?'A silent day cannot belong to the warning population.':mask===1?'Keeping only true warnings hides false alarms. Include both causes.':'Keep every warning, including those during storms.'
+
+// The one-coordinate illustration conditions on the first bit throughout.
+export const pairWeights = [4, 1, 1, 4]
+export function rightBitStep(state:number, draw:number, gibbs=false) {
+  const to = state ^ 1
+  const a = pairWeights[to], b = pairWeights[state]
+  const probability = gibbs ? a/(a+b) : Math.min(1, a/b)
+  return {state, draw, to, a, b, probability, next:draw < probability ? to : state}
+}
+
+export function repeatTrace(start:0|3) {
+  let state:number = start
+  return [.8, .45, .65, .1, .48].map(draw => {
+    const step = rightBitStep(state, draw)
+    state = step.next
+    return step
+  })
+}

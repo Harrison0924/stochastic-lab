@@ -1,5 +1,18 @@
 # Stochastic Lab release readiness
 
+## 5.0 development preview · hold for staged verification
+
+Local evidence as of 2026-12-30 supports an owner evaluation build. No service, deployment, remote branch, production credentials or real user database was touched. [Deployment and rollback](DEPLOYMENT_GUIDE.md) supersede historical commands below.
+
+* Recovered a clean 4.1 baseline from da7a89a. Rebuilt TypeScript and production assets. All 47 Django tests passed with the proposed DRF wheel. The extended seven-test continuity group passed separately. Six numerical suites, 69 reference renders, native JAX and Torx checks and the local owner-gated Waitress rehearsal passed.
+* Edge and WebKit workflows covered station and equipment, chapter progress, incorrect reasoning, new devices, forecast persistence, touch gestures, reference feedback, outage behavior and representative responsive layouts. The 65-visit and nine-width sweeps preceded the final native activity refinement. Repeated workshop, glossary, two-device academy, release and native comparison journeys on the rebuilt assets. Tests were run by component. The combined verify.py --preview entry point was not run end to end.
+* No schema migration. Existing Record rows persist. New records use weather/v1 and practice5/<chapter>/<part>. No new infrastructure. The REST framework dependency must be checked on the target interpreter. Read [security findings](SECURITY_REMEDIATION_REPORT.md) and [resource measurements](PERFORMANCE_REPORT.md) before staging.
+* Release gates include actual Linux memory headroom, dependency rescan, authenticated proxy and private cache verification, a rehearsed backup and rollback, physical iPad Safari and accessibility checks, and explicit owner approval. Human evaluation of independent transfer remains open. See [the audit](PRODUCTION_QUALITY_AUDIT.md) and [roadmap](NEXT_DEVELOPMENT_ROADMAP.md).
+
+## Archived 4.0 and 3.0 release notes
+
+The following versions, advisory lists and commands describe previous reviews. Use the current reports above for this preview.
+
 **4.0 decision — hold for review and explicit owner approval.** Production remains on the owner-reported 3.0 deployment. No production probe or configuration change was performed. Keep the existing phase2 Python environment. Verify the new learning and readiness endpoints through the existing owner boundary, the checked backup and a matched code rollback before release.
 
 The following advisory inventory is carried forward from the 3.0 audit of the unchanged dependency locks. No fresh audit was performed during this pass. The remaining physical-device and educational checks are listed in [development progress](DEVELOPMENT_PROGRESS.md). Historical rollout notes below describe earlier phases.

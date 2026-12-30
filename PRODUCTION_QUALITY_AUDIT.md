@@ -19,3 +19,13 @@ The 45 baseline visits covered foundations, inference, computation, the equipmen
 |Low · inspect chapter and reference resume|They use separate keys. The reference URL allowlist does not accept arbitrary query strings. Navigation skips chapter writes to this field.|Keep this boundary and use the chapter cursor and a separate project record.|
 
 Physical rotation, Pencil input, screen readers and classroom transfer require human review.
+
+## Corrections and repeat visits
+
+The optimized build passed 65 route visits across five sizes with no observed console errors, network failures or document overflow. Compare [Learn on laptop](docs/preview/after1366learn.png) and [phone calibration](docs/preview/after390broadcast.png). Explore now provides a direct operation view. First-page decoded JavaScript dropped by 68.3%. A separate nine-width sweep passed 79 routes per width. The release test covered refresh, dashboard, input and symbol inspection. The renderer uses an isolated application. See [the security review](SECURITY_REMEDIATION_REPORT.md) for dependency and origin checks.
+
+**High · blocked control in portrait.** At 768 × 1024 a sticky panel overlapped Pin A. The page fit the viewport but touch targeted another panel. Reproduced the [overlap](docs/preview/workshop-check.png), restored stylesheet order and scoped the portrait override. Replayed the route and checked [the visible target](docs/preview/workshop-fixed.png). The equipment link is again accessible outside a closed disclosure.
+
+**Medium · unexplained successful run.** Changing one setting could enable completion in the JAX playground. All five guided activities now require an interpretation tied to the A/B pair. WebKit exercised a misconception and correction on each. Independent practice uses separate records. See [the scorecard](EDUCATIONAL_QUALITY_REVIEW.md).
+
+hosted_preview_test.py repeated owner, foreign-origin, save, old-progress and native cache checks using local Waitress and temporary data. The five- and nine-size sweeps preceded the last workshop text changes. Targeted touch and regression tests followed them.

@@ -1,4 +1,12 @@
-# Stochastic Lab 4.1 · local development preview
+# Stochastic Lab 5.0 · development preview
+
+This local candidate extends 4.1. Deployment is on hold. Start in **Learn**, open the concept map and choose a chapter. Each independent case asks for a calculation and a reason. The original lessons, bookmarks, equipment history and station project remain accessible.
+
+* **Explore** at `#/explore` brings seven mathematical workspaces together. Compare [reshaping and transposing](docs/preview/transpose.png), [map a point](docs/preview/linear.png), follow [reverse derivatives](docs/preview/reverse.png) or [inspect a weighted simulation](docs/preview/weighted.png).
+* **Weather Intelligence Laboratory** at `#/weather` follows 24 synthetic observations from an individual reading to an outdoor market decision. Try humidity 78% with pressure 999 hPa, then change only pressure to 1011. Count the matching days, run a seeded forecast and compare the grouped estimate with a fitted model. Save the configuration and your interpretation before switching devices. This is an educational exercise with no live weather feed.
+* **Check the build** in a prepared development environment with `python verify.py --preview`. Install from the reviewed locks in a disposable environment first. The release guide includes smaller individual checks. See [the journal](OVERNIGHT_DEVELOPMENT_PROGRESS.md), [review](EDUCATIONAL_QUALITY_REVIEW.md), [release decision](RELEASE_READINESS.md), [deployment guide](DEPLOYMENT_GUIDE.md) and [remaining priorities](NEXT_DEVELOPMENT_ROADMAP.md).
+
+## Continuing the 4.1 sequence
 
 For the new visual sequence, open **Learn → Computational mathematics and JAX** or go directly to `#/arrays` and `#/broadcast`. Pick **Objects** to compare a scalar, list, table and stack. In **Broadcast**, select the middle correction and change 20 to 25. Check the two highlighted additions, undo the edit, then use **Reduce** to collect a total per sensor. **Try it** changes which positions share a correction.
 

@@ -1,5 +1,22 @@
 ﻿# Mathematical validation
 
+## 5.0 development preview · 2026-12-30
+
+All six numerical suites passed with Node and the local Python interpreter. The Django suite ran with the proposed REST framework wheel. Exact checks on counts and indices complement tolerance checks on floating-point values.
+
+|Experiment|Independent check and outcome|
+|---|---|
+|Arrays and linear maps|array-test.mjs passed shape, indexing, broadcasting, reductions, matrix and invalid-input cases. The calibrated table [[11,22,33],[14,25,36]] gives [25,47,69] over rows, [66,75] across columns and 141 overall. NumPy agreed on the four-axis permutation. Inverse and eigenvector checks cover real 2 × 2 examples.|
+|Graph derivatives|For f = x²y + x² at (2,−3), the two paths into x contribute −12 and 4. The input slopes are (−8,4). Forward and reverse propagation agreed with JAX.|
+|Conditional probability|The station gives 16/(16+8) = 2/3, then 0.10 × 1/3 + 0.60 × 2/3 = 13/30 tomorrow. Weather has a separate population. Prior 8/24 becomes 6/10 with high humidity and 5/6 with additional low pressure. forecast-test.mjs checks all four evidence pairs by Bayes with conditional likelihoods.|
+|Fitting|NumPy population variance, covariance with divisor 24 and correlation agree within 1e−9. After ten unit updates from zero, weights and mean log loss agree with JAX within 1e−5. Central differences with step 1e−5 agree with three analytic derivatives to 1e−7. The endpoint compares synchronized float32 results to float64 NumPy with absolute tolerance 3e−5 plus NumPy relative tolerance.|
+|Independent trials|First 50 paths at fixed seed match the 1,000-path prefix, including boundary probabilities. At p = 1/4, mean squared error over seeds 0–99 at 1,000 trials was below one fifth of that at 50. A single estimate may get worse. The simulation frequency interval excludes uncertainty in the historical model.|
+|Importance sampling|With proposal q = 1/2 and target p = 0.02 a failure contributes 0.04. Its expectation is 0.02. The mean of 200 seeded 1,000-draw batches was within 0.0003. Variance per draw is p²(1/q − 1).|
+|Applied decisions|High humidity with normal pressure gives one wet day in four. Expected uncovered loss is $40 × 1/4 = $10 against $12 protection. For the $60 reserve example 70% and 80% tie at $15.20. Continuous 75% yields $15.|
+|Native replay|backend/smoke.py tested PNOT, PSWAP and PCNOT with 10,000 simulated trials per gate. Observed 0.2989 against 0.30. compute_browser_test.py checked both input states yielding 0.32 and 0.68 analytically, boundary messages and JAX key replay. These are CPU simulations.|
+
+curriculum-test.mjs, equipment-test.mjs, station-test.mjs and trials-test.mjs also passed. Django checks include invalid sizes, stale revisions, contention, assessment feedback and the owner boundary. Browser checks rejected a wrong reason even when the numerical answer or native configuration was valid. No forecast skill, long-run convergence or human learning effect is inferred.
+
 ## Oracles
 
 | Case | Expected behavior |
