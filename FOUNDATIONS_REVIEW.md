@@ -1,5 +1,11 @@
 # 4.1 · Foundational review
 
+### Follow-up review of the 4.1 preview
+
+The original gain, alarm and density views could change slope, posterior mass or scale without accounting for the difference. The array preset could display a correct total even when a learner could not identify the missing axis. MathLens and foundationFeedback now connect editable values and arithmetic to the selected group. The global glossary offers a small independent demonstration without leaving the selection. ReferenceTrace compares completed server responses, flags simultaneous changes and supports keyboard inspection on supported plots. The review covered functions, vectors, matrices, transforms, exponential weights, slopes, direction, arrays, broadcast, differentiation, compilation, keys, batches, uniform, rain, dice, moments, conditioning and Bayes.
+
+Remaining gaps include change-and-pin workshop objectives, especially array and timing exercises, advanced bespoke charts, unassessed free explanations and physical-device testing. Do not assign mastery based on an exploratory gesture. The previous inventory follows.
+
 Baseline 54c579c. Source inventory covers the ordered academy, chapter exercises, applied station, equipment, workshops and native kernels. I opened arrays, broadcast, matrices, transform, moments, tangent, Learn 1 and 9 and the pump population in touch-enabled WebKit. Other findings below come from source inspection. Observations describe the starting point.
 
 | Lessons | Assumed knowledge and prior coverage | Visible operation, control and explanation gap | Practical transfer to test |

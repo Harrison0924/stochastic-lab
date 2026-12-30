@@ -1,5 +1,11 @@
 # Development progress · Stochastic Lab 4.1
 
+## 4.1 · Inspection and consistency checkpoint
+
+Recovered commit da7a89a. The 20 interactive glossary topics reopen over the current investigation. Compare the [axis groups](docs/quality/axes.png), [prerequisite](docs/quality/prerequisite.png), [belief update](docs/quality/posterior.png), [delay comparison](docs/quality/moments.png) and [reference plot](docs/quality/native.png). Keyboard users can move through grids with arrows and switch layers with Page Up and Page Down. Legacy run comparisons appear after successful responses. The phone test replayed all 19 supported routes in reference_feedback_test.py. The isolated renderer reproduced all 69 pages with render_local.py. These checks establish technical consistency. Independent transfer and physical Pencil and VoiceOver use remain unmeasured.
+
+Further development is tracked in [the cycle journal](OVERNIGHT_DEVELOPMENT_PROGRESS.md).
+
 ## 4.1 · Foundations
 
 The [review inventory](FOUNDATIONS_REVIEW.md) records initial findings. First checkpoint completed the dense teaching model, linked table and equation views, 3D stack, branching through shape mismatches, sum, mean, minimum and maximum, playback and a transfer task. The visual and numerical layers share row-major addresses and explicit contribution lists. NumPy fixtures and the local touch journey passed. Next work covers related foundational operations and feedback.
