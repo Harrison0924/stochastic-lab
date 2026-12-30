@@ -55,8 +55,14 @@ with sync_playwright() as pw:
               if(location.hash===hash && $('nav [aria-current]')?.hash===hash.split('?')[0] && !$('.drawer[open]'))break
             }
             if(location.hash!==hash || $('nav [aria-current]')?.hash!==hash.split('?')[0] || $('.drawer[open]'))throw Error([hash,location.hash,$('nav [aria-current]')?.hash,$('.steps a:last-child')?.href])
-            if($('main')){
-              for(let n=0;n<230 && !$('article>button') && !$('main [role=alert]');n++)await tick()
+            // Route state precedes the lazy component. Playground additionally
+            // debounces its native request before rendering the live formula.
+            const workshop=hash.split('?')[0].endsWith('-lab')
+            const ready=workshop?'.vl .math-key':'main .interactive-math .eq'
+            for(let n=0;n<1200 && !$(ready);n++)await tick()
+            if(!$(ready))throw Error(hash+' missing '+ready)
+            if(!workshop){
+              for(let n=0;n<1200 && !$('article>button') && !$('main [role=alert]');n++)await tick()
               if(!$('article>button'))issues.push([hash,'run', $('main [role=alert]')?.textContent])
               await tick()
             }

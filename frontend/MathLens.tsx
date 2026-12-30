@@ -63,8 +63,8 @@ export function Lens({label,value,unit,shape,help,children}:{label:string,value:
 
 function Mini({term}:{term:Concept}){
  const [k,pick]=useState(0),[v,set]=useState(term==='Likelihood'||term==='Conditional probability'?8:2),[m,mode]=useState(0)
- const id=concepts.indexOf(term)
- if(id<8){
+ const id=['Scalar','Vector','Matrix','Tensor','Dimension','Axis','Shape','Index'].indexOf(term)
+ if(id>=0){
   const rank=term==='Axis'?2:id<=3?id:[1,2,3,0][m]
   const t=tensor([[],[3],[2,3],[2,2,3]][rank],rank?undefined:[v])
   const j=Math.min(k,t.data.length-1)
@@ -91,7 +91,7 @@ function Mini({term}:{term:Concept}){
   <Options label="Products" current={k} onPick={pick} items={['2 × '+v+' = '+pairs[0],'1 × 3 = 3']}/>
   <p>[2, 1] · [{v}, 3] = {pairs.join(' + ')} = ${2*v+3}. Selected contribution ${pairs[k]}. A dollar increase in the first price adds $2 because you buy two.</p></>
  }
- if(id>=11&&id<=14){
+ if(['Probability','Distribution','Expected value','Variance'].includes(term)){
   const counts=[v,4-2*v,v],s=moments(counts)
   return <><Options label="Delay log" items={['All one hour','Mixed','Only extremes']} current={v} onPick={set}/>
   <Grid name="Days" t={tensor([3],counts)} selected={k} pick={pick}/>

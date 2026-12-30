@@ -7,7 +7,13 @@ from pathlib import Path
 from wsgiref.simple_server import make_server, WSGIRequestHandler
 from django.core.wsgi import get_wsgi_application
 from django.core.management import call_command
-from playwright.sync_api import sync_playwright, expect
+
+# The isolated server is also used for non-browser rendering checks.
+def __getattr__(name):
+    if name in ("sync_playwright", "expect"):
+        from playwright import sync_api
+        return getattr(sync_api, name)
+    raise AttributeError(name)
 
 class Quiet(WSGIRequestHandler):
     def log_message(self,*args):

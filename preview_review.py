@@ -33,6 +33,8 @@ with sync_playwright() as pw:
             document.documentElement.scrollHeight,document.querySelector('main,.playground-lab,.vl').innerText.trim().slice(0,22)]""")
             if overflow>1:issues.append((w,route,'overflow',overflow))
             if w==1366: print(route,height,title.replace('\n',' '),flush=True)
+            if route=='weather?stage=6':
+                p.get_by_role('button', name='Take one step').wait_for()
             if route==routes[0]:
                 print(w,p.evaluate("""()=>performance.getEntriesByType('resource').filter(e=>e.name.split('?')[0].endsWith('.js')).reduce((n,e)=>n+e.decodedBodySize,0)"""),flush=True)
             if (w==1366 and route==routes[0]) or (w==390 and route=='broadcast') or overflow>1:

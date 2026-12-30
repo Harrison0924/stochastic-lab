@@ -1,4 +1,5 @@
 import {investigate} from './investigations'
+import {nativeCase,RunChange} from './WorkshopReason'
 import React,{useEffect,useState,useMemo} from 'react'
 import {Activities,Equation,Goal,useGuide} from './Lab'
 import {workshops} from './workshops'
@@ -119,6 +120,9 @@ function Experiment({id,t,data,request}:any){
  const changed=old&&Number.isFinite(baseline)&&Number.isFinite(value)&&baseline!==value
  const modify=gates=>change('gates',gates)
  const [task,meets,hint]=investigate(id,t,c,old,output)
+ const reasoning=native&&meets&&previous&&output?nativeCase(t,c,output):null
+ const reasonKey=JSON.stringify([old,c])
+ const justified=reasoning&&answer===reasonKey+reasoning.correct
  return <>
  {native&&t===0&&<details><summary>Explore shapes and indexing before editing the list</summary><ArrayBench/></details>}
  <div className="vl-panel workshop">
@@ -155,6 +159,7 @@ function Experiment({id,t,data,request}:any){
  <button disabled={!output} onClick={()=>pin(c)}>Pin A</button>
  {old&&<><p>{c.seed==null?'Compare the output for each input.':old.seed===c.seed?'Matched seeds · replay the same stream.':'Different seeds · expect sampling variation.'}</p>
  {Object.keys(c).filter(k=>JSON.stringify(old[k])!==JSON.stringify(c[k])).map(k=><p key={k}><mark>{k}</mark> {JSON.stringify(old[k])} → {JSON.stringify(c[k])}</p>)}
+ {native&&output&&previous&&<RunChange a={previous} b={output} {...{lesson,old,current:c}}/>}
  <p>A · {JSON.stringify(old)}</p><button onClick={()=>save([old,c])}>Save comparison</button><button onClick={()=>set(old)}>Restore A</button></>}
  {pairs.map(({name,value})=><button key={name} onClick={()=>{pin(value[0]);set(value[1])}}>Open {name}</button>)}
  </div>
@@ -164,7 +169,9 @@ function Experiment({id,t,data,request}:any){
  {old&&<p>A = {rounded(baseline)} &rarr; B = {rounded(value)}</p>}
  <Goal task={'Compare '+label} ok={!!output&&!!previous&&changed&&answer===direction} why={!old?'Pin a starting model.':!changed?'Change the highlighted equation input.':answer!==direction?'The value moved '+direction+'. Check how the input enters the equation.':row[3]} hints={[row[2],row[6]]}/></>:<>
  <p>{row[0]}{output&&" · "+label+" "+rounded(value)}</p>
- <Goal key={task} task={task} ok={!!output&&!!previous&&meets} why={meets?row[3]:hint} hints={[row[2],hint]}/></>}
+ {reasoning&&<><p>{reasoning.prompt}</p>{reasoning.options.map((option,k)=><button key={option} aria-pressed={answer===reasonKey+k} onClick={()=>type(reasonKey+k)}>{option}</button>)}</>}
+ <Goal key={task} task={task} ok={!!output&&!!previous&&meets&&(!native||!!justified)}
+ why={reasoning?(justified?reasoning.explanation:answer.startsWith(reasonKey)?'Reconsider that prediction. '+reasoning.explanation:'The model meets the constraints. Explain your prediction to finish.'):meets?row[3]:hint} hints={[row[2],hint]}/></>}
  </div>}
  </div></>
 }
