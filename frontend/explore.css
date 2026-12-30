@@ -1,0 +1,16 @@
+.studio{overflow-wrap:anywhere;min-width:0}
+.toolrail{display:flex;align-items:center;flex-wrap:wrap;gap:10px;justify-content:space-between;margin:12px 0}
+.toolrail label,.toolrail select{max-width:100%}
+.map-diagram,.series{display:block;max-width:100%;width:100%;height:auto;margin:auto}
+.map-diagram{max-width:290px}
+.series text{fill:currentColor;font-size:12px}
+.studio :is(pre,code){white-space:pre-wrap;overflow-wrap:anywhere}
+.studio .vm-options button,.studio .toolrail a{min-height:44px}
+.studio .toolrail a{display:flex;align-items:center}
+.studio .vm-side button{max-width:100%;white-space:normal}
+.studio input[type=range]{display:block;width:100%}
+.studio .vm-side{min-width:0}
+.studio .vm-side p{margin-block:10px}
+.studio .vm-result{overflow-wrap:anywhere}
+.studio .vm-split>div{min-width:0}
+.studio>.vm-options button[aria-pressed=true]{background:var(--accent);color:var(--paper)}

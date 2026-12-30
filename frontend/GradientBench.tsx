@@ -1,6 +1,6 @@
 import {useState} from 'react'
 import {indices} from './arrayModel'
-import {bowl,evaluate,Formula,operators,radius,thermalBowl} from './graphMath'
+import {backward,bowl,evaluate,Formula,operators,radius,thermalBowl} from './graphMath'
 import {Lens,usePrior} from './MathLens'
 import {Options,Play,NumberLine,fmtCell as f} from './VisualMath'
 
@@ -12,9 +12,22 @@ function formula(node:Formula,python=false){
  if(op==='exp'||op==='ln')return (python?op==='ln'?'jnp.log':'jnp.exp':op)+'('+a+')'
  return a+' '+(python?op==='×'?'*':op==='−'?'-':op:op)+' '+b
 }
-export function GradientBench(){
+function Reverse({values,nodes,focus}){
+ const [step,seek]=useState(0)
+ const trace=backward(values,nodes)
+ const {from,incoming,edges,gradients}=trace[step]
+ return <details><summary>Walk backward from the result</summary>
+ <p>Forward → calculate values. Backward ← ask how sensitive the final answer is to each value. Start with 1 because changing the output itself by one unit changes it by one.</p>
+ <Play at={step} total={trace.length} seek={k=>{seek(k);focus(trace[k].from)}}/>
+ <p><b>{title(from)} = {formula(nodes[from-2])}</b> sends sensitivity {display(incoming)} back along each input. Multiply by the local slope, then add any earlier contribution.</p>
+ {edges.map(({to,factor,before,after},j)=><button key={j} onClick={()=>focus(to)}>{title(to)} ← {title(from)} · {display(before)} + ({display(incoming)}) × ({display(factor)}) = {display(after)}</button>)}
+ <p aria-live="polite">{step===trace.length-1?'Final':'Accumulated so far'} · ∂output/∂x = {display(gradients[0])}, ∂output/∂y = {display(gradients[1])}.</p>
+ <p>Use the same input twice in a product. Two paths contribute to one slope. Dropping either would give the wrong derivative.</p>
+ </details>
+}
+export function GradientBench({initial=0}:{initial?:number}={}){
  const [x,setX]=useState(1),[y,setY]=useState(1),[temp,heat]=useState(1)
- const [nodes,store]=useState<Formula[]>(bowl),[i,focus]=useState(4),[view,change]=useState(0)
+ const [nodes,store]=useState<Formula[]>(bowl),[i,focus]=useState(4),[view,change]=useState(initial)
  const values=evaluate(x,y,nodes)
  const chosen=values[i],node=nodes[i-2],last=values.at(-1)
  const point=thermalBowl(x,y,temp)
@@ -82,6 +95,7 @@ export function GradientBench(){
  </Lens>
  {node&&<p>{node.op==='square'?'Multiply each incoming slope by twice the input, '+display(2*values[node.left].v)+'.':node.op==='×'?'Each input slope is scaled by the other input. Add both contributions.':node.op==='ln'?'Divide each incoming slope by the positive input.':node.op==='exp'?'Multiply each incoming slope by the exponential output.':'Apply the same addition or subtraction to the incoming slopes.'}</p>}
  <p className="vm-result">Final gradient ({display(last.dx)}, {display(last.dy)})</p>
+ {values.every(v=>[v.dx,v.dy,v.v].every(Number.isFinite))&&<Reverse key={JSON.stringify(nodes)} {...{values,nodes,focus}}/>}
  {values.some(v=>![v.dx,v.dy,v.v].every(Number.isFinite))?<p role="alert">Check for nonpositive logarithms or numerical overflow. Reduce the input or undo the last operation.</p>:
  <details><summary>Compare with JAX automatic differentiation</summary><pre>{'import jax, jax.numpy as jnp\ndef cost(x, y):\n'+nodes.map((n,k)=>'    '+title(k+2)+' = '+formula(n,true)).join('\n')+'\n    return '+title(values.length-1)+'\nprint(jax.grad(cost, (0,1))('+x.toFixed(1)+', '+y.toFixed(1)+'))'}</pre>
  <p>Browser arithmetic carries both slopes forward. JAX grad accumulates contributions backward. Small rounding differences are possible.</p></details>}

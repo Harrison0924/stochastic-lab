@@ -76,6 +76,10 @@ export default function Learn({api,data}){
  {unit.requires.map(id=>{const u=chapters.find(x=>x.id===id);return <p key={id}><Link to={address(id)}>{u.title}</Link> · {u.intuition}</p>})}
  <p>Already comfortable? Try the transfer question below. Choose any chapter in the map without repeating foundational exercises.</p></details>
  <p>{unit.intuition}</p>
+ <h2>{unit.investigation}</h2>
+ {Exercise&&<Exercise {...{plans,unit,api}} complete={note=>mark('applied',note)}/>}
+ <details><summary>Explore the objects behind this calculation</summary>
+ <Link className="booklink" to={'/explore?tool='+['linear','probability','evidence','evidence','linear','sampling','sampling','calculus','arrays','graph','calculus','sampling'][index]}>Mathematical laboratory →</Link>
  {unit.id==='foundations'&&<>
  <details><summary>Start with one variable and a rule</summary><Curve initial={0}/></details>
  <details><summary>Build a quote from a row and a column</summary><ProductsBench/></details>
@@ -84,8 +88,7 @@ export default function Learn({api,data}){
  {['conditioning','inference'].includes(unit.id)&&<details><summary>Construct a small network and test dependence</summary><NetworkBench/></details>}
  {unit.id==='processes'&&<details><summary>Matrix convention in the reference</summary>This chapter uses a row of probabilities times a matrix. The three-state reference stores starting states in columns and multiplies a column vector. Transpose both objects to translate conventions.</details>}
  <Link className="labJump" to={'/laboratory?view='+workspace[unit.id]}>Visual laboratory · investigate equipment reliability →</Link>
- <h2>{unit.investigation}</h2>
- {Exercise&&<Exercise {...{plans,unit,api}} complete={note=>mark('applied',note)}/>}
+ </details>
  <details><summary>Walk through the mathematics</summary><p>{unit.math}</p></details>
  <details><summary>Show a simpler example</summary><p>{unit.worked}</p></details>
  <details><summary>Explain another way</summary><p>{unit.alternative}</p></details>

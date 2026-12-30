@@ -27,7 +27,7 @@ export function Navigation({data,id,progress,theme,children,definitions}:{defini
  const menu=useRef<HTMLButtonElement>(null)
  const list=useRef<HTMLElement>(null)
  const [mobile,resize]=useState(()=>matchMedia('(max-width:1080px)').matches)
- const [hidden,collapse]=useState(['journey','equipment','applied-project'].includes(id))
+ const [hidden,collapse]=useState(['journey','equipment','applied-project','explore','weather'].includes(id))
  const [opened,show]=useState(false)
  const [search,filter]=useState('')
  const [q,setQ]=useState('')
@@ -83,7 +83,7 @@ export function Navigation({data,id,progress,theme,children,definitions}:{defini
  useEffect(()=>{
   close()
   window.scrollTo(0,0)
-  if(!focus)collapse(['journey','equipment','applied-project'].includes(id))
+  if(!focus)collapse(['journey','equipment','applied-project','explore','weather'].includes(id))
   if(!current)return
   set(old=>({...old,[current.section]:true}))
   if(route.pathname!=='/'){
@@ -152,9 +152,9 @@ export function Navigation({data,id,progress,theme,children,definitions}:{defini
    <button aria-label="Dark mode" aria-pressed={!!progress.dark} onClick={theme}>{progress.dark?'☀':'☾'}</button>
   </header>
  <div className="destinations" role="navigation" aria-label="Learning modes">
-   {['Learn','Investigate','Notebook','Reference'].map((label,n)=>{
-    const path=['/','/investigate','/notebook','/reference'][n]
-    const active=n===0?id==='journey':n===3?!['journey','equipment','applied-project'].includes(id):route.pathname===path||(id==='equipment'&&n===1)
+   {['Learn','Explore','Investigate','Notebook','Reference'].map((label,n)=>{
+    const path=['/','/explore','/investigate','/notebook','/reference'][n]
+    const active=n===0?id==='journey':n===4?!['journey','equipment','applied-project','explore','weather'].includes(id):route.pathname===path||(['equipment','weather'].includes(id)&&n===2)
     return <Link key={label} aria-current={active?'page':undefined} to={path}>{label}</Link>
    })}
   </div>

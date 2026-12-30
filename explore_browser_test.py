@@ -1,0 +1,61 @@
+"""Tap through the exploration laboratory on the optimized build."""
+from pathlib import Path
+from learning_server import url, server, sync_playwright, expect
+
+shots = Path("docs/preview")
+shots.mkdir(exist_ok=True)
+with sync_playwright() as pw:
+    browser=pw.webkit.launch()
+    p=browser.new_page(viewport={"width":1180,"height":820},has_touch=True)
+    errors=[]
+    p.on("pageerror",lambda e: errors.append(str(e)))
+    p.set_default_timeout(7000)
+    p.goto(url)
+    p.get_by_role('link',name='Explore',exact=True).tap()
+    root=p.locator('main.studio')
+    def tap(t):
+        root.get_by_text(t,exact=True).first.tap()
+    def tool(t):
+        root.get_by_label('Mathematical laboratory').select_option(label=t)
+        expect(root.get_by_label('Mathematical laboratory').locator('option:checked')).to_have_text(t)
+    tap('Rearrange four axes')
+    tap('Station 1')
+    tap('Day 1')
+    tap('Swap last axes')
+    expect(root).to_contain_text('B[1, 1, 1, 1] = 23')
+    root.get_by_role('button',name='Increase A',exact=False).tap()
+    expect(root).to_contain_text('B[1, 1, 1, 1] = 24')
+    root.locator('.vm-array').first.locator('button').nth(3).tap()
+    expect(root).to_contain_text('B[1, 1, 0, 1] = 22')
+    p.screenshot(path=shots/'transpose.png')
+    root.locator('.vm-array').nth(1).locator('button').nth(3).tap()
+    tap('Try (4, 5)')
+    expect(root.get_by_role('alert')).to_contain_text('20 slots')
+    tap('Reshape (4, 6)')
+    expect(root).to_contain_text('B[3, 4] = 24')
+    tool('Linear algebra')
+    tap('Collapse')
+    expect(root).to_contain_text('No inverse')
+    tap('Quarter turn')
+    tap('Which directions stay on their line?')
+    expect(root).to_contain_text('no real eigenvector')
+    tap('Stretch')
+    p.screenshot(path=shots/'linear.png')
+    tool('Computation graph')
+    tap('Walk backward from the result')
+    root.locator('details[open]').get_by_role('button',name='Step',exact=True).tap()
+    root.locator('details[open]').get_by_role('button',name='Step',exact=True).tap()
+    expect(root).to_contain_text('Final · ∂output/∂x = 2, ∂output/∂y = 2')
+    root.screenshot(path=shots/'reverse.png')
+    p.set_viewport_size({"width":390,"height":844})
+    for name in ['Probability','Bayesian inference','Calculus','Monte Carlo']:
+        tool(name)
+        assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+1'), name
+    tap('Stress 50%')
+    expect(root).to_contain_text('× 0.02 / 0.5')
+    root.screenshot(path=shots/'weighted.png')
+    assert not errors,errors
+    browser.close()
+server.shutdown()
+server.server_close()
+print("Exploration calculations and touch passed")

@@ -5,6 +5,19 @@ export const shapeText=(s:number[])=>'('+s.join(', ')+(s.length===1?',':'')+')'
 export const address=(x:number[])=>'['+x.join(', ')+']'
 export const axisNames=(s:number[])=>s.length===1?['position']:['layer','row','column'].slice(3-s.length)
 export const indices=(n:number)=>Array.from({length:n},(_,i)=>i)
+export function reshape(t:Tensor,shape:number[]){
+ if(size(shape)!==t.data.length)throw RangeError('Reshaping must preserve the number of entries')
+ return tensor(shape,t.data.slice())
+}
+export function permute(t:Tensor,axes:number[]){
+ if(axes.length!==t.shape.length||!t.shape.every((_,k)=>axes.includes(k)))throw RangeError('Use each axis once')
+ const shape=axes.map(k=>t.shape[k])
+ const ids=indices(t.data.length).map(i=>{
+  const x=coords(shape,i)
+  return offset(t.shape,t.shape.map((_,k)=>x[axes.indexOf(k)]))
+ })
+ return {out:tensor(shape,ids.map(i=>t.data[i])),ids}
+}
 export function tensor(shape:number[],data?:number[]):Tensor{
  if(shape.some(x=>!Number.isInteger(x)||x<1)||data&&data.length!==size(shape))throw RangeError('Invalid shape')
  return {shape,data:data??indices(size(shape)).map(i=>i+1)}

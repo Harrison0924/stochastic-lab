@@ -62,6 +62,7 @@ function LabPage({data}:any){
  if(path==='/markov-lab')return <Markov/>
  return path==='/vector-lab'?<VectorLab/>:null
 }
+const Explore=React.lazy(()=>import('./Explore'))
 const Equipment=React.lazy(()=>import('./PumpLab'))
 const Learn=React.lazy(()=>import('./Learn'))
 const Station=React.lazy(()=>import('./Station'))
@@ -94,8 +95,8 @@ function App(){
  const lab=modules.some(m=>path===m[1]+"-lab")
  if(err)return <main role="alert">{err} <button onClick={()=>location.reload()}>Retry</button></main>
  if(!data)return <p>{err||'Opening lab…'}</p>
- const keys=Object.keys(data.lessons),registry={...data.lessons,...data.archive},id=path==='laboratory'?'equipment':path==='reference'?'home':!path||path==='learn'?'journey':['investigate','notebook','sandbox'].includes(path)?'applied-project':lab?path:Object.hasOwn(registry,path)?path:keys[0],following=id==='atmosphere'?'space':keys[keys.indexOf(id)+1]
+ const keys=Object.keys(data.lessons),registry={...data.lessons,...data.archive},id=path==='explore'?path:path==='laboratory'?'equipment':path==='reference'?'home':!path||path==='learn'?'journey':['investigate','notebook','sandbox'].includes(path)?'applied-project':lab?path:Object.hasOwn(registry,path)?path:keys[0],following=id==='atmosphere'?'space':keys[keys.indexOf(id)+1]
  return <div className={progress.dark?'dark':''}><Navigation definitions={glossary} {...{data,id,progress}} theme={()=>update('dark',!progress.dark)}>
- {id==='equipment'?<React.Suspense fallback='Opening laboratory'><Equipment api={api}/></React.Suspense>:id==='journey'?<React.Suspense fallback="Opening chapters..."><Learn api={api} data={data}/></React.Suspense>:id==='applied-project'?<React.Suspense fallback="Opening project..."><Station key={path+window.location.hash} api={api} sandbox={path==='sandbox'}/></React.Suspense>:id==='home'?null:lab?<React.Suspense fallback={<p role="status">Loading activity…</p>}><LabPage data={data}/></React.Suspense>:<React.Suspense fallback='Opening reference…'><Lesson previous={keys.indexOf(id)>0?{id:keys[keys.indexOf(id)-1],...registry[keys[keys.indexOf(id)-1]]}:undefined} key={id} {...{id,saved,refresh,update}} index={keys.indexOf(id)} total={keys.length} next={following&&{id:following,...registry[following]}} spec={registry[id]} torx={data.torx} flags={progress[id]||0}/></React.Suspense>}</Navigation></div>
+ {id==='explore'?<React.Suspense fallback='Opening exploration…'><Explore/></React.Suspense>:id==='equipment'?<React.Suspense fallback='Opening laboratory'><Equipment api={api}/></React.Suspense>:id==='journey'?<React.Suspense fallback="Opening chapters..."><Learn api={api} data={data}/></React.Suspense>:id==='applied-project'?<React.Suspense fallback="Opening project..."><Station key={path+window.location.hash} api={api} sandbox={path==='sandbox'}/></React.Suspense>:id==='home'?null:lab?<React.Suspense fallback={<p role="status">Loading activity…</p>}><LabPage data={data}/></React.Suspense>:<React.Suspense fallback='Opening reference…'><Lesson previous={keys.indexOf(id)>0?{id:keys[keys.indexOf(id)-1],...registry[keys[keys.indexOf(id)-1]]}:undefined} key={id} {...{id,saved,refresh,update}} index={keys.indexOf(id)} total={keys.length} next={following&&{id:following,...registry[following]}} spec={registry[id]} torx={data.torx} flags={progress[id]||0}/></React.Suspense>}</Navigation></div>
 }
 if(typeof document!=='undefined')createRoot(document.getElementById('root')!).render(<HashRouter><App/></HashRouter>)

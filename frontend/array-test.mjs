@@ -107,3 +107,38 @@ assert.match(effect.where,/43.3333% → 43.4711%/)
 assert.match(networkChange(original,{...original,given:{2:0}}).fixed,/joint probabilities/)
 assert.match(networkChange(original,{...calibrated,given:{}}).what,/two network configurations/)
 console.log('Medians, signed slopes, sensor edits, observation changes and multi-input comparison checks passed')
+
+const {reshape,permute}=await moduleAt('arrayModel.ts')
+const {matrixFacts,rareBatch}=await moduleAt('exploreModel.ts')
+const {backward}=await moduleAt('graphMath.ts')
+const four=tensor([2,2,2,3])
+const swapped=permute(four,[0,1,3,2])
+eq(swapped.out.shape,[2,2,3,2])
+eq(swapped.out.data.slice(0,6),[1,4,2,5,3,6])
+eq(permute(swapped.out,[0,1,3,2]).out,four)
+eq(reshape(four,[4,6]).data,four.data)
+assert.throws(()=>reshape(four,[4,5]))
+assert.throws(()=>permute(four,[0,0,1,2]))
+for(const m of [[2,1,1,2],[1,2,2,4],[1,0,0,1],[0,-1,1,0],[-2,4,1,0],[1,2,0,1]]){
+ const {lines,inverse,det}=matrixFacts(m),[a,b,c,d]=m
+ if(inverse)assert(Math.abs(inverse[0]*a+inverse[1]*c-1)<1e-10)
+ else eq(det,0)
+ for(const {lambda,u:[x,y]} of lines){
+  assert(Math.abs(a*x+b*y-lambda*x)<1e-10)
+  assert(Math.abs(c*x+d*y-lambda*y)<1e-10)
+ }
+}
+const shared=[{left:0,right:0,op:'×'},{left:2,right:1,op:'×'},{left:3,right:2,op:'+'}]
+const oracle=JSON.parse(execFileSync(process.env.PYTHON||'python',['-c',`import jax, json, numpy as np
+print(json.dumps([np.arange(1,25).reshape(2,2,2,3).transpose(0,1,3,2).flatten().tolist(),list(map(float,jax.grad(lambda x,y:x*x*y+x*x,(0,1))(2.,-3.)))]))`]))
+eq(swapped.out.data,oracle[0])
+for(const nodes of [bowl,shared,[{op:'exp',left:0,right:1},{op:'ln',left:2,right:1},{op:'−',left:3,right:1}]]){
+ const v=evaluate(2,-3,nodes),g=backward(v,nodes).at(-1).gradients.slice(0,2)
+ eq(g,[v.at(-1).dx,v.at(-1).dy])
+ if(nodes===shared)eq(g,oracle[1])
+}
+const trials=Array.from({length:200},(_,k)=>rareBatch(k,1000,.02,.5))
+assert(Math.abs(trials.reduce((s,r)=>s+r.rows.at(-1).estimate,0)/200-.02)<.0003)
+assert(trials[0].se<trials[0].directSE)
+eq(rareBatch(0,1000,.02,.5),trials[0])
+console.log('NumPy permutation, eigenvectors, inverse, weighted sampling and JAX reverse derivatives passed')

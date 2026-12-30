@@ -1,5 +1,5 @@
 import {Steps} from './Navigation'
-﻿import {Study,MorePractice,Comparison,presets} from './Study'
+import {Study,MorePractice,Comparison,presets} from './Study'
 import {useShelf} from './shelf'
 import {LabEntry} from './Lab'
 import {ArrayBench,NativeBroadcast} from './ArrayBench'
