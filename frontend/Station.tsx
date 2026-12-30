@@ -1,4 +1,6 @@
 import {chapters} from './curriculum'
+import {standing} from './Mastery'
+import type {Weather} from './weatherModel'
 import {Advanced,Debrief,result} from './Extensions'
 import {useEffect,useState} from 'react'
 import {Link,useLocation} from 'react-router-dom'
@@ -136,9 +138,15 @@ export default function Station({api,sandbox}){
  const origin=chapters.findIndex(u=>u.id===query.get('from'))
  const [notesById,loadNotes]=useState<Record<string,string>>({})
  const [events,updateEvents]=useState<string[]>([])
+ const [proof,remember]=useState<string[]>([])
+ const [forecast,showForecast]=useState<Weather>()
+ const [forecastError,reportForecast]=useState(false)
  useEffect(()=>{
   if(!notebook)return
-  const reload=()=>api('learning').then(r=>{updateEvents(r.events);loadNotes(r.notes||{})}).catch(e=>fail(e.message))
+  const reload=()=>{
+   api('learning').then(r=>{updateEvents(r.events);loadNotes(r.notes||{});remember(r.practice||[])}).catch(e=>fail(e.message))
+   api('weather').then(r=>{showForecast(r.config);reportForecast(false)}).catch(()=>reportForecast(true))
+  }
   reload()
   window.addEventListener('focus',reload)
   return ()=>window.removeEventListener('focus',reload)
@@ -195,10 +203,14 @@ export default function Station({api,sandbox}){
  i>=5?<Advanced key={i+'-'+!!fork} {...{i,c:previous,save,busy,api}}/>:
  <Workbench key={i+'-'+!!fork} {...{i,start,save,busy}}/>}
  </>}
+ {notebook&&forecastError&&<p role="status">Weather project unavailable. Other records are still shown.</p>}
+ {notebook&&forecast&&!forecastError&&<section><h2>Weather forecast · synthetic</h2>
+ <p>Step {forecast.stage}/8 · {forecast.h}% humidity · {forecast.pressure} hPa · {forecast.signals} readings applied · {forecast.n} futures with seed {forecast.seed} · {forecast.steps} updates at rate {forecast.rate}</p>
+ {forecast.note&&<p>{forecast.note}</p>}<Link to="/weather">Reconstruct forecast →</Link></section>}
  {notebook&&<section><h2>Chapter record</h2>
  <p>Visited means opened. Applied means a completed investigation. Transfer records a correct choice in a different setting. None measures long-term retention.</p>
  <div className="chapter-record">{chapters.map((u,k)=><details key={u.id}>
- <summary>{k+1}. {u.title} · {events.filter(e=>e.startsWith(u.id+'/')).map(e=>e.split('/')[1]).join(' / ')||'Unvisited'}</summary>
+ <summary>{k+1}. {u.title} · {standing(u.id,events,proof)} · {events.filter(e=>e.startsWith(u.id+'/')).map(e=>e.split('/')[1]).join(' / ')||'Unvisited'}</summary>
  {notesById[u.id]&&<p><b>Last investigation</b> · {notesById[u.id]}</p>}<p>{u.math}</p><p>{u.connection}</p><Link to={'/learn?chapter='+u.id}>Revisit investigation</Link>
  </details>)}</div></section>}
  <details open={notebook||undefined}><summary>Project notebook · {Math.min(8,plans.length)}/8 saved{plans.length===9?" + capstone":""}</summary>

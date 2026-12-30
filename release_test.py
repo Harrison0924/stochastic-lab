@@ -1,9 +1,9 @@
-"""Run after npm run build, with a disposable local Django server on 18764."""
+"""Run after npm run build. The server uses only a temporary local database."""
 import os
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
 
-base = "http://127.0.0.1:18764/"
+from learning_server import url as base,server
 root = Path("frontend/dist")
 assets = list((root/"assets").glob("*.js")) + list((root/"assets").glob("*.css"))
 assert assets
@@ -18,7 +18,7 @@ with sync_playwright() as pw:
         assert response.headers["content-type"].startswith(mime), path
         assert ("immutable" if asset in assets else "no-cache") in response.headers["cache-control"], path
         assert b"LAB_PROXY_TOKEN" not in response.body() and b"local-build-canary-" not in response.body()
-    for name in ("lessons","progress","scenarios","health"):
+    for name in ("lessons","progress","scenarios","health","weather","learning","practice?chapter=compute&part=0"):
         response = client.get("api/v1/"+name)
         assert response.ok and "no-store" in response.headers["cache-control"]
     print("Build assets and API headers passed",flush=True)
@@ -28,6 +28,8 @@ with sync_playwright() as pw:
     page.on("pageerror",lambda e:errors.append(str(e)))
     page.on("request",lambda r:runs.append(r.url) if r.url.endswith("/runs") else None)
     page.goto(base)
+    expect(page.locator('main.journey h1')).to_have_text("Mathematical foundations")
+    page.get_by_role("link",name="Reference",exact=True).click()
     expect(page.locator(".dashboard .track")).to_have_count(17)
     assert not runs
     for width,height in [(390,844),(768,1024),(820,1180),(1024,768),(1180,820),(1366,1024),(1440,900)]:
@@ -46,4 +48,6 @@ with sync_playwright() as pw:
     assert not errors,errors
     browser.close()
     print("WebKit dashboard, lab routes, refresh, symbol tap and numeric input passed")
+server.shutdown()
+server.server_close()
 

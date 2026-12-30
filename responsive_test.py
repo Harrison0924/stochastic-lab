@@ -16,7 +16,7 @@ with sync_playwright() as pw:
         page.set_default_timeout(8000)
         errors=[]
         page.on("pageerror",lambda e:errors.append(str(e)))
-        page.goto(url)
+        page.goto(url+'#/reference')
         menu = page.locator("header button").first
         menu.wait_for()
         if mobile:

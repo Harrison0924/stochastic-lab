@@ -10,6 +10,7 @@ import {ProductsBench} from './ProductsBench'
 import {GradientBench} from './GradientBench'
 import {Lens} from './MathLens'
 import {Options} from './VisualMath'
+import {NativeKeys,NativeBit} from './NativeExamples'
 
 export function Readiness({api}:{api:ExerciseProps['api']}){
  const [report,show]=useState<Record<string,any>>({}),[pending,wait]=useState('')
@@ -82,7 +83,8 @@ function Compute({complete,plans,api}:ExerciseProps){
  <p>Source [0,2] = {original.toFixed(2)} → working copy {gear[0].toFixed(2)}. {edited?(original<uptime)===mask[0]?'Both values give the same test result.':'Only trial 0 crosses the threshold.':'Select replacement to compare.'} The other 11 positions stay fixed.</p>
  <details><summary>Functional update and random keys</summary>
  <p>A functional update returns a new value. In NumPy explicitly copy before assigning. In JAX give each independent random operation a distinct key. Different libraries need not draw identical numbers.</p>
- <pre>{'v = u.copy()\nv[0,2] = 0.99\n\nv = u.at[0,2].set(0.99)\nkey = jax.random.key('+key+')\nk1, k2 = jax.random.split(key)'}</pre></details>
+ <pre>{'import numpy as np, jax, jax.numpy as jnp\nu = np.array('+JSON.stringify(rows.map((r,k)=>k?r:[r[0],r[1],original,r[3]]))+')\nv = u.copy()\nv[0,2] = 0.99\n\nv = jnp.array(u).at[0,2].set(0.99)\nkey = jax.random.key('+key+')\nk1, k2 = jax.random.split(key)'}</pre>
+ <NativeKeys key={key} seed={key}/></details>
  </section><section><h3>Execution graph · tap a node</h3>
  {nodes.map((s,k)=><button key={s} aria-pressed={node===k} onClick={()=>inspect(k)}>{k?'→ ':''}{s}</button>)}
  <Options label="Operation order" items={['Compare first','Average first']} current={order} onPick={i=>{arrange(i);choose(-1);inspect(2)}}/>
@@ -124,7 +126,8 @@ function Circuits({complete,api}:ExerciseProps){
  </section><section><h3>What does Torx represent?</h3>
  <p>The input and output are binary states. The gate represents a transition law. BranchingSimulator is a software sampling algorithm running on a CPU. No physical stochastic hardware is involved.</p>
  <p className="readout">{step?('P(1) = '+pct(1-(step===1?input:first))+' × '+q+' + '+pct(step===1?input:first)+' × '+(1-q).toFixed(1)):'Initial state'} → {pct(p)}</p>
- <p>Browser samples · {ones}/512 ones. To compare the native check below, start at zero and apply both gates with q = 0.2. Compare fractions, not seeds across engines.</p>
+ <p>Browser samples · {ones}/512 ones. The readiness check below always tests two 20% gates starting at zero.</p>
+ <NativeBit key={[input,q,step].join()} {...{q,input,step,p}} browser={ones/512}/>
  <p>Why can two flips return to the starting state?</p>
  {['Two flips cancel','The second gate ignores its input'].map((v,k)=><button key={v} aria-pressed={answer===k} onClick={()=>choose(k)}>{v}</button>)}
  <Verify note="Two independent 20% flips give 32% final ones starting at zero." key={[step,input,q,answer].join()} complete={complete} why={input!==0||q!==.2||step!==2?'Match the native reference with zero input and two 20% gates.':answer!==0?'Trace 0 → 1 → 0 alongside 0 → 0 → 0. Both paths end at zero.':''}/>

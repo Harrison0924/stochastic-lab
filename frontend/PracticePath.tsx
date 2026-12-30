@@ -53,16 +53,24 @@ function Walk({complete}:ExerciseProps){
  const to=state^1,w=[4,1,1,4],a=w[to],b=w[state]
  const probability=method?a/(a+b):Math.min(1,a/b)
  const next=draw<probability?to:state
+ const previous=usePrior({state,method,draw,probability})
+ const [last,save]=useState('')
+ const bit=(s:number)=>s.toString(2).padStart(2,'0')
  return <div className="bench"><section><h3>Two bits · four states</h3>
  <p>Matching states weigh 4, mismatches weigh 1. Start at either mode. For this single update hold the first bit fixed.</p>
- <Bars labels={['00','01','10','11']} values={w.map(x=>x/10)} focus={state} pick={k=>{move(k);record([])}}/>
+ <Bars labels={['00','01','10','11']} values={w.map(x=>x/10)} focus={state} pick={k=>{move(k);record([]);save('')}}/>
  {['Symmetric proposal','Gibbs redraw'].map((label,k)=><button key={k} aria-pressed={k===method} onClick={()=>select(k)}>{label}</button>)}
  <label>Hand-picked uniform (illustration only) {draw.toFixed(2)}<input type="range" min="0" max=".99" step=".01" value={draw} onChange={e=>choose(+e.target.value)}/></label>
  </section><section><h3>Which state enters the trace?</h3>
  <p>Current {state.toString(2).padStart(2,'0')} → try {to.toString(2).padStart(2,'0')}</p>
  <p className="readout">Change chance = {method?a+' / ('+a+' + '+b+')':'min(1, '+a+' / '+b+')'} = {pct(probability)}</p>
+ <p>{method?'Gibbs chooses between both legal values. Their weights sum to '+(a+b)+'. A redraw may pick the original value.':'Metropolis proposes the opposite bit. Compare new weight with current weight. The reverse proposal is just as likely, so the proposal factors cancel.'}</p>
+ <p>Draw {draw.toFixed(2)} {draw<probability?'is below':'meets or exceeds'} {probability.toFixed(2)}. Record {bit(next)} if you step now.</p>
+ {previous&&previous.method!==method&&<p>The change chance went from {pct(previous.probability)} to {pct(probability)}. Switching rules changes the path through states. The four target weights stay fixed.</p>}
+ {previous&&previous.draw!==draw&&<p>The draw changed from {previous.draw.toFixed(2)}. The chance of switching stays {pct(probability)}. Moving the draw across the cutoff changes only this one outcome.</p>}
  <p>Make one rejected proposal, then make a Gibbs update that changes the state. A single fixed coordinate cannot explore the full table. The station walk randomly selects which coordinate to change.</p>
- <button onClick={()=>{record([...visits,method*2+Number(next!==state)]);move(next)}}>Record draw</button>
+ <button onClick={()=>{save(bit(state)+' → '+bit(next)+' because '+draw.toFixed(2)+(draw<probability?' < ':' ≥ ')+probability.toFixed(2));record([...visits.slice(-98),method*2+Number(next!==state)]);move(next)}}>Record draw</button>
+ {last&&<p role="status">Last update · {last}. The equation above now starts at the recorded state.</p>}
  <p>{visits.slice(-5).map(v=>['Rejected · repeat','Accepted','Gibbs · same','Gibbs · moved'][v]).join(' → ')}</p>
  <Verify note="A rejected neighbor repeats the current state. Gibbs can redraw either admissible value." key={visits.length} complete={complete} why={!visits.includes(0)?'Try leaving a high-weight state with a draw above the acceptance chance.':!visits.includes(3)?'Select Gibbs. A draw below its conditional change probability switches the bit.':''}/>
  </section></div>
@@ -70,6 +78,7 @@ function Walk({complete}:ExerciseProps){
 function Energy({complete}:ExerciseProps){
  const [penalty,set]=useState(0),[temp,heat]=useState(1),[focus,pick]=useState(0),[answer,choose]=useState(-1)
  const costs=[0,penalty,penalty,0],p=weights(costs,temp)
+ const previous=usePrior({penalty,temp,joint:p[3]})
  return <div className="bench"><section><h3>Two systems · 1 means failed</h3>
  <p>Try a shared power penalty for mismatches. This toy pair is separate from the station observations.</p>
  {[0,2,4].map(v=><button key={v} aria-pressed={penalty===v} onClick={()=>{choose(-1);set(v)}}>Mismatch +{v}</button>)}
@@ -78,6 +87,11 @@ function Energy({complete}:ExerciseProps){
  </section><section><h3>From penalty to probability</h3>
  <p className="readout">exp(−{costs[focus]} / {temp}) = {Math.exp(-costs[focus]/temp).toFixed(3)}. Divide by Z = {(2+2*Math.exp(-penalty/temp)).toFixed(3)} → {pct(p[focus])}</p>
  <p>First failure {pct(p[2]+p[3])} · second failure {pct(p[1]+p[3])}. Both together {pct(p[3])}.</p>
+ <details><summary>Build the normalizing sum</summary>
+ <p>Convert each energy E to a positive weight with exp(−E/T). The negative sign gives a smaller weight to a larger penalty. Sum both matching weights and both mismatching weights.</p>
+ <p>Z ≈ 1 + {Math.exp(-penalty/temp).toFixed(3)} + {Math.exp(-penalty/temp).toFixed(3)} + 1. Even though 11 always weighs one, its chance 1/Z depends on the other states.</p>
+ <p>Fix the first bit at 1. Only 10 and 11 remain. A Gibbs update chooses 11 with probability 1 / (1 + exp(−{penalty}/{temp})) ≈ {pct(p[3]/(p[2]+p[3]))}.</p></details>
+ {previous&&<p role="status">{previous.temp!==temp?'Temperature '+previous.temp+' → '+temp+'. '+(penalty?'Heating reduces the mismatch penalty relative to temperature. Cooling magnifies it.':'All energies are zero, so every weight stays one.'):'Mismatch penalty '+previous.penalty+' → '+penalty+'. Raising it suppresses 01 and 10 relative to 00 and 11.'} Joint failure {pct(previous.joint)} → {pct(p[3])}. Symmetry keeps each individual chance at 50%.</p>}
  <p>Introduce a positive penalty. What happens to joint outages compared with independent failures?</p>
  {['More frequent','Still 25%'].map((s,k)=><button key={k} aria-pressed={answer===k} onClick={()=>choose(k)}>{s}</button>)}
  <Verify note={'Mismatch cost '+penalty+', temperature '+temp+', joint failure '+pct(p[3])+' with equal margins.'} key={[answer,penalty,temp].join()} complete={complete} why={!penalty?'All weights are equal at zero penalty. Couple the pair first.':answer!==0?'Look at 11 alone. Keeping each margin at a half does not force the overlap to a quarter.':''}/>
@@ -88,11 +102,20 @@ function Reserve({complete}:ExerciseProps){
  const [x,move]=useState(.9),[risk,set]=useState(20),[answer,choose]=useState(-1)
  const loss=(v:number)=>20*v*v+risk*(1-v)**2
  const slope=40*x-2*risk*(1-x)
+ const before=usePrior({x,risk,loss:loss(x),slope})
+ const optimum=risk/(20+risk)
+ const candidates=Array.from({length:11},(_,i)=>i/10)
+ const minimum=Math.min(...candidates.map(loss))
  return <div className="bench"><section><h3>Minimize expected loss in dollars</h3>
  <p>Try a higher damage estimate. Select a point on the curve. Longer bars mean greater loss.</p>
  {[20,60].map(r=><button key={r} aria-pressed={risk===r} onClick={()=>set(r)}>Damage ${r}</button>)}
  <div className="curve">{Array.from({length:11},(_,i)=><button key={i} aria-label={'Reserve '+i*10+'%'} aria-pressed={Math.abs(x-i/10)<.01} onClick={()=>move(i/10)}><i style={{height:loss(i/10)*2+3}}/>{i*10}</button>)}</div>
  <p>Reserve fraction (%) · selected cost ${loss(x).toFixed(2)}</p>
+ <p>Reserve cost $20 × {x}² = ${(20*x*x).toFixed(2)}. Remaining damage ${risk} × (1 − {x})² = ${(risk*(1-x)**2).toFixed(2)}. Add both amounts.</p>
+ {before&&<p role="status">{before.risk!==risk?'Damage at zero reserve changed from $'+before.risk+' to $'+risk+'. Only the uncovered term changes at this reserve.':'Reserve changed from '+pct(before.x)+' to '+pct(x)+'. More reserve raises the first term but lowers the second.'} Total ${before.loss.toFixed(2)} → ${loss(x).toFixed(2)}. Slope {before.slope.toFixed(1)} → {slope.toFixed(1)}.</p>}
+ <details><summary>Compare continuous and discrete solutions</summary>
+ <p>Set the slope to zero. Rearrange 40x = 2R(1−x) to get x = R/(20+R) = {risk}/(20+{risk}) = {pct(optimum)}. With positive curvature this gives the lowest continuous cost, ${loss(optimum).toFixed(2)}.</p>
+ <p>Check every allowed bar. {candidates.filter(v=>Math.abs(loss(v)-minimum)<1e-8).map(v=>pct(v)+' costs $'+loss(v).toFixed(2)).join(' and ')}. {risk===60?'Two feasible settings tie because the optimum lies halfway between them.':'The optimum lies on the grid.'}</p></details>
  </section><section><h3>Which way is downhill?</h3>
  <p className="readout">40 × {x} − 2 × {risk} × (1 − {x}) = {slope.toFixed(1)} dollars per unit reserve</p>
  <p>Choose a nonflat point and predict a small improvement.</p>

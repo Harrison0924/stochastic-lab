@@ -83,6 +83,10 @@ with sync_playwright() as pw:
         q2.goto(url+'#/weather')
         expect(q2.get_by_label('Weather investigation')).to_have_value('8')
         expect(q2.locator('textarea')).to_have_value('75% humidity, 1011 hPa. Rain 25%. Expected damage $10. Leave uncovered under expected cost. Only four similar days. Simulation error excludes changes in the weather pattern.')
+        q2.goto(url+'#/notebook')
+        expect(q2.locator('main')).to_contain_text('Expected damage $10')
+        q2.get_by_role('link',name='Reconstruct forecast',exact=False).click()
+        expect(q2.get_by_label('Weather investigation')).to_have_value('8')
         q2.close()
         assert not errors,errors
         print('Weather journey passed',w,flush=True)
