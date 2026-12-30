@@ -97,6 +97,7 @@ export default function Learn({api,data}){
  <Link to={'/investigate?stage='+unit.stage+'&from='+unit.id}>Open project →</Link></section>
  <Transfer unit={unit} pass={()=>mark('transfer')}/>
  <p>{unit.connection}</p>
+ {![4,6,7,9].includes(index)&&<p><Link to={'/weather?stage='+[1,2,4,4,0,5,0,0,7,0,6,8][index]}>Weather Intelligence Laboratory →</Link> · {['Index a record','Measure spread','Select matching days','Update with two readings','','Run an ensemble','','','Verify a gradient','','Fit the forecasting rule','Make a forecast'][index]}</p>}
  {next?<Link className="forward" to={address(next.id)}>Continue to {next.title} →</Link>:<Link to="/notebook">Review the project notebook</Link>}
  <details><summary>Reference and implementation</summary><p>{unit.source}</p>{unit.refs.map(id=><Link className="booklink" key={id} to={'/'+id}>{(data.lessons[id]||data.archive[id])?.text[0]||id}</Link>)}</details>
  </div></main>

@@ -176,7 +176,7 @@ export default function Station({api,sandbox}){
  const previous=active[i-1],current=active[i]
  const start=current?{...current,seen:0,...(i===3?{days:1}:{})}:{...(previous||initial),seen:0}
  return <main className="station">
- <div className="modes"><Link to={notebook?'/laboratory?history=1':'/laboratory'}>{notebook?'Reliability notebook':'Visual Mathematical Laboratory'}</Link><Link to="/sandbox">Simulation sandbox</Link><Link to="/">Resume chapter</Link></div>
+ <div className="modes"><Link to={notebook?'/laboratory?history=1':'/laboratory'}>{notebook?'Reliability notebook':'Visual Mathematical Laboratory'}</Link><Link to="/weather">{notebook?'Saved weather forecast':'Weather Intelligence Laboratory'}</Link><Link to="/sandbox">Simulation sandbox</Link><Link to="/">Resume chapter</Link></div>
  {sandbox?<><h1>Simulation sandbox</h1><p>Explore independently. Project decisions stay unchanged.</p>{modules.map(([,id,title])=><section key={id}><Link to={'/'+id+'-lab?activity=1&mode=sandbox'}>{title} →</Link></section>)}</>:<>
  <small>FIELD PROJECT 01　/　SYNTHETIC EDUCATIONAL DATA</small>
  <h1>Research station logistics & forecasting</h1>
