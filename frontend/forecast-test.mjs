@@ -2,7 +2,7 @@ import {build} from 'esbuild'
 import assert from 'node:assert/strict'
 import {execFileSync} from 'node:child_process'
 const {outputFiles}=await build({entryPoints:['weatherModel.ts'],bundle:true,write:false,format:'esm'})
-const {days,relationship,evidence,ensemble,X,Y,train,lossAt,assess}=await import('data:text/javascript;base64,'+Buffer.from(outputFiles[0].text).toString('base64'))
+const {days,relationship,evidence,sensorLaw,ensemble,X,Y,train,lossAt,assess}=await import('data:text/javascript;base64,'+Buffer.from(outputFiles[0].text).toString('base64'))
 const eq=assert.deepEqual
 const near=(a,b,t=1e-9)=>assert(Math.abs(a-b)<t,a+' vs '+b)
 eq(days.length,24)
@@ -14,6 +14,26 @@ for(const h of [false,true])for(const l of [false,true]){
  for(const v of [a,b])near(v.p,v.prior*v.hit/(v.prior*v.hit+(1-v.prior)*v.falseRate))
 }
 const profile=relationship(1,4)
+const law=sensorLaw(70,999,2,2)
+eq(law.options,[68,69,70,71,72])
+eq(law.probs,[.25,.25,5/6,5/6,5/6])
+near(law.average,.6)
+near(sensorLaw(70,999,2,0).average,8/24)
+near(sensorLaw(70,999,2,1).average,(2*(2/14)+3*.6)/5)
+near(sensorLaw(70,999,0,2).average,5/6)
+assert.throws(()=>ensemble([],100,1))
+assert.throws(()=>ensemble([1,NaN],100,1))
+const uncertain=ensemble(law.probs,10000,37)
+const exact=ensemble(law.point,10000,37)
+near(uncertain.se,Math.sqrt(.6*.4/10000))
+near(uncertain.estimate,.6,.025)
+eq(uncertain.paths.slice(0,50),ensemble(law.probs,50,37).paths)
+for(const [i,path] of uncertain.paths.entries()){
+ eq([path.u,path.v],[exact.paths[i].u,exact.paths[i].v])
+ eq(path.chance,path.reading < 0.4 ? 0.25 : 5/6)
+ eq(path.bin!==0,path.u<path.chance)
+}
+console.log('Matched sensor mixture',uncertain.estimate,'vs point value',exact.estimate)
 const learned=train(1,10).at(-1)
 const ref=JSON.parse(execFileSync(process.env.PYTHON||'python',['-c',`import numpy as np,json,jax,jax.numpy as j
 d=np.array(${JSON.stringify(days)})

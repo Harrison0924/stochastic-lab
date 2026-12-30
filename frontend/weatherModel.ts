@@ -34,13 +34,30 @@ export function evidence(h:boolean,l:boolean){
  return [first,second]
 }
 export const amounts=[0,2,6,10,14]
-export function ensemble(p:number,n:number,seed:number){
- if(!Number.isFinite(p)||p<0||p>1||!Number.isInteger(n)||n<1||n>10000||!Number.isInteger(seed))throw RangeError('Invalid ensemble')
+export function sensorLaw(h:number,pressure:number,tolerance:number,signals:number){
+ if(!Number.isInteger(tolerance)||tolerance<0||tolerance>5||![0,1,2].includes(signals))throw RangeError('Invalid sensor model')
+ const options=indices(2*tolerance+1).map(i=>h-tolerance+i)
+ const probs=options.map(v=>{
+  const [a,b]=evidence(v>=70,pressure<1005)
+  return [a.prior,a.p,b.p][signals]
+ })
+ const point=probs[tolerance]
+ const average=probs.every(p=>p===point)?point:stats(probs).mean
+ return {options,probs,point,average}
+}
+
+export function ensemble(law:number|number[],n:number,seed:number){
+ const probs=typeof law==='number'?[law]:law
+ if(!probs.length||probs.length>11||probs.some(p=>!Number.isFinite(p)||p<0||p>1)||!Number.isInteger(n)||n<1||n>10000||!Number.isInteger(seed))throw RangeError('Invalid ensemble')
+ const p=stats(probs).mean
+ // Keep the paired rain and amount draws identical across sensor assumptions.
+ const sensor=randomStream(seed+10000)
  const draw=randomStream(seed),counts=amounts.map(()=>0)
  const paths=indices(n).map((_,i)=>{
-  const u=draw(),v=draw(),bin=u<p?1+Math.floor(v*4):0
+  const reading=sensor(),tile=Math.floor(reading*probs.length),chance=probs[tile]
+  const u=draw(),v=draw(),bin=u<chance?1+Math.floor(v*4):0
   counts[bin]++
-  return {u,v,bin,running:1-counts[0]/(i+1)}
+  return {u,v,bin,reading,tile,chance,running:1-counts[0]/(i+1)}
  })
  const quantile=(q:number)=>{
   let total=0
@@ -77,7 +94,7 @@ export function train(rate:number,steps:number){
  }
  return trace
 }
-export const initial={stage:1,row:0,field:1,other:4,h:78,pressure:999,tolerance:2,signals:2,seed:37,n:200,rate:1,steps:0,note:''}
+export const initial={stage:1,row:0,field:1,other:4,h:78,pressure:999,tolerance:2,signals:2,mix:false,seed:37,n:200,rate:1,steps:0,note:''}
 export type Weather=typeof initial
 export const challengeP=evidence(true,false)[1].p
 export function assess(percentage:number,interpretation:number,choice:number,limitation:number){

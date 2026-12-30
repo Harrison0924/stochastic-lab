@@ -205,7 +205,7 @@ export default function Station({api,sandbox}){
  </>}
  {notebook&&forecastError&&<p role="status">Weather project unavailable. Other records are still shown.</p>}
  {notebook&&forecast&&!forecastError&&<section><h2>Weather forecast · synthetic</h2>
- <p>Step {forecast.stage}/8 · {forecast.h}% humidity · {forecast.pressure} hPa · {forecast.signals} readings applied · {forecast.n} futures with seed {forecast.seed} · {forecast.steps} updates at rate {forecast.rate}</p>
+ <p>Step {forecast.stage}/8 · {forecast.h}% humidity · {forecast.pressure} hPa · {forecast.signals} readings applied · {forecast.mix&&forecast.signals?'sample humidity ±'+forecast.tolerance+' points · ':''}{forecast.n} futures with seed {forecast.seed} · {forecast.steps} updates at rate {forecast.rate}</p>
  {forecast.note&&<p>{forecast.note}</p>}<Link to="/weather">Reconstruct forecast →</Link></section>}
  {notebook&&<section><h2>Chapter record</h2>
  <p>Visited means opened. Applied means a completed investigation. Transfer records a correct choice in a different setting. None measures long-term retention.</p>

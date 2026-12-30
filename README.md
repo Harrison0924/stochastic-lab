@@ -8,6 +8,8 @@ This local candidate extends 4.1. Deployment is on hold. Start in **Learn**, ope
 
 ## Continuing the 4.1 sequence
 
+For a quick demonstration of the new connections, open Weather, select **Test a noisy sensor**, then **Test the threshold**. Move to **Simulate possible days**, choose **Sample possible readings** and **Find a future that switches**. The same draw can cross a different threshold when an imprecise reading moves to another group. Compare [the paired day](docs/preview/sensor-mixture.png) with [a different counting mistake in chapter 7](docs/preview/repeats.png).
+
 For the new visual sequence, open **Learn → Computational mathematics and JAX** or go directly to `#/arrays` and `#/broadcast`. Pick **Objects** to compare a scalar, list, table and stack. In **Broadcast**, select the middle correction and change 20 to 25. Check the two highlighted additions, undo the edit, then use **Reduce** to collect a total per sensor. **Try it** changes which positions share a correction.
 
 See the [foundational review and lesson inventory](FOUNDATIONS_REVIEW.md), [interactive calibration](docs/foundations/broadcast.png), [tensor slices](docs/foundations/tensor.png) and [guided test plan](DEVELOPMENT_PROGRESS.md#41--foundations). The browser workbench uses temporary teaching data. The native JAX example lower on the page retains its historical store table, configuration and comparison records.

@@ -3,8 +3,7 @@ import {Link,useLocation} from 'react-router-dom'
 import {api} from './client'
 import {Edit,Options,fmtCell as f} from './VisualMath'
 import {Help} from './MathLens'
-import {indices} from './arrayModel'
-import {initial,Weather as Config,days,variables,units,wet,humid,low,relationship,evidence,amounts,ensemble,features,predict,train,X,Y,assess,challengeP} from './weatherModel'
+import {initial,Weather as Config,days,variables,units,wet,humid,low,relationship,evidence,sensorLaw,amounts,ensemble,features,predict,train,X,Y,assess,challengeP} from './weatherModel'
 import './explore.css'
 import './weather.css'
 
@@ -64,16 +63,15 @@ function Sensors({c,patch}:Props){
 }
 function Evidence({c,patch}:Props){
  const {h,pressure,tolerance}=c
- const options=indices(tolerance*2+1).map(k=>h+k-tolerance)
- const probs=options.map(t=>evidence(t>=70,pressure<1005)[1].p)
+ const {options,probs,average:prob}=sensorLaw(h,pressure,tolerance,2)
  const [a,b]=evidence(h>=70,pressure<1005)
  const [inspect,choose]=useState(0)
- const prob=probs.reduce((s,p)=>s+p,0)/probs.length
+ const selected=Math.min(inspect,options.length-1)
  const model=c.signals===1?a:b
  return <div className="vm-split"><div>
  <Sensors {...{c,patch}}/>
  <p>We call humidity of at least 70% high and pressure below 1005 hPa low. These are teaching cutoffs. No historical measurements are edited.</p>
- {c.stage===3?<div className="wx-calendar">{options.map((v,i)=><button key={v} aria-pressed={inspect===i} onClick={()=>choose(i)}>{v}%<small>{pct(probs[i])}</small></button>)}</div>:
+ {c.stage===3?<div className="wx-calendar">{options.map((v,i)=><button key={v} aria-pressed={selected===i} onClick={()=>choose(i)}>{v}%<small>{pct(probs[i])}</small></button>)}</div>:
  <><Options label="Readings available" items={['No readings','Humidity','Add pressure']} current={c.signals} onPick={signals=>patch({signals})}/>
  <div className="wx-calendar">{days.map((d,i)=>{
  const included=!c.signals||model.accepted.includes(d)
@@ -82,9 +80,9 @@ function Evidence({c,patch}:Props){
  </div><div className="vm-side">
  {c.stage===3?<><h3>Average over possible true readings</h3>
  <p>Assume the true humidity is equally likely to be any of these {options.length} whole percentages. Pressure is treated as exact. Each tile shows humidity over the rain fraction among historical days in the same two groups.</p>
- <p>For {options[Math.min(inspect,options.length-1)]}% the matching days give {pct(probs[Math.min(inspect,options.length-1)])} rain. Give each tile weight 1/{options.length}.</p>
+ <p>For {options[selected]}% the matching days give {pct(probs[selected])} rain. Give each tile weight 1/{options.length}.</p>
  <p className="vm-result">Mean rain chance ≈ {pct(prob)}</p>
- <p>{probs[0]===probs.at(-1)?'All possible readings select the same group. Move the sensor near 70%.':'The uncertainty straddles a boundary. One reported percentage hides two different forecasts.'} This sensitivity check is separate from the next calculation, which uses the reported value as exact.</p>
+ <p>{probs[0]===probs.at(-1)?'All possible readings select the same group. Move the sensor near 70%.':'The uncertainty straddles a boundary. One reported percentage hides two different forecasts.'} Next, update using the reported reading. In the simulation choose “Sample possible readings” with both signals to recover this average.</p>
  <button onClick={()=>patch({h:70,tolerance:2})}>Test the threshold</button></>:
  <><h3>Keep the right comparison group</h3>
  {[a.prior,a.p,b.p].slice(0,c.signals+1).map((p,i)=><div className="wx-bar" key={i}><span>{['History','Humidity','Both'][i]}</span><i style={{width:100*p+'%'}}/>{pct(p)}</div>)}
@@ -98,11 +96,21 @@ function Evidence({c,patch}:Props){
  </div></div>
 }
 
-function Futures({p,c,patch}:{p:number}&Props){
+function Futures({c,patch,law}:Props&{law:ReturnType<typeof sensorLaw>}){
  const [trial,inspect]=useState(0)
- const run=useMemo(()=>ensemble(p,c.n,c.seed),[p,c.n,c.seed])
+ const {point,average,probs,options}=law
+ const mix=c.mix&&c.signals>0
+ const p=mix?average:point
+ const run=useMemo(()=>ensemble(mix?probs:point,c.n,c.seed),[mix,probs,point,c.n,c.seed])
+ const switchAt=useMemo(()=>mix?run.paths.findIndex(row=>(row.u<point)!==Boolean(row.bin)):-1,[mix,point,run])
  const i=Math.min(c.n-1,trial),d=run.paths[i]
+ const below=options.filter(v=>v<70).length
  return <div className="vm-split"><div>
+ {c.signals>0?<><Options label="Humidity model" current={Number(mix)} items={['Use reported value','Sample possible readings']} onPick={k=>patch({mix:!!k})}/>
+ <p>Reported {c.h}% → {pct(point)} rain. With ±{c.tolerance} points → {pct(average)}. <Link to={jump(3)}>Edit sensor range</Link></p>
+ {mix&&<p>{below>0&&below<options.length?
+  <>{below} of {options.length} readings fall below 70%. The rest reach it. Average rain chance ≈ ({below} × {pct(probs[0])} + {options.length-below} × {pct(probs.at(-1))}) / {options.length} = {pct(average)}.</>:
+  'Every reading selects the same group. Changing the sensor within this range leaves the forecast unchanged.'} The two models reuse the same rain and amount draws.</p>}</>:<p>With no evidence the sensor cannot affect the history average.</p>}
  <Options label="Forecast budget" items={['50','200','1,000','10,000']} current={[50,200,1000,10000].indexOf(c.n)} onPick={j=>patch({n:[50,200,1000,10000][j]})}/>
  <Edit label="Seed" value={c.seed} min={0} max={9999} change={seed=>patch({seed})}/>
  <p>Possible rainfall · simulated frequency</p>
@@ -113,7 +121,12 @@ function Futures({p,c,patch}:{p:number}&Props){
  <line x1={22+308*i/(c.n-1)} x2={22+308*i/(c.n-1)} y1="10" y2="110" stroke="var(--gold)"/>
  <text x="22" y="134">1</text><text x="328" y="134" textAnchor="end">{c.n} futures</text></svg>
  <label>Inspect future {i+1}<input type="range" min="0" max={c.n-1} value={i} onChange={e=>inspect(+e.target.value)}/></label>
- <p>Draw {f(d.u)} {d.bin?'is below':'is at least'} {f(p)}. {d.bin?'A second draw '+f(d.v)+' selects quarter '+d.bin+' of four.':'Dry. Ignore the second draw.'} Rainfall {amounts[d.bin]} mm. Running wet share {pct(d.running)}.</p>
+ {mix&&<>
+ {switchAt>=0?<button onClick={()=>inspect(switchAt)}>Find a future that switches</button>:average!==point&&<p>No switch in this batch. Try more trials to look for a rain draw between the thresholds.</p>}
+ <p>Sensor draw {f(d.reading)} selects tile {d.tile+1} of {options.length}, or {options[d.tile]}% humidity. This future uses {pct(d.chance)} rain.</p>
+ <p aria-live="polite">Same rain draw {f(d.u)} · reported reading {pct(point)} → {d.u<point?'wet':'dry'} · sampled reading {pct(d.chance)} → {d.bin?'wet':'dry'}. {(d.u<point)!==Boolean(d.bin)?'The draw crosses one threshold but stays below the other. Only the sensor assumption changed.':d.chance===point?'Both readings select the same group.':'The thresholds differ, but this draw stays on the same side of both.'}</p>
+ </>}
+ <p>Rain draw {f(d.u)} {d.bin?'is below':'is at least'} {f(d.chance)}. {d.bin?'Amount draw '+f(d.v)+' selects quarter '+d.bin+' of four.':'Dry. Ignore the amount draw.'} Rainfall {amounts[d.bin]} mm. Running wet share {pct(d.running)}.</p>
  </div><div className="vm-side"><h3>Which uncertainty?</h3>
  <p>Each future starts fresh. The dashed line is the model’s wet chance {pct(p)}. The colored curve is the wet share so far. Change the seed to repeat with a different sequence.</p>
  <p>On wet days assume the four historical amounts remain equally likely regardless of the readings. Average wet amount (2 + 6 + 10 + 14) / 4 = 8 mm.</p>
@@ -207,7 +220,7 @@ function Challenge({c,patch}:Props){
  const [message,feedback]=useState('')
  const matches=days.filter(d=>filter===0||(humid(d)&&(filter===1||!low(d))))
  const rain=matches.filter(wet).length,model=rain/matches.length
- const result=ensemble(model,c.n,c.seed)
+ const result=useMemo(()=>ensemble(model,c.n,c.seed),[model,c.n,c.seed])
  function review(){
   if(filter!==2||!ran){feedback('Use all the evidence and simulate from the resulting group.');return}
   const problem=assess(forecast.trim()?Number(forecast):NaN,interpretation,decision,limit)
@@ -215,7 +228,7 @@ function Challenge({c,patch}:Props){
   if(!problem&&!c.note)patch({note:'75% humidity, 1011 hPa. Rain '+forecast+'%. Expected damage $10. Leave uncovered under expected cost. Only four similar days. Simulation error excludes changes in the weather pattern.'})
  }
  return <div className="vm-split" onChangeCapture={()=>feedback('')}><div><h3>Tomorrow’s market</h3>
- <p>New readings · 75% humidity and 1011 hPa. Use the historical grouping rule. Rain causes $40 damage unless a $12 cover prevents it. Minimize average cost.</p>
+ <p>New readings · 75% humidity and 1011 hPa. Treat both as exact for this decision. Use the historical grouping rule. Rain causes $40 damage unless a $12 cover prevents it. Minimize average cost.</p>
  <Options label="Days to use" items={['All days','High humidity','High humidity, normal pressure']} current={filter} onPick={k=>{select(k);simulate(false);feedback('')}}/>
  <p>Matching rainfall in mm · {matches.map(d=>d[4]).join(', ')}.</p>
  <p>Using your step {c.steps} fitted rule instead would give {pct(predict(features(75,1011),train(c.rate,c.steps).at(-1)!.w))}. That is a different model.</p>
@@ -244,7 +257,7 @@ export default function Weather(){
  function patch(delta:Partial<Config>){set(prev=>({...prev,...delta}));tell('Draft · save before leaving')}
  function load(){
   wait(true)
-  return api('weather').then(r=>{set(r.config||initial);version(r.revision);tell(r.revision?'Saved version '+r.revision:'New investigation')}).catch(()=>tell('Sync unavailable. Continue in the browser.')).finally(()=>wait(false))
+   return api('weather').then(r=>{set({...initial,...r.config});version(r.revision);tell(r.revision?'Saved version '+r.revision:'New investigation')}).catch(()=>tell('Sync unavailable. Continue in the browser.')).finally(()=>wait(false))
  }
  useEffect(()=>{load()},[])
  async function save(){
@@ -255,7 +268,8 @@ export default function Weather(){
   }catch(e){tell(String(e))}
   finally{wait(false)}
  }
- const [a,b]=evidence(c.h>=70,c.pressure<1005),p=[a.prior,a.p,b.p][c.signals],props={c,patch}
+ const law=useMemo(()=>sensorLaw(c.h,c.pressure,c.tolerance,c.signals),[c.h,c.pressure,c.tolerance,c.signals])
+ const p=c.mix?law.average:law.point,props={c,patch}
  return <main className="journey studio weather">
  <small>WEATHER INTELLIGENCE LABORATORY　/　SYNTHETIC DATA</small>
  <div className="toolrail"><label>Investigation <select aria-label="Weather investigation" value={stage} onChange={e=>window.location.hash=jump(+e.target.value)}>{titles.map((v,i)=><option key={i} value={i+1}>{i+1} · {v}</option>)}</select></label>
@@ -263,12 +277,12 @@ export default function Weather(){
  <h1>{goals[stage-1]}</h1>
  <fieldset disabled={busy} className="wx-fields">
  <section className="vm" key={stage}>
- {stage<=2?<History {...props}/>:stage<=4?<Evidence {...props}/>:stage===5?<><p>Using {['all days','humidity alone','humidity and pressure'][c.signals]} · {pct(p)} rain. <Link to={jump(4)}>Change the evidence</Link></p><Futures p={p} {...props}/></>:stage<=7?<Training {...props}/>:<Challenge {...props}/>}
+ {stage<=2?<History {...props}/>:stage<=4?<Evidence {...props}/>:stage===5?<><p>Using {['all days','humidity alone','humidity and pressure'][c.signals]} · {pct(p)} rain. <Link to={jump(4)}>Change the evidence</Link></p><Futures {...props} law={law}/></>:stage<=7?<Training {...props}/>:<Challenge {...props}/>}
  </section>
  <div className="toolrail">{stage>1?<Link to={jump(stage-1)}>← {titles[stage-2]}</Link>:<Link to="/learn">Back to Learn</Link>}
  {stage<8?<Link className="wx-next" to={jump(stage+1)}>{titles[stage]} →</Link>:<Link to="/notebook">Open notebook →</Link>}</div>
  <details><summary>Forecast notes and assumptions</summary>
- <p>24 synthetic days · {c.h}% humidity · {c.pressure} hPa · {c.signals} readings applied · {pct(p)} rain · {c.n} simulations with seed {c.seed} · training rate {c.rate}, step {c.steps}.</p>
+ <p>24 synthetic days · {c.h}% humidity · {c.pressure} hPa · {c.signals} readings applied · {c.mix&&c.signals?'sample humidity ±'+c.tolerance+' points · ':''}{pct(p)} rain in the simulation · {c.n} simulations with seed {c.seed} · training rate {c.rate}, step {c.steps}.</p>
  <label>What would change your decision?<textarea rows={3} maxLength={480} value={c.note} onChange={e=>patch({note:e.target.value})}/></label>
  <p>Saving records the current investigation, inputs, training step and notes. The seeded outputs are reconstructed on return. Practice choices are temporary.</p></details>
  <div className="toolrail"><button onClick={save} disabled={revision===undefined}>Save forecast</button><span role="status">{status}</span>

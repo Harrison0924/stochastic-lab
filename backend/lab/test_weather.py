@@ -10,11 +10,12 @@ class ForecastTests(TestCase):
     def test_revision_and_types(self):
         cfg = dict(stage=5,row=2,field=0,other=2,h=77,pressure=998,tolerance=3,signals=2,
                    seed=87,n=200,rate=.1,steps=8,note="Conditional sample is small")
-        for bad in ({"rate": True},{"steps":61},{"note":"x"*481},{"n":10000000},{"exec":"bad"}):
+        for bad in ({"rate": True},{"steps":61},{"note":"x"*481},{"n":10000000},{"exec":"bad"},{"mix":1}):
             self.assertEqual(self.send(dict(revision=0, config={**cfg,**bad})).status_code,400)
         self.assertEqual(self.send(dict(revision=0,config=cfg)).status_code,200)
         self.assertEqual(self.send(dict(revision=0,config=cfg)).status_code,409)
         cfg["stage"]=7
+        cfg["mix"]=True
         self.assertEqual(self.send(dict(revision=1,config=cfg)).status_code,200)
         self.assertEqual(self.send(dict(revision=1,config=cfg)).status_code,409)
         self.assertEqual(self.client.get("/api/v1/weather").json(),dict(revision=2,config=cfg))

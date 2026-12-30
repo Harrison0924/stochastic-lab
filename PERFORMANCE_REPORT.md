@@ -2,17 +2,17 @@
 
 ## What changed
 
-Cold WebKit loads of the first chapter on local optimized Django-served assets reported **1,335,090 → 422,726 decoded JavaScript bytes**. This is a 68.3% reduction. Each of five fresh browser contexts reported the same total on each build. preview_review.py sums decodedBodySize on JavaScript resource entries. The application does not send the initial reference-only graph, equation, chart and teaching bundle when opening Learn. The original first-page screenshot and current screenshot are in [the browser audit](PRODUCTION_QUALITY_AUDIT.md). This measurement excludes CSS, images, API data, headers and compression. It cannot predict WAN load time or tablet responsiveness.
+Cold WebKit loads of the first chapter on local optimized Django-served assets reported **1,335,090 → 425,491 decoded JavaScript bytes**. This is a 68.1% reduction. Each of five fresh browser contexts reported the same total on each build. preview_review.py sums decodedBodySize on JavaScript resource entries. The application does not send the initial reference-only graph, equation, chart and teaching bundle when opening Learn. The original first-page screenshot and current screenshot are in [the browser audit](PRODUCTION_QUALITY_AUDIT.md). This measurement excludes CSS, images, API data, headers and compression. It cannot predict WAN load time or tablet responsiveness.
 
 Vite output measured on the development machine.
 
 |Asset|Bytes|Approximate gzip kB|
 |---|---:|---:|
-|Entry|281,687|94.30|
-|Learn|50,430|18.30|
-|Weather|27,204|10.74|
-|Explore|12,530|5.50|
-|Reference lesson|556,790|165.94|
+|Entry|281,862|94.35|
+|Learn|53,020|19.23|
+|Weather|29,710|11.59|
+|Explore|12,526|5.50|
+|Reference lesson|547,057|162.46|
 
 Some chunks require shared modules. Do not sum the table to estimate a page. The original entry alone was 1,268,735 bytes. After route separation, the reference chunk measured 655,580 bytes. Replacing the only Material UI button with the native app button removed another 98,790 bytes and the direct MUI and Emotion dependencies. The reference chunk still exceeds Vite’s warning threshold. Measure chart-only splitting on reference visits before decomposing further. Preserve lazy CSS order. A portrait overlay regression during splitting was reproduced and fixed.
 
@@ -24,4 +24,4 @@ A Python process serving the native test suite reached roughly 1.38 GB working s
 
 ## Local timing sample
 
-hosted_preview_test.py ran the built app under loopback Waitress with an ephemeral database. One WebKit run reached its first heading in 1,910 ms. The first weather CPU comparison spent 532.17 ms lowering and compiling, then 0.854 ms in its first synchronized evaluation and a median 0.0685 ms across five more. A second request reused the compiled model, with 0.1054 ms for the first evaluation and 0.0658 ms median thereafter. These compute times exclude import, array transfer, JSON and network time. Use comparable staging hardware for decisions. Asset measurements above precede the final workshop explanation change.
+hosted_preview_test.py ran the built app under loopback Waitress with an ephemeral database. One WebKit run reached its first heading in 1,910 ms. The first weather CPU comparison spent 532.17 ms lowering and compiling, then 0.854 ms in its first synchronized evaluation and a median 0.0685 ms across five more. A second request reused the compiled model, with 0.1054 ms for the first evaluation and 0.0658 ms median thereafter. These compute times exclude import, array transfer, JSON and network time. Use comparable staging hardware for decisions. The final Learn measurements include the workshop refinement and MCMC exercise. The last change to the lazy Weather route added a paired-outcome shortcut. The asset table reflects that rebuild. A second Waitress rehearsal also reused the compiled workload.

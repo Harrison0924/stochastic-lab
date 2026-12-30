@@ -32,7 +32,9 @@ def notebook(request):
     require(isinstance(body, dict) and set(body) == {"revision", "config"})
     revision, cfg = body["revision"], body["config"]
     require(type(revision) is int and 0 <= revision < 10**9)
-    require(isinstance(cfg, dict) and set(cfg) == set(BOUNDS) | {"n", "note", "rate"})
+    # Saved forecasts predating the sensor comparison use an exact reading.
+    require(isinstance(cfg, dict) and set(cfg) - {"mix"} == set(BOUNDS) | {"n", "note", "rate"})
+    require(type(cfg.get("mix", False)) is bool)
     require(all(type(cfg[k]) is int and lo <= cfg[k] <= hi for k, (lo, hi) in BOUNDS.items()))
     require(type(cfg["n"]) is int and cfg["n"] in (50, 200, 1000, 10000))
     require(bounded(cfg["rate"], .1, 12) and cfg["rate"] in (.1, 1, 12))
