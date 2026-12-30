@@ -8,6 +8,7 @@ import {Link,useLocation} from 'react-router-dom'
 import {chapters,Chapter,Concept} from './curriculum'
 import './station.css'
 import {core} from './Discovery'
+import {CheckCase,standing} from './Mastery'
 import type {Plan} from './stationModel'
 
 type Event='visited'|'applied'|'transfer'
@@ -29,6 +30,7 @@ export default function Learn({api,data}){
  const target=new URLSearchParams(route.search).get('chapter')
  const [history,set]=useState<string[]>([]),[resume,restore]=useState<string>(),[error,warn]=useState('')
  const [plans,store]=useState<Plan[]>([])
+ const [proof,remember]=useState<string[]>([])
  const map=useRef<HTMLDetailsElement>(null)
  const writes=useRef(Promise.resolve())
  useEffect(()=>{
@@ -37,7 +39,7 @@ export default function Learn({api,data}){
  try{
  await writes.current
  const [state,book]=await Promise.all([api('learning'),api('station')])
- if(live){set(old=>[...new Set([...old,...state.events])]);store(book.plans);restore(old=>old||state.cursor||chapters[0].id)}
+ if(live){set(old=>[...new Set([...old,...state.events])]);remember(state.practice||[]);store(book.plans);restore(old=>old||state.cursor||chapters[0].id)}
  }catch{if(live){restore(chapters[0].id);warn('Cannot sync learning history. Browser activities remain available.')}}
  }
  load()
@@ -59,13 +61,18 @@ export default function Learn({api,data}){
  useEffect(()=>{if(unit.id==='capstone'&&plans.length===9&&!has(unit,'applied'))mark('applied')},[unit.id,plans.length])
  if(!resume)return <main>Opening your study record…</main>
  const record=(u:Chapter)=>['visited','applied','transfer'].filter((e:Event)=>has(u,e)).join(' · ')||'Ready'
+ const status=(u:Chapter)=>standing(u.id,history,proof)
+ const recommended=chapters.find(u=>status(u)!=='Mastered')
  return <main className="station journey">
  <div className="chapter-picker"><label>Chapter <select aria-label="Chapter" value={unit.id} onChange={e=>window.location.hash='/learn?chapter='+e.target.value}>
  {chapters.map((u,k)=><option key={u.id} value={u.id}>{k+1}. {u.title}</option>)}</select></label>
- <details ref={map}><summary>Concept map</summary><div className="concept-map">
+ <details ref={map}><summary>Concept map</summary>
+ <p>Viewed records a visit. Completed records the chapter task. Practiced means an independent attempt. Understood requires a correct calculation and reason. Mastered requires both independent cases, the task and the transfer question. These are practice milestones.</p>
+ {recommended&&<Link className="booklink" to={address(recommended.id)}>Next incomplete chapter · {recommended.title}</Link>}
+ <div className="concept-map">
  {chapters.map((u,k)=><Link key={u.id} aria-current={unit===u?'step':undefined} to={address(u.id)} onClick={()=>map.current?.removeAttribute('open')}>
  <small>{u.requires.length?'From '+u.requires.map(id=>chapters.findIndex(v=>v.id===id)+1).join(' + ')+' →':'Start here'}</small>
- <b>{k+1} · {u.title}</b><span>{record(u)}</span></Link>)}</div></details></div>
+ <b>{k+1} · {u.title}</b><span>{status(u)} · {record(u)}</span></Link>)}</div></details></div>
  {error&&<p role="alert">{error}</p>}
  <div key={unit.id}>
  <small>CHAPTER {index+1} OF 12　 /　 {record(unit)}</small>
@@ -87,8 +94,8 @@ export default function Learn({api,data}){
  {unit.id==='distributions'&&<details><summary>Compare mass, density and spread</summary><DistributionBench/></details>}
  {['conditioning','inference'].includes(unit.id)&&<details><summary>Construct a small network and test dependence</summary><NetworkBench/></details>}
  {unit.id==='processes'&&<details><summary>Matrix convention in the reference</summary>This chapter uses a row of probabilities times a matrix. The three-state reference stores starting states in columns and multiplies a column vector. Transpose both objects to translate conventions.</details>}
- <Link className="labJump" to={'/laboratory?view='+workspace[unit.id]}>Visual laboratory · investigate equipment reliability →</Link>
  </details>
+ <Link className="labJump" to={'/laboratory?view='+workspace[unit.id]}>Visual laboratory · investigate equipment reliability →</Link>
  <details><summary>Walk through the mathematics</summary><p>{unit.math}</p></details>
  <details><summary>Show a simpler example</summary><p>{unit.worked}</p></details>
  <details><summary>Explain another way</summary><p>{unit.alternative}</p></details>
@@ -96,6 +103,7 @@ export default function Learn({api,data}){
  <p>{plans.length>=unit.stage?'Your decision is saved. Inspect it or replay on a protected branch.':plans.length+1<unit.stage?'Earlier dispatch choices are needed for this application. The project resumes at your next unsolved decision.':'Use the model to make a decision.'}</p>
  <Link to={'/investigate?stage='+unit.stage+'&from='+unit.id}>Open project →</Link></section>
  <Transfer unit={unit} pass={()=>mark('transfer')}/>
+ <CheckCase unit={unit} status={status(unit)} proof={proof} remember={remember}/>
  <p>{unit.connection}</p>
  {![4,6,7,9].includes(index)&&<p><Link to={'/weather?stage='+[1,2,4,4,0,5,0,0,7,0,6,8][index]}>Weather Intelligence Laboratory →</Link> · {['Index a record','Measure spread','Select matching days','Update with two readings','','Run an ensemble','','','Verify a gradient','','Fit the forecasting rule','Make a forecast'][index]}</p>}
  {next?<Link className="forward" to={address(next.id)}>Continue to {next.title} →</Link>:<Link to="/notebook">Review the project notebook</Link>}

@@ -142,6 +142,9 @@ def api(request,section):
     if request.method == "POST":
         length = request.META.get("CONTENT_LENGTH", "")
         check(isinstance(length, str) and re.fullmatch(r"[0-9]{1,6}", length) and int(length) < 16000)
+    if section=="practice":
+        from practice import practice
+        return practice(request)
     if section in ("weather", "weather-native"):
         from weather import notebook, native
         return notebook(request) if section=="weather" else native(request,native_slot)

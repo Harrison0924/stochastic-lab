@@ -79,7 +79,7 @@ def native(request, slot):
         x, y, w = (np.asarray(d[k], dtype=np.float64) for k in ("x", "y", "w"))
         z = x @ w
         loss = np.mean(np.logaddexp(0, z) - z*y)
-        grad = x.T @ (1/(1+np.exp(-z))-y)/len(y)
+        grad = x.T @ (np.exp(-np.logaddexp(0, -z))-y)/len(y)
         with jax.default_device(jax.devices("cpu")[0]):
             args = jax.block_until_ready(tuple(jnp.asarray(a, dtype=jnp.float32) for a in (w, x, y)))
             warm = compiled.cache_info().currsize > 0

@@ -52,3 +52,15 @@ main.journey{max-width:1060px;font-size:16px}
 .journey .labJump{display:inline-flex;align-items:center;min-height:44px;padding:7px 12px;background:var(--wash);border-radius:9px}
 
 @media(max-width:580px){.destinations{justify-content:space-evenly;flex-wrap:wrap}.destinations a{padding-inline:3px;min-height:44px}}
+
+.independent fieldset{border:0;margin:16px 0 0;padding:0;min-inline-size:0}
+.independent legend{line-height:1.55;font-weight:600;max-width:100%;padding:0}
+.independent label{display:block;margin-top:12px}
+.independent input{max-width:100%;width:110px}
+.independent button{white-space:normal;min-height:44px}
+.independent button[aria-pressed=true]{background:var(--accent);color:var(--paper)}
+.chapter-picker .concept-map a{overflow-wrap:anywhere}
+.independent fieldset:disabled button[aria-pressed=true]{opacity:1}
+.chapter-picker details[open]{flex:1 1 100%;min-width:0}
+.chapter-picker details[open] p{margin:4px 0;font-size:14px}
+.chapter-picker .concept-map{max-height:min(52vh,460px)}

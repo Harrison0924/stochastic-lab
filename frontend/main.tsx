@@ -5,6 +5,9 @@ import {modules} from './course'
 import {workshops} from './workshops'
 import {syncAcademy} from './shelf'
 import {api} from './client'
+// Shared workshop layout must precede tablet overrides even on a cold lazy route.
+import './vector.css'
+import './guide.css'
 import './style.css'
 import './journey.css'
 const Lesson=React.lazy(()=>import('./ReferenceLesson').then(m=>({default:m.Lesson})))

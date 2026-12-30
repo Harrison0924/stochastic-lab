@@ -136,5 +136,6 @@ def learning(request):
         Record.objects.update_or_create(name="learn4-cursor",defaults={"data":body["id"]})
     rows = list(Record.objects.filter(name__startswith="learn4/").values_list("name","data"))
     cursor = Record.objects.filter(name="learn4-cursor").values_list("data",flat=True).first()
-    return JsonResponse({"events":[k[7:] for k,_ in rows],"cursor":cursor,
+    from practice import progress
+    return JsonResponse({"events":[k[7:] for k,_ in rows],"cursor":cursor,"practice":progress(),
                          "notes":{k.split("/")[1]:v for k,v in rows if isinstance(v,str)}})

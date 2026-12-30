@@ -23,8 +23,12 @@ with sync_playwright() as pw:
         for route in routes:
             p.goto(url+'#/'+route)
             p.wait_for_load_state('networkidle')
-            p.wait_for_timeout(360)
             p.locator('main,.playground-lab,.vl').first.wait_for(timeout=10000)
+            p.wait_for_function("""() => {
+                const area=document.querySelector('main,.playground-lab,.vl')
+                return area && area.innerText.trim().length>90 && !area.innerText.trim().startsWith('Opening ')
+            }""")
+            p.wait_for_timeout(300)
             overflow, height, title=p.evaluate("""() => [document.documentElement.scrollWidth-innerWidth,
             document.documentElement.scrollHeight,document.querySelector('main,.playground-lab,.vl').innerText.trim().slice(0,22)]""")
             if overflow>1:issues.append((w,route,'overflow',overflow))
