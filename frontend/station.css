@@ -20,7 +20,7 @@
 @keyframes propagate{from{transform:scaleX(0)}}
 .station .days span{display:grid;grid-template-columns:repeat(16,1fr);gap:4px;margin-top:6px}
 .station .days i{background:currentColor;border-radius:50%;width:9px;height:9px}
-.station mark{background:#ffdf98;color:#342912}
+.station mark{background:var(--selection);color:var(--text)}
 @media (orientation:portrait),(max-width:820px){.station .bench{grid-template-columns:1fr}.station .charges button{padding:4px}}
 @media(prefers-reduced-motion:reduce){.station .flows span{animation:none}}
 .station .posterior{display:grid;overflow-x:auto;padding:4px}

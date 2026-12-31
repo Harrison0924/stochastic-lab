@@ -1,0 +1,35 @@
+/* The same CSS properties reach SVG attributes, chart tooltips, native controls and dialogs. */
+:root{
+ --bg:#f6f8f8;--paper:#fff;--text:#193338;--line:#dce5e4;--wash:#e4f4ef;--accent:#107569;
+ --selection:#ffe3a9;--plot-grid:#a5bcb9;--plot-gold:#995207;--instrument-bg:#08121f;
+ --series-0:#0e756a;--series-1:#a75108;--series-2:#435cb0;--series-3:#9a397a;--series-4:#596928;--series-5:#15658c;
+ color-scheme:light
+}
+:root:has(#root>.dark),#root>.dark{
+ --bg:#101c23;--paper:#1b2a31;--text:#e0eeee;--line:#40565d;--wash:#18473f;--accent:#70d3bf;
+ --selection:#654218;--plot-grid:#557178;--plot-gold:#ffbc6c;
+ --series-0:#65d9c3;--series-1:#ffb660;--series-2:#9eb6ff;--series-3:#ff99d2;--series-4:#c3d788;--series-5:#7bd3ff;
+ color-scheme:dark
+}
+html,body{background:var(--bg);color:var(--text)}
+#root dialog{background-color:var(--paper);color:var(--text);border-color:var(--line)}
+#root :is(input,select,textarea,progress){accent-color:var(--accent)}
+#root :is(select,option,textarea){background-color:var(--paper);color:var(--text);border-color:var(--line)}
+#root input::placeholder{color:var(--text);opacity:.75}
+#root :is(mark,.eq [data-symbol].exploring){background:var(--selection);color:var(--text)}
+#root .vl .math-lens :is(.lens-help,select,button:not([aria-pressed=true])){background:var(--wash);color:var(--accent);border-color:var(--accent)}
+#root .vl .math-lens .lens-body{color:var(--text)}
+#root .recharts-wrapper{font-size:14px;color:var(--text)}
+#root .recharts-wrapper :is(.recharts-cartesian-axis-tick-value,.recharts-label){fill:var(--text)}
+#root .recharts-wrapper .recharts-cartesian-axis-line{stroke:var(--plot-grid)}
+#root .recharts-default-tooltip{font-size:14px;max-width:min(310px,78vw);white-space:normal!important}
+#root .recharts-legend-item-text{font-weight:600}
+#root .s53-page .context-chart select{width:100%;text-overflow:ellipsis}
+#root .context-chart .axes{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;font-weight:600}
+#root .context-chart section>h3{font-size:1.05rem}
+#root .dark .s53-page .vm-side{border-top-color:var(--accent)}
+#root .s53-page .s53-two:has(.context-chart){align-items:start}
+@media(forced-colors:active){
+ #root .reading-track i{background:CanvasText}
+ #root .reading-plot svg :is(path,polyline){stroke:CanvasText}
+}

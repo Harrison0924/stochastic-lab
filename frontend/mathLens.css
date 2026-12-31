@@ -17,7 +17,7 @@ dialog.lens-dialog::backdrop{background:rgba(5,28,35,.54)}
 .plot-trace input{min-height:44px;flex:1;min-width:90px}
 .reference-trace{margin:10px 0;font-size:14px;overflow-wrap:anywhere}
 .reference-trace .vm-change{padding:10px}
-.vl .math-lens{--text:#193338;--accent:#107569;--wash:#e4f4ef;--paper:white;--line:#cedcda;--bg:#f6f8f8;color-scheme:light}
+.vl .math-lens{--bg:var(--instrument-bg);color-scheme:dark}
 .lens-shapes{display:flex;gap:12px;margin:10px 0}
 .lens-shapes>div{display:grid;gap:3px}
 .lens-shapes i{height:14px;background:var(--accent);border-radius:2px}

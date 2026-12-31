@@ -41,7 +41,7 @@ import {Diagram,Tutorial} from './Teaching'
 type Plot={title:string,x:(string|number)[],kind:string,series:Record<string,number[]>}
 type Run={lesson:string,config:any,stats:any,charts:Plot[],ms:number,backend:string,code:string}
 const seriesNames:Record<string,string>={TargetOne:'Expected ones',TargetZero:'Expected zeros',P05:'5th percentile',P95:'95th percentile',Path1:'Sample path 1',Path2:'Sample path 2',SE:'Standard error',CrossEntropy:'Cross-entropy',KL:'KL divergence',MSE:'Mean squared error',CD:'Restarted',Penalized:'Cost with risk'}
-const colors=['#167d75','#ed9441','#7084ce','#bf6099','#878e58','#4489bd']
+const colors=Array.from({length:6},(_,i)=>'var(--series-'+i+')')
 const fmt=(x:any)=>typeof x==='number'?+x.toFixed(4):x
 import {api} from './client'
 import {AcademyVisual,Plane} from './Academy'
@@ -61,18 +61,18 @@ function PlotView({p,r,index,active}:{p:Plot,r:Run,index:number,active:string}){
  const keys=Object.keys(p.series),data=p.x.map((x,i)=>({x,band:p.series.P05?[p.series.P05[i],p.series.P95[i]]:undefined,...Object.fromEntries(keys.map(k=>[k,p.series[k][i]]))}))
  return <section className={gate||pair||rain||mark?"related-plot":""}><h3>{p.title}</h3><AxisGuide r={r} index={index}/><ResponsiveContainer width="100%" height={272}><ComposedChart data={data} accessibilityLayer margin={{right:20,top:12}}
  onClick={trace?e=>{const j=e?.activeTooltipIndex;if(j!=null&&Number.isInteger(+j)&&+j>=0&&+j<data.length)inspect(+j)}:undefined}>
- <CartesianGrid vertical={false} stroke="var(--line)" strokeDasharray="4 4"/><XAxis dataKey="x" tickFormatter={fmt} type={bell||p.kind==='scatter'?'number':'category'} domain={['auto','auto']} tickLine={false} minTickGap={24}/><YAxis width={54} tickFormatter={fmt} axisLine={false} tickLine={false}/><Tooltip formatter={fmt} labelFormatter={fmt} contentStyle={{background:'var(--paper)'}}/><Legend/>
- {bell&&<ReferenceArea x1={mean-sd} x2={mean+sd} fill="#5288bc" fillOpacity={(active==='sigma'||active==='eps') ? .34 : .09} className={active==='sigma'?'active-sigma':''}/>}
- {bell&&<ReferenceLine x={mean} stroke="#9967b2" strokeWidth={active==='mu'||active==='bias'?4:1.5} label="Mean" className={active==='mu'?'active-mean':''}/>}
- {p.series.P05&&<Area dataKey="band" name="Central 90%" fill="#6887c9" fillOpacity={.18} stroke="none" isAnimationActive={false}/>}
+ <CartesianGrid vertical={false} stroke="var(--plot-grid)" strokeDasharray="4 4"/><XAxis dataKey="x" tickFormatter={fmt} type={bell||p.kind==='scatter'?'number':'category'} domain={['auto','auto']} tickLine={false} minTickGap={24}/><YAxis width={54} tickFormatter={fmt} axisLine={false} tickLine={false}/><Tooltip formatter={fmt} labelFormatter={fmt} cursor={{fill:'var(--wash)',fillOpacity:.45,stroke:'var(--accent)'}} contentStyle={{background:'var(--paper)',borderColor:'var(--line)',borderRadius:8,color:'var(--text)'}}/><Legend/>
+ {bell&&<ReferenceArea x1={mean-sd} x2={mean+sd} fill="var(--series-2)" fillOpacity={(active==='sigma'||active==='eps') ? .34 : .09} className={active==='sigma'?'active-sigma':''}/>}
+ {bell&&<ReferenceLine x={mean} stroke="var(--series-3)" strokeWidth={active==='mu'||active==='bias'?4:1.5} label="Mean" className={active==='mu'?'active-mean':''}/>}
+ {p.series.P05&&<Area dataKey="band" name="Central 90%" fill="var(--series-2)" fillOpacity={.18} stroke="none" isAnimationActive={false}/>}
  {keys.map((k,i)=>{const props={dataKey:k,name:seriesNames[k]??k,fill:colors[i%colors.length],stroke:colors[i%colors.length],isAnimationActive:false};return p.kind==='bar'?<Bar key={k} {...props} radius={[4,4,0,0]}>{(gate||pair||rain)&&p.x.map((x,j)=>{
  const selected=gate?p.series.Theory[j]>0&&j!==r.config.initial:pair?j===0||j===3:j===Math.round(r.config.p*r.config.days)
  return <Cell key={j} fillOpacity={selected?1:.35} strokeWidth={selected?3:1}/>
  })}</Bar>:p.kind==='scatter'?<Scatter key={k} {...props} opacity={.5}/>:<Line key={k} {...props} type={p.kind==='step'?'stepAfter':'linear'} dot={data.length<12} strokeWidth={i<3?2.5:1}/>})}
  {trace&&chosen!==null&&point>=0&&<ReferenceLine x={p.x[point]} stroke="var(--accent)" strokeWidth={3} strokeDasharray="5 3" isFront/>}
  </ComposedChart></ResponsiveContainer>
- {trace&&<PointTrace p={p} r={r} index={index} point={point} pick={inspect}/>}
- <ChartExplanation r={r} index={index}/></section>
+ <ChartExplanation r={r} index={index}/>
+ {trace&&<PointTrace p={p} r={r} index={index} point={point} pick={inspect}/>}</section>
 }
 function Results({r,active=""}:{r:Run,active?:string}){
  return <><small>{r.backend} · {r.config.n!=null&&r.config.n+' samples · '}{r.config.seed!=null&&'seed '+r.config.seed+' · '} {r.ms.toFixed(2)} ms</small>
@@ -94,7 +94,7 @@ function Timeline({r}:{r:Run}){
  if(k===j)return null
  const w=(1-weight)*base[k][j]+(k===0?weight:0),dx=u-x,dy=v-y,L=Math.hypot(dx,dy)
  return <g key={k} transform={'translate('+x+' '+y+') rotate('+Math.atan2(dy,dx)*180/Math.PI+')'} opacity={w?1:0}><path stroke={colors[j]} strokeWidth={1+7*w} d={'M38 -9 H'+(L-46)}/><path fill={colors[j]} d={'M'+(L-36)+' -9 l-13 -6 v12 Z'}/></g>
- })}<circle cx={x} cy={y} r="35" fill={colors[j]}/><text x={x} y={y-3} fill="white" textAnchor="middle">{Object.keys(p.series)[j]}</text><text x={x} y={y+15} fill="white" textAnchor="middle">{(100*Object.values(p.series)[j][i]).toFixed(1)}%</text></g>)}</svg><small>Thicker arrows mean more likely moves. Staying in place is omitted.</small><div className="nodes">{Object.entries(p.series).map(([k,v])=><div key={k} style={{background:'rgba(18,160,145,'+(.08+.5*v[i])+')'}}>{k}<br/>{fmt(v[i])}</div>)}</div><button onClick={()=>toggle(!play)}>{play?'Pause':'Play'}</button><button onClick={()=>set((i+1)%p.x.length)}>Step</button><button onClick={()=>{set(0);toggle(false)}}>Rewind</button><p className="read-chart">Each circle shows a share of possible worlds on day {i}. Arrows use the color of the starting state. Play to redistribute each share using the outgoing probabilities. Increase season to divert more mass toward A during the high phase.</p></section>
+ })}<circle cx={x} cy={y} r="35" fill={colors[j]}/><text x={x} y={y-3} fill="var(--paper)" textAnchor="middle">{Object.keys(p.series)[j]}</text><text x={x} y={y+15} fill="var(--paper)" textAnchor="middle">{(100*Object.values(p.series)[j][i]).toFixed(1)}%</text></g>)}</svg><small>Thicker arrows mean more likely moves. Staying in place is omitted.</small><div className="nodes">{Object.entries(p.series).map(([k,v])=><div key={k} style={{background:'rgba(18,160,145,'+(.08+.5*v[i])+')'}}>{k}<br/>{fmt(v[i])}</div>)}</div><button onClick={()=>toggle(!play)}>{play?'Pause':'Play'}</button><button onClick={()=>set((i+1)%p.x.length)}>Step</button><button onClick={()=>{set(0);toggle(false)}}>Rewind</button><p className="read-chart">Each circle shows a share of possible worlds on day {i}. Arrows use the color of the starting state. Play to redistribute each share using the outgoing probabilities. Increase season to divert more mass toward A during the high phase.</p></section>
 }
 export function Lesson({immersive=false,id,spec,torx,flags,update,saved,refresh,index,initial,total,next,previous}:any){
  const [pairs,storePair]=useShelf(id)
@@ -187,7 +187,7 @@ export function Lesson({immersive=false,id,spec,torx,flags,update,saved,refresh,
  {stage===1&&<div className="s53-experiment"><div>
  {currentChart}</div>{controls}</div>}
  {stage===2&&(live?<div className="s53-two"><section><InteractiveEquation id={id} spec={spec} c={c} r={r} onSelect={(key,control,related=[])=>{if(key)highlight({key,control,related})}}/>
- <p>{spec.reading}</p></section><section><Walk steps={spec.new?trace(id,c,r):notation(id,c,r).steps}/><details><summary>Python · {r.backend}</summary><pre>{r.code}</pre></details>{currentChart}</section></div>:!busy&&<Link to={'/'+id+'?stage=visualize'}>Check inputs in Visualize</Link>)}
+ <Walk steps={spec.new?trace(id,c,r):notation(id,c,r).steps}/><p>{spec.reading}</p><details><summary>Python · {r.backend}</summary><pre>{r.code}</pre></details></section><section>{currentChart}</section></div>:!busy&&<Link to={'/'+id+'?stage=visualize'}>Check inputs in Visualize</Link>)}
  {stage===3&&<div className="s53-experiment"><div>{live&&<>{comparison}<div className="s53-columns">{old?.charts[idx]&&<div><strong>A · pinned</strong><PlotView p={old.charts[idx]} r={old} index={idx} active=""/></div>}<div style={old?{}:{gridColumn:'1 / -1'}}><strong>B · current</strong>{currentChart}</div></div></>}</div>{controls}</div>}
  {stage===4&&<div className="s53-center"><Practice spec={spec} id={id}/><LabEntry id={id}/></div>}
  </>}

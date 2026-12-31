@@ -1,4 +1,4 @@
-﻿.shell>.vl{--paper:#112235;--line:#2b4259;--accent:#54defc;--text:#e8f4ff;--wash:#19374c;background:#08121f;color:var(--text);color-scheme:dark;padding:2vw;font-variant-numeric:tabular-nums}
+﻿.shell>.vl{--paper:#112235;--line:#2b4259;--accent:#54defc;--text:#e8f4ff;--wash:#19374c;background:var(--instrument-bg);color:var(--text);color-scheme:dark;padding:2vw;font-variant-numeric:tabular-nums}
 .vl-wrap{max-width:1120px;margin:auto}
 .vl a,.vl b,.vl summary{color:#75d8ed}
 .vl h1{font-size:clamp(24px,3vw,34px);margin:5px 0;color:inherit}

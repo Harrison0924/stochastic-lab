@@ -24,5 +24,5 @@ const axes:Record<string,string[]>={
 export function AxisGuide({r,index}:any){
  const plot=r.charts[index]
  const [x,y]=axes[r.lesson+'/'+index]??(plot.kind==='scatter'?['First coordinate','Second coordinate']:plot.title.split(' · '))
- return <div className="axes"><span>→ {x}</span><span>↑ {y}</span></div>
+ return <div className="axes"><span>→ {x}</span><span>↑ {y||Object.keys(plot.series).join(" / ")}</span></div>
 }

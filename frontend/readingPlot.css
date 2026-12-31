@@ -1,4 +1,4 @@
-.reading-plot{--plot-grid:var(--line);--plot-gold:var(--accent);min-width:0;margin:6px 0;line-height:1.4;color:var(--text);font-size:1rem;font-variant-numeric:tabular-nums}
+.reading-plot{min-width:0;margin:6px 0;line-height:1.4;color:var(--text);font-size:1rem;font-variant-numeric:tabular-nums}
 .reading-plot svg{display:block;max-height:250px;width:100%;touch-action:pan-y}
 .reading-plot svg text{font-size:15px;fill:currentColor}
 .reading-plot input[type=range]{min-width:110px;flex:1;height:44px;accent-color:var(--accent)}

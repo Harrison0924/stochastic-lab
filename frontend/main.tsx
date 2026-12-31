@@ -9,6 +9,7 @@ import {api} from './client'
 import './vector.css'
 import './guide.css'
 import './style.css'
+import './theme.css'
 import './journey.css'
 const Lesson=React.lazy(()=>import('./ReferenceLesson').then(m=>({default:m.Lesson})))
 const Workshop=React.lazy(()=>import('./Workshop').then(m=>({default:m.Workshop})))
@@ -99,8 +100,8 @@ function App(){
  },[data])
  useEffect(()=>{if(data?.sync)return syncAcademy()},[data])
  const lab=modules.some(m=>path===m[1]+"-lab")
- if(err)return <main role="alert">{err} <button onClick={()=>location.reload()}>Retry</button></main>
- if(!data)return <p>{err||'Opening lab…'}</p>
+ if(err)return <div className={progress.dark?'dark':''}><main role="alert">{err} <button onClick={()=>location.reload()}>Retry</button></main></div>
+ if(!data)return <div className={progress.dark?'dark':''}><main role="status">Opening lab…</main></div>
  if(path==='models')return <div className={progress.dark?'dark':''}><React.Suspense fallback={<p>Opening models…</p>}><Studio/></React.Suspense></div>
  if(path==='challenge')return <div className={progress.dark?'dark':''}><React.Suspense fallback={<p>Opening practice…</p>}><Challenges/></React.Suspense></div>
  const keys=Object.keys(data.lessons),registry={...data.lessons,...data.archive},id=path==='explore'||path==='weather'?path:path==='laboratory'?'equipment':path==='reference'?'home':!path||path==='learn'?'journey':['investigate','notebook','sandbox'].includes(path)?'applied-project':lab?path:Object.hasOwn(registry,path)?path:keys[0],following=id==='atmosphere'?'space':keys[keys.indexOf(id)+1]
