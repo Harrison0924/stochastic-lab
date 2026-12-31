@@ -1,7 +1,7 @@
 import {build} from 'esbuild'
 import assert from 'node:assert/strict'
 const {outputFiles}=await build({stdin:{contents:"export * from './studioMath';export * from './studioCode'",resolveDir:process.cwd()},bundle:true,write:false,format:'esm'})
-const {infer,circular,examples,experiment,messages,stages,transition,snippet}=await import('data:text/javascript;base64,'+Buffer.from(outputFiles[0].text).toString('base64'))
+const {infer,asNetwork,circular,examples,experiment,messages,stages,transition,snippet}=await import('data:text/javascript;base64,'+Buffer.from(outputFiles[0].text).toString('base64'))
 const close=(a,b,tol=1e-10)=>{assert.equal(a.length,b.length);a.forEach((x,i)=>assert.ok(Math.abs(x-b[i])<tol,JSON.stringify({a,b})))}
 const m={...examples['One sensor'],given:[-1,1]}
 close(infer(m).after,[0,1/3,0,2/3])
@@ -12,7 +12,7 @@ const triangle={...chain,tables:[...chain.tables,{scope:[0,2],values:[8,1,1,8]}]
 assert(messages(triangle,0,12).loop)
 const t={...chain,vars:[{name:'A',states:['a','b','c']},...chain.vars.slice(1)],tables:[{scope:[1,0],values:[1,2,3,4,5,6]},chain.tables[1]]}
 const independent={...chain,tables:[]}
-const cases=[m,t,independent,...Object.values(examples).filter(x=>x.kind!=='circuit')]
+const cases=[m,t,independent,...Object.values(examples).filter(x=>x.kind!=='circuit'&&x!==examples['Feedback loop'])]
 for(const x of cases){
  for(const g of [-1,0,1]){
   const y={...x,given:[...x.given.slice(0,-1),g]}
@@ -40,6 +40,14 @@ for(const gibbs of [true,false]){
  }
 }
 const c=examples['Bit circuit']
+for(const p of [.01,.25,.7,.99])for(const q of [.1,.3,.5,.9]){
+ const y={...c,gates:[{...c.gates[0],p},{...c.gates[1],p:q}]}
+ close(infer(asNetwork(y)).before,stages(y).exact)
+}
+assert(!asNetwork({...c,initial:1}))
+const loop=examples['Feedback loop']
+assert(messages(loop,0,12).loop)
+assert(Math.abs(messages(loop,0,12).history.at(-1).belief[0]-infer(loop).marginal(infer(loop).after,0)[0])>.001)
 close(stages(c).exact,[.6,0,.1,.3])
 for(const name of ['PSWAP','PNOT','PCNOT'])for(const wire of [0,1]){
  const gate={name,wire,p:.25}

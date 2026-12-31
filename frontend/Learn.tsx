@@ -88,6 +88,7 @@ export default function Learn({api,data}){
  <h2>{unit.investigation}</h2>
  {Exercise&&<Exercise {...{plans,unit,api}} complete={note=>mark('applied',note)}/>}
  <Link className="challengeJump" to={'/challenge?set='+challenge}>Test your understanding →</Link>
+ {['inference','conditioning','chains','energy','compute','circuits'].includes(unit.id)&&<Link className="booklink" to={'/models?example='+({circuits:'Bit circuit',energy:'Three pumps',chains:'Three pumps',compute:'Shared heat'}[unit.id]||'One sensor')}>Build and compare a model →</Link>}
  <details><summary>Explore the objects behind this calculation</summary>
  <Link className="booklink" to={'/explore?tool='+['linear','probability','evidence','evidence','linear','sampling','sampling','calculus','arrays','graph','calculus','sampling'][index]}>Mathematical laboratory →</Link>
  {unit.id==='foundations'&&<>

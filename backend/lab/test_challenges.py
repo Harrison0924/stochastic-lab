@@ -258,7 +258,7 @@ class TransferMath(SimpleTestCase):
             for name,slot,condition in [
                 ("vectors",2,lambda a:min(a)>0 and np.dot([2,1],a)==4+v),
                 ("reverse",0,lambda a:max(a)==4 and sum(a)==6+v),
-                ("weights",1,lambda a:a[0]*a[2]>0 and sum(a)==4+2*v and np.dot([0,1,2],a)==sum(a)),
+                ("weights",1,lambda a:sum(a)==4+2*v and a[1]+a[2]==2+v and a[2]<=1),
                 ("spread",1,lambda a:a[0]<a[1] and np.mean(a)==3+v and np.var(a)==4),
                 ("products",2,lambda a:np.array_equal(np.matmul([[1,1],[2,1]],a),[3+v,4+v])),
             ]:

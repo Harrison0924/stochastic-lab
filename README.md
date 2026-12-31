@@ -1,6 +1,10 @@
-# Stochastic Lab 5.1 · development preview
+# Stochastic Lab 5.2 · development preview
 
-Open **Learn → Practice** or `#/challenge` for 16 interactive milestones across all twelve chapters. Select **Test your understanding** after an investigation. For the first exercises, build a shape, place a correction on a sensor and trace a matrix product. Try a different construction after a mistake, or request up to three hints and a worked solution. Checked work syncs through the existing owner account. The original chapter milestones remain separate.
+Open **Learn → Practice** or `#/challenge` for 129 questions across 41 sets. Pick a topic or an optional 5, 10 or 15 minute route. **Your evidence by skill** explains how separate problems, first attempts, assisted work and transfer guide recommendations. After two missed checks or two hints, **Try a smaller problem** opens a guided exercise and preserves your board. A replay cannot create a second distinct demonstration.
+
+In the Visual Mathematical Laboratory, choose **Build a network, factor graph or circuit** or go to `#/models`. Start with One sensor. Observe Alarm = Yes, select Fault, then inspect the numerator. Convert to factors and check whether any probability changed. Try Three pumps to follow messages and single-site Gibbs updates. In Bit circuit, compare native samples with exact transitions and open the equivalent network. Save a named snapshot before switching examples.
+
+See the [5.2 development record](DEVELOPMENT_52.md), [sensor update](docs/studio/sensor.png), [tree messages](docs/studio/tree.png), [native circuit](docs/studio/native.png) and [practice review](docs/studio/reviews.png). The preview uses the existing dependency pins and schema. No production changes were made.
 
 See the [challenge inventory and scoring rules](MASTERY_CHALLENGES.md), [matrix challenge](docs/challenges/matrix.png), [Bayesian fraction](docs/challenges/inference-built.png), [native JAX comparison](docs/challenges/native-slope.png) and [development record](DEVELOPMENT_PROGRESS.md). This local preview has no new dependency or database migration.
 

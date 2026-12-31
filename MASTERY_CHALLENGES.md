@@ -1,4 +1,4 @@
-# Interactive Mastery Challenges · 5.1 preview
+# Interactive Mastery Challenges · 5.2 preview
 
 Open **Learn → Practice** for the catalogue at `#/challenge`. Choose **Test your understanding** after a chapter investigation, or follow the practice link below Objects, Broadcast or Reduce in the array workbench. No set locks a chapter. **All sets** returns to the catalogue. An unfinished set opens at the first unsolved question. A finished set offers review and individual replays.
 
@@ -6,7 +6,7 @@ The 5.0 chapter tasks establish familiarity. The two legacy calculation-and-reas
 
 ## Milestone inventory
 
-Sixteen sets contain 54 questions. A set URL appends `?set=` and the key in this table. The first chapter groups several mathematical prerequisites. The array sets also prepare the learner for chapter 9. A chapter link is an invitation to practice. It never changes any existing achievement.
+The 16 original sets contain 54 questions. The additional 25 sets each have three tasks, giving 129 questions. The bank has 48 grid selections, 39 constructions using editable values, 39 choice boards, a draggable alignment, a matrix product board and an arrow board. A set URL appends `?set=` and the key in the tables below. No chapter locks or changes to older proofs.
 
 |Chapter · key|Prerequisite and refresher|Questions and independent skill|Misconception to notice|
 |---|---|---|---|
@@ -27,12 +27,43 @@ Sixteen sets contain 54 questions. A set URL appends `?set=` and the key in this
 |11 · decisions · 3|Probabilities and costs · losses|Filter feasible routes, construct stock allocations, compare expected costs|Optimizing one fee before checking constraints|
 |12 · capstone · 3|Conditioning and decision costs · weather|Select matching market days, reconstruct the probability with tickets, identify every minimum-cost action|Claiming extra evidence from duplicated samples or missing a tie|
 
+### New 5.2 sets
+
+|Chapter · key|Prerequisite|Independent task|Common error|
+|---|---|---|---|
+|1 · shape|counting|Build a stack and recover a camera layout|Confusing a scalar with a size-one list|
+|1 · index|shape|Reject invalid addresses and reverse a transpose|Treating size as the final index|
+|1 · order|index|Follow moved axes and preserve a day axis|Dropping an axis by indexing|
+|1 · expand|shape|Mark the support of a shared correction|Matching leading dimensions|
+|1 · calibrate|expand|Recover offsets and find cancellations|Applying column logic to a row|
+|1 · summaries|index|Preserve row labels while centering|Keeping the wrong dimension|
+|1 · reverse|summaries|Reconstruct values and pool groups|Ignoring group size|
+|1 · vectors|components|Combine counts with durations|Mixing direction with length|
+|1 · maps|basis|Stretch, reflect and detect collisions|Assuming every square map is invertible|
+|1 · products|vectors|Distinguish two products and infer prices|Using only one pair|
+|1 · rules|functions|Place a minimum and undo calibration|Reversing operations in forward order|
+|1 · derivatives|slope|Match tangent slopes and reject a false minimum|Equating zero slope with a minimum|
+|1 · gradients|derivatives|Build two partial rates and test step sizes|Overstepping the minimum|
+|2 · weights|mass|Limit the tail while maintaining a delay rate|Confusing event and tail|
+|2 · spread|mean|Recover a two-point law and change units|Scaling variance linearly|
+|2 · pairs|variance|Find covariance terms and nonlinear dependence|Zero correlation implies independence|
+|3 · tables|groups|Construct conditional rows and pool rates|Using equal weights for unequal counts|
+|4 · signals|conditioning|Update odds and detect copied observations|Counting evidence twice|
+|5 · forecasts|rows|Balance flows and test an absorbing chain|Confusing paths with population shares|
+|6 · samples|expectation|Filter successes and plan precision|Sampling away model bias|
+|7 · traces|conditional tables|Trace every proposal and compare chains|Dropping repeated states|
+|8 · potentials|products|Marginalize weights and shift energies|Ignoring normalization|
+|9 · programs|slopes|Propagate both branch gradients and compare timing|Reusing a key as a fresh trial|
+|10 · wires|transitions|Recover branch weights and audit support|Changing a control bit|
+|11 · plans|expectation|Filter dominated decisions and solve a tie|Averaging away a constraint|
+
 ## How evidence is recorded
 
 * Each checked attempt goes to Django. The server evaluates a bounded integer array with the current question’s rule. It rejects out-of-range values, wrong types and stale revisions. The browser cannot set solved status directly. The answer and worked example are withheld until success or a deliberate fourth help action.
 * Three hints build on one another. Incorrect answers stay in place. Undo and reset apply to the board and preserve attempts and help. Closing a page keeps checked answers and requested hints. Unsubmitted edits, undo steps and camera position are temporary.
 * The first check and whether it used help survive replays. The review separates a clean solve, a retry and an assisted solve. Independent mastery of a set requires a first-check solve without help on the current version of every task, including the final transfer task. An independent solution on replay records improvement without erasing the first result. This is evidence of performance in the app. It cannot establish unaided retention.
-* Mixed practice offers up to three distinct sets. It prioritizes unfinished reviews, due work and applied chapters before untouched foundations. After assistance or a retry the next review is due on the next UTC date. Independent solves on distinct UTC dates increase the interval to 3, 7 and 14 days. Repeating on one date cannot advance it twice. A learner can always revisit a set directly.
+* A guided pause becomes available after two unsuccessful checks or two hints. Opening it records assistance even if the learner returns immediately. The checked board syncs, while unsubmitted edits and the position inside a guided pause stay in memory. Historical records with no evidence of a specific misconception keep their original totals.
+* Six optional routes offer up to 3, 6 or 9 tasks. Mixed practice ranks unfinished work, due reviews, prerequisites and contrasting examples. It first spreads choices across skills, then uses other sets. The topic selector permits unrestricted manual choice. Intervals are 1 UTC day for assisted work or retries and 3, 7 or 14 days for independent responses on distinct dates. Replaying one task changes its history but adds at most one item to independent breadth. Last-slot transfer counts are an instructional convention. They cannot certify retention.
 * The authenticated single-owner Record store uses `visual51/<set>/<zero-based slot>`. Only a bounded summary and the current attempt are kept per slot. No schema migration or changes to learn4, practice5, bookmarks, station plans, weather or equipment records. Keep published slot semantics stable. A new incompatible question needs a new key.
 
 ## Development and verification
@@ -46,6 +77,10 @@ python backend/manage.py test lab
 npm --prefix frontend run build
 python challenge_browser_test.py
 python challenge_catalog_test.py
+python adaptive_browser_test.py
+python transfer_browser_test.py
+python studio_browser_test.py
+python studio_code_test.py
 ```
 
 Use the installed Playwright WebKit browser. The tests create disposable databases. The catalogue test uses known witnesses through actual controls, including the optional native comparisons. Separate numerical tests exercise the predicates and selected wrong answers. Technical checks alone cannot measure educational impact.

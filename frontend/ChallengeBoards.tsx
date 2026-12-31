@@ -107,7 +107,21 @@ function Adjust(props:Props&{b:Editor}){
  <div className={'cq-editor '+(graph?'cq-geom':'')}>
  {graph&&<Plane {...props}/>}
  {view==='shape'&&<div className="cq-shape" style={columns(a[1])}>{indices(a[0]*a[1]).map(i=><span key={i}>{i+1}</span>)}</div>}
- {view==='stack'&&<><div className="cq-strip">{indices(a[0]).map(k=><div key={k} className="cq-shape" style={columns(a[2])}>{indices(a[1]*a[2]).map(i=><span key={i}>{i+1+k*a[1]*a[2]}</span>)}</div>)}</div><b>({a.join(', ')}) · {a[0]*a[1]*a[2]} entries</b></>}
+ {view==='stack'&&<><div className="cq-stack">{indices(a[0]).map(k=><div key={k}><small>Day {k+1}</small>
+ <div className="cq-shape" style={columns(a[2])}>{indices(a[1]*a[2]).map(i=><span key={i}>{i+1+k*a[1]*a[2]}</span>)}</div></div>)}</div>
+ <b aria-live="polite">({a.join(', ')}) · {a[0]*a[1]*a[2]} entries</b></>}
+ {view==='correct'&&<div className="cq-corrections">{fixed.map((x,i)=><div key={i} className={marks.includes(i)?'cq-warn':''}><small>{labels[i]}</small>
+ <b>{x} {a[i]<0?'−':'+'} {Math.abs(a[i])}</b><span>= {x+a[i]}</span></div>)}</div>}
+ {view==='multiply'&&<div className="cq-products">{['A','B'].map((letter,i)=><div key={i}><b>{letter}</b>
+ <div className="cq-matrix" style={columns(2)}>{matrix.slice(i*2,i*2+2).flat().map((v,j)=>
+ <span key={j} className={props.solved&&(i===0?j<2:j%2===0)?'cq-pulse':''}>{v}</span>)}</div></div>)}</div>}
+ {view==='conditional'&&<table className="cq-cpt"><thead><tr><th>Given</th><th>Alarm</th><th>Quiet</th><th>Total</th></tr></thead>
+ <tbody>{['Wet','Dry'].map((s,i)=><tr key={s}><th>{s}</th><td>{a[i*2]}/10</td><td>{a[i*2+1]}/10</td><td>{a[i*2]+a[i*2+1]}/10</td></tr>)}</tbody></table>}
+ {view==='branches'&&<div className="cq-branches"><b>x = {fixed[0]}</b>
+ <svg viewBox="0 0 200 20" aria-hidden="true"><path d="M50 20V10H150V20M100 10V0" stroke="currentColor" fill="none"/></svg>
+ <div><span>x²<small>Rate {a[0]}</small></span><span>3x<small>Rate {a[1]}</small></span></div>
+ <svg viewBox="0 0 200 20" aria-hidden="true"><path d="M50 0V10H150V0M100 10V20" stroke="currentColor" fill="none"/></svg>
+ <b>Sum · rate {a[2]}</b></div>}
  {view==='rebuild'&&<Matrix rows={[a]}/>}
  {view==='parabola'&&<svg viewBox="0 0 300 150" role="img" aria-label={'Parabola with minimum at '+a.join(', ')} style={{maxWidth:'360px',width:'100%'}}>
  <path d="M10 110H290M150 0V145" stroke="currentColor"/>

@@ -4,6 +4,7 @@ import {api} from './client'
 import {Play} from './VisualMath'
 import {Model,Experiment,Circuit,Gate,bits,examples,range,variable,configs,flat,circular,infer,offset,fmt,pc,messages,experiment,transition,stages,sum} from './studioMath'
 import {snippet} from './studioCode'
+import {asNetwork,product} from './studioMath'
 import './studio.css'
 
 type Saved={title:string,parent:string|null,model:Experiment}
@@ -70,8 +71,13 @@ function Inference({m,v}:{m:Model,v:number}){
  {frame?<><p>Think of each probability table as a factor. Each variable multiplies its evidence and incoming messages except the recipient’s. Each factor sums compatible products over its other variables. Scale each message to sum to one.</p>
  <p>{runs.loop?'Cycle detected. A message can reuse information. Loopy estimates may oscillate or settle at the wrong answer.':'No cycles. Once every branch has reached the selected variable, sum-product gives its exact marginal.'}</p>
  <Play at={round} total={12} seek={seek}/>
- <div className="ms-rules">{Object.entries(frame.edges).filter(([key])=>+key.split(',')[1]===v).map(([key,a])=>
-  <div key={key+round}>{names[key.split(',')[0]]} → {names[v]} <b>{str(a)}</b></div>)}</div>
+ <div className="ms-rules">{Object.entries(frame.terms).map(([key,states])=>
+  <div key={key}>{names[key.split(',')[0]]} → {names[v]} <b key={round}>{str(frame.edges[key])}</b>
+  <details><summary>See the sum for this message</summary>
+  <p>Group rows by the receiving state. Multiply factor weights by messages from the previous round. Missing messages start at one.</p>
+  {states.map((parts,j)=><p key={j}>{m.vars[v].states[j]} · {parts.map(a=>a.map(fmt).join(' × ')).join(' + ')} ≈ {fmt(sum(parts.map(product)))}</p>)}
+  <p>Divide each sum by {fmt(sum(states.flat().map(product)))} to get the message above.</p>
+  </details></div>)}</div>
  <p>Multiply these incoming vectors entry by entry with the evidence for {names[v]}, then divide by the sum. A disconnected, unobserved variable stays uniform.</p></>:
  <><p>{mode===2?'Start at the first possible configuration. Visit each unobserved variable in turn, keeping the others fixed. Repeats count. No burn-in is discarded. Hard zeros can trap a chain and nearby samples can be correlated.':'For this tiny model, we can draw directly from the exact conditional distribution. Line up the probabilities and locate a uniform draw in their cumulative lengths.'}</p>
  <div className="ms-actions">{[200,1000,5000].map(n=><button key={n} aria-pressed={n===count} onClick={()=>budget(n)}>{n} draws</button>)}</div>
@@ -96,6 +102,7 @@ function NumberField({label,value,apply,max}:{label:string,value:number,apply:(x
 
 function Network({m,change,compare}:{m:Model,change:Change,compare?:Experiment}){
  const [node,pick]=useState(0),[sel,choose]=useState(0),[row,inspect]=useState(0),[page,tab]=useState(0)
+ const [target,aim]=useState<number>()
  const [error,warn]=useState(''),[newName,name]=useState(''),[labels,states]=useState('No, Yes')
  const directed=m.kind==='bayes',v=Math.min(node,m.vars.length-1),k=directed?v:Math.min(sel,m.tables.length-1)
  const f=m.tables[k],a=m.vars[v],r=infer(m),j=Math.min(row,r.rows.length-1),now=r.rows[j]
@@ -103,6 +110,8 @@ function Network({m,change,compare}:{m:Model,change:Change,compare?:Experiment})
  const old=compare&&compare.kind!=='circuit'&&JSON.stringify(compare.vars)===JSON.stringify(m.vars)?infer(compare):null
  const before=r.marginal(r.before,v),after=r.marginal(r.after,v)
  const selected=f?offset(m,f.scope,now.x):-1
+ const event=target===undefined||target>=a.states.length?a.states.length-1:target
+ const surviving=r.rows.filter(t=>t.ok&&t.x[v]===event)
  function put(next:Model,why:string){
   if(circular(next)){warn('That arrow closes a directed cycle. Remove a reverse dependency first.');return}
   warn('');change(next,why)
@@ -177,10 +186,12 @@ function Network({m,change,compare}:{m:Model,change:Change,compare?:Experiment})
  {page===0&&<>
  <h2>What changes for {tag(v)}?</h2>
  <small>Before evidence → after evidence</small>
- {a.states.map((s,i)=><div className="ms-pair" key={i}><b>{s}</b><span>{pc(before[i])} → <strong>{pc(after[i])}</strong></span>
- <div className="ms-bars"><i style={{width:pc(before[i])}}/><i style={{width:pc(after[i])}}/></div></div>)}
+ {a.states.map((s,i)=><button className="ms-pair ms-event" key={i} aria-pressed={i===event} onClick={()=>aim(i)}><b>{s}</b><span>{pc(before[i])} → <strong>{pc(after[i])}</strong></span>
+ <span className="ms-bars"><i style={{width:pc(before[i])}}/><i style={{width:pc(after[i])}}/></span></button>)}
  {!!r.e&&<><p>Keep the configurations matching all observations. They carry <b>{pc(r.e/r.z)}</b> of the original mass.</p>
- <p className="ms-math">P({tag(v)} = {a.states[0]} | evidence) = {fmt(sum(r.rows.map(t=>t.x[v]===0?t.keep:0)))} / {fmt(r.e)} = {pc(after[0])}</p>
+ <p className="ms-math">P({tag(v)} = {a.states[event]} | evidence) = {fmt(sum(surviving.map(t=>t.keep)))} / {fmt(r.e)} = {pc(after[event])}</p>
+ <details><summary>Build the numerator</summary><p>Each term keeps {tag(v)} at {a.states[event]} and matches all observations. Tap a term to see its factors.</p>
+ {surviving.length?surviving.map(t=><button key={id(t.x)} onClick={()=>{inspect(r.rows.indexOf(t));tab(2)}}>{id(t.x)} · {fmt(t.w)}</button>):'No matching states. The numerator is zero.'}</details>
  <p>{m.given[v]>=0?'You fixed this variable. Inspect a neighbor to see what its observation tells you.':
  !m.given.some(x=>x>=0)?'No observation yet. Mark a neighboring state, then come back here.':
  after.every((x,i)=>Math.abs(x-before[i])<1e-9)?'These observations leave the proportions unchanged. This one comparison cannot prove independence in general.':
@@ -222,6 +233,7 @@ function CircuitLab({m,change,compare}:{m:Circuit,change:Change,compare?:Experim
  const k=Math.min(index,m.gates.length-1),g=m.gates[k],t=transition(g)
  const {history,exact,sample}=stages(m)
  const old=compare?.kind==='circuit'?stages(compare).exact:null
+ const equivalent=asNetwork(m)
  const update=(x:Partial<Gate>)=>change({...m,gates:replace(m.gates,k,{...g,...x})},
   'Gate '+(k+1)+' changed. Its input and all earlier stages stay fixed. Recompute each later row distribution from this output.')
  const swap=(i:number)=>{const gates=m.gates.slice();[gates[i],gates[k]]=[g,gates[i]]
@@ -265,6 +277,9 @@ function CircuitLab({m,change,compare}:{m:Circuit,change:Change,compare?:Experim
  {old&&<p>Saved final · {str(old)}</p>}
  </div></div>
  <Native key={JSON.stringify(m)} m={m} active={k} exact={exact} labels={bits}/>
+ {equivalent&&<div className="ms-section"><h2>Recover the same distribution from two tables</h2>
+ <p>From 00 the first flip puts {pc(m.gates[0].p)} on wire 0 being one. Only that branch can flip wire 1. The probability of 11 is {fmt(m.gates[0].p)} × {fmt(m.gates[1].p)} = {pc(exact[3])}. This construction uses these two gates in this order.</p>
+ <button onClick={()=>change(equivalent,'The two circuit steps became a prior and a conditional table. Check the four joint entries, then observe wire 1 to infer the control.')}>Open equivalent network</button></div>}
  <p>These gates implement specific transitions. A general factor table would require a separate construction. <Link to="/challenge?set=circuits">Practice circuit paths</Link></p>
  </>
 }
@@ -276,7 +291,8 @@ function keyResult(m:Experiment){
 }
 
 export default function ModelStudio(){
- const [m,set]=useState(examples['One sensor']),[why,note]=useState(''),[undo,store]=useState<Experiment>()
+ const example=new URLSearchParams(window.location.hash.split('?')[1]).get('example')
+ const [m,set]=useState(Object.hasOwn(examples,example)?examples[example]:examples['One sensor']),[why,note]=useState(''),[undo,store]=useState<Experiment>()
  const [saved,list]=useState<Saved[]>([]),[title,name]=useState(''),[parent,branch]=useState<string|null>(null)
  const [status,say]=useState(''),[saving,wait]=useState(false),[base,select]=useState(''),[epoch,reset]=useState(0)
  const other=saved.find(s=>s.title===base)

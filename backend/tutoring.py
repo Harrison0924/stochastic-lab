@@ -26,6 +26,28 @@ def pattern(key, slot, q, a):
     b=q.board
     if key=="conditioning" and slot==0 and a==[1,1,0,0]:
         return "condition reversed"
+    if key=="conditioning" and slot==0 and a==[1,0,0,0]:
+        return "missing false alarms"
+    if key=="tables" and slot==0 and a==[1,0,1,0]:
+        return "condition reversed"
+    if key=="index" and slot==0 and (not a[1] or not a[2]):
+        return "zero-based upper limit"
+    if key=="summaries" and slot==0 and a[1]:
+        return "axis removed versus axis retained"
+    if key=="expand" and slot==0 and a[2]:
+        return "leading instead of trailing match"
+    if key=="derivatives" and slot==0 and any(a[3:]):
+        return "positive height versus falling slope"
+    if key=="gradients" and slot==2 and a[3]:
+        return "opposite point with unchanged loss"
+    if key=="spread" and slot==0 and a[1]:
+        return "zero spread"
+    if key=="pairs" and slot==0 and not a[0]:
+        return "two negative deviations"
+    if key=="programs" and slot==0 and a[1]:
+        return "key reuse"
+    if key=="wires" and slot==0 and a==[1,1,0,0]:
+        return "control and target reversed"
     if key=="inference" and slot==1:
         if any(a[i] for i in (2,3,6,7)):
             return "quiet cases included"

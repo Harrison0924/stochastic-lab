@@ -27,6 +27,7 @@ const pair=base([variable('A down'),variable('B down')],[table([0,1],[6,1,1,2])]
 const chain=base([...pair.vars,variable('C down')],[...pair.tables,table([1,2],[4,1,1,4])],'factor')
 export const examples:Record<string,Experiment>={
  'One sensor':sensor,'Shared heat':pumps,'Rain clues':rain,'Two pumps':pair,'Three pumps':chain,
+ 'Feedback loop':{...chain,tables:[...chain.tables,table([2,0],[6,1,1,6])]},
  'Start blank':base([variable('Event')],[table([0],[.5,.5])]),
  'Bit circuit':{version:1,kind:'circuit',initial:0,gates:[{name:'PNOT',wire:0,p:.4},{name:'PCNOT',wire:0,p:.75}],seed:42}
 }
@@ -75,19 +76,21 @@ export function messages(m:Model,focus:number,rounds:number){
  let last:Record<string,number[]>={}
  const incoming=(a:number,b:number,x:number)=>product(adjacency[a].filter(c=>c!==b).map(c=>last[[c,a].join()]?.[x]??1))
  const history=range(rounds).map(()=>{
-  const next:typeof last={}
+  const next:typeof last={},terms:Record<string,number[][][]>={}
   adjacency.forEach((targets,a)=>targets.forEach(b=>{
    const v=a<n?a:b
-   const msg=m.vars[v].states.map((_,j)=>{
-    if(a<n)return evidence(a,j)*incoming(a,b,j)
+   const key=[a,b].join()
+   const termsByState=m.vars[v].states.map((_,j)=>{
+    if(a<n)return [[evidence(a,j),incoming(a,b,j)]]
     const f=m.tables[a-n]
-    return sum(configs(m,f.scope).map((row,k)=>row[f.scope.indexOf(v)]!==j?0:
-     f.values[k]*product(f.scope.map((i,t)=>i===v?1:last[[i,a].join()]?.[row[t]]??1))))
+    return configs(m,f.scope).flatMap((row,k)=>row[f.scope.indexOf(v)]!==j?[]:
+     [[f.values[k],...f.scope.flatMap((i,t)=>i===v?[]:[last[[i,a].join()]?.[row[t]]??1])]])
    })
-   next[[a,b].join()]=normalized(msg)
+   if(b===focus)terms[key]=termsByState
+   next[key]=normalized(termsByState.map(rows=>sum(rows.map(product))))
   }))
   last=next
-  return {edges:next,belief:normalized(m.vars[focus].states.map((_,j)=>evidence(focus,j)*incoming(focus,-1,j)))}
+  return {edges:next,terms,belief:normalized(m.vars[focus].states.map((_,j)=>evidence(focus,j)*incoming(focus,-1,j)))}
  })
  return {loop,history}
 }
@@ -112,6 +115,13 @@ export function experiment(m:Model,site:boolean,count:number){
 }
 
 export const bits=['00','01','10','11']
+// Only this simple preparation has the conditional construction used in the lesson.
+export function asNetwork(m:Circuit):Model|undefined{
+ const [a,b]=m.gates
+ if(m.initial!==0||m.gates.length!==2||a.name!=='PNOT'||b.name!=='PCNOT'||a.wire!==0||b.wire!==0)return
+ return {...base([variable('Wire 0',['0','1']),variable('Wire 1',['0','1'])],
+  [table([0],[1-a.p,a.p]),table([0,1],[1,0,1-b.p,b.p])]),seed:m.seed}
+}
 export function transition(g:Gate){
  const flip=(i:number)=>maps.PSWAP[i]
  return range(4).map(i=>{

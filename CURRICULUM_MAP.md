@@ -1,5 +1,9 @@
 # Stochastic Lab curriculum map
 
+## 5.2 practice and model construction
+
+[The question inventory](MASTERY_CHALLENGES.md) maps 41 sets to the twelve chapters. Chapter 1 has 58 questions. Chapters 2–4 introduce paired observations, plausible events and evidence. Use `#/models?example=One%20sensor` to inspect the conditioning denominator and `#/models?example=Shared%20heat` to investigate a shared cause. Chapters 5–7 distinguish transition rows, repeated experiments and dependent samples. Chapters 7–8 use Three pumps to compare exact marginalization, messages, Gibbs frequencies and temperature-one energies. Feedback loop shows why cyclic messages need a reference. Chapters 9–10 compare generated code, native arrays and probabilistic gates. Chapters 11–12 revisit cost trade-offs and the independent weather project. These activities supplement the previous course and its recorded proofs.
+
 The [4.0 chapter graph](CURRICULUM_ARCHITECTURE.md) is the primary learning sequence. The stage numbers below describe project checkpoints.
 
 ## Applied path and reference index

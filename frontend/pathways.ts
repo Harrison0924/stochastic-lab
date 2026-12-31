@@ -50,8 +50,8 @@ export function pathway(book:Catalog,mode:number,minutes:number){
   if(mode===2&&!weak&&!contrast&&!(needed&&!started))return []
   const rank=resume?0:mode===2&&weak?1:q.due&&weak?1:needed&&!started&&!q.transfer?2:contrast?3:q.due?4:weak?5:
    missing&&!learned?10:!started&&learned?6:!started?7:9
-  const reason=resume?'Resume your unfinished attempt.':q.due?'Due after '+q.interval+' days.':
-   weak?'Revisit '+(q.recentError||'a task that used help')+'.':
+  const reason=resume?'Resume your unfinished attempt.':q.due?'Due after '+q.interval+(q.interval===1?' day.':' days.'):
+   weak?'Revisit '+(q.recentError&&q.recentError!==q.objective.toLowerCase()?q.recentError:q.coached||q.assisted?'without the previous help':'after a retry')+'.':
    needed&&!started?'A prerequisite for an area under review.':
    contrast?'Try a different task in the same skill.':
    mode===5?'Apply the idea in a transfer problem.':learned?'Build on a completed chapter.':

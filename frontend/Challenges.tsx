@@ -16,6 +16,8 @@ const entry=(q:Entry)=>q.set+'-'+q.slot
 
 function CatalogView({book}:{book:Catalog}){
  const [mode,choose]=useState(0),[minutes,set]=useState(5)
+ const requested=new URLSearchParams(useLocation().search).get('skill')
+ const [skill,filter]=useState(book.sets.some(x=>x.skill===requested)?requested:'')
  const today=pathway(book,mode,minutes)
  return <><Link to="/learn">← Learn</Link><h1>Visual practice</h1>
  <div className="cq-row"><label>Path <select aria-label="Path" value={mode} onChange={e=>choose(+e.target.value)}>{modes.map((m,i)=><option key={i} value={i}>{m}</option>)}</select></label>
@@ -31,7 +33,9 @@ function CatalogView({book}:{book:Catalog}){
  <small>{t.misses} errors · {t.hints} hints · {t.assisted} assisted rounds {t.last&&'· last independent '+t.last}</small>
  {t.patterns.length>0&&<p>Past difficulties · {t.patterns.map(([n,c])=>n+' × '+c).join(' · ')}</p>}</div></div>)}</details>
  <details><summary>How review works</summary><p>Mixed practice starts with unfinished work and due tasks. It favors prerequisites and different examples of difficult skills. Time is an estimate of three tasks per five minutes. After help, review is due the next UTC day. Independent checks on distinct dates space reviews by 3, 7 and then 14 days. You can always select a set.</p></details>
- <div className="cq-list">{book.sets.map(s=><Link key={s.id} to={toSet(s.id)}>
+ <div className="cq-row"><h2>Choose a set</h2><label>Topic <select aria-label="Topic" value={skill} onChange={e=>filter(e.target.value)}>
+ <option value="">All topics</option>{book.sets.filter(s=>s.id===s.base).map(s=><option key={s.skill} value={s.skill}>{s.topic}</option>)}</select></label></div>
+ <div className="cq-list">{book.sets.filter(s=>!skill||s.skill===skill).map(s=><Link key={s.id} to={toSet(s.id)}>
  <b>{s.title}</b><span>{s.items.filter(q=>q.solved).length}/{s.items.length} complete · {s.items.filter(q=>q.independent).length} independent</span>
  <small>{s.items.some(q=>q.review)?'Review recommended':s.items.some(q=>q.due)?'Due for another look':s.items.every(q=>q.independent)?'Independent this round':s.items.at(-1).objective}</small>
  {s.items.at(-1).tries>0&&<small>Transfer · {label(s.items.at(-1))}</small>}</Link>)}</div></>
@@ -85,7 +89,7 @@ function Session({book,deck,queue,update}:{book:Catalog,deck?:SetInfo,queue:Entr
   remember(h=>[...h.slice(-49),a]);set(x)
  }
  if(!current)return <Results items={items} back={back} replay={i=>jump(i,true)}/>
- if(coaching&&q)return <Repair skill={info.skill} reason={q.recentError} finish={()=>coach(false)}/>
+ if(coaching&&q)return <Repair skill={info.skill} task={info.id+'-'+current.slot} reason={q.recentError} finish={()=>coach(false)}/>
  const checked=q&&same(a,q.answer)
  const ready=q&&!(q.board.kind==='pick'&&a[0]===-1||q.board.kind==='align'&&a.includes(0))
  const next=deck?items.findIndex(x=>!x.solved):index+1

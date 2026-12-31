@@ -27,8 +27,23 @@ const exercises:Record<string,Drill[]>={
  program:[['For y = x² + 4, which branches change with x?',['x²','4'],[0],'A constant keeps its value.','Only the square contributes slope. Adding four changes height.']],
  decision:[['Loss is $20 with probability 1/4. Which price breaks even?',['$4','$5','$20'],[1],'Average over four equally likely cases.','One $20 loss in four cases gives an expected $5 per case.']]
 }
-export function Repair({skill,reason,finish}:{skill:string,reason:string,finish:()=>void}){
- const steps=exercises[skill]||exercises.axes
+const focused:Record<string,Drill[]>={
+ 'index-0':[['A shelf has three positions. Select all legal nonnegative indices.',['0','1','2','3'],[0,1,2],'Include the first position, zero.','The size is three. The largest index is one less.']],
+ 'expand-0':[['Add offsets to a table (4, 2). Which vectors align with its last axis?',['(4,)','(2,)','(3,)','(1,)'],[1,3],'Compare the rightmost sizes first.','Length two matches. A singleton stretches across both columns.']],
+ 'products-1':[['For [2, 3] times a column [4, 1], pick all terms in the matrix product.',['2 × 4','2 × 1','3 × 4','3 × 1'],[0,3],'Match positions before adding.','Two contributions give 8 + 3 = 11. A cellwise product keeps them separate.']],
+ 'gradients-2':[['Slide from x = 1 on y = x². Which landing points are lower?',['−1','0','−2','0.5'],[1,3],'Compare absolute distances from zero.','Crossing to −1 keeps the height at one. Moving to −2 raises it to four.']],
+ 'pairs-0':[['Two readings are both below their own means. What sign does their product of deviations have?',['Positive','Zero','Negative'],[0],'Try (−2) × (−3).','Both departures have the same sign. The product is +6.']],
+ 'pairs-1':[['X is equally likely to be −1, 0 or 1. If X is known to be 0, which Y = X² values remain possible?',['0','1'],[0],'Square only the retained X.','Originally Y could be 1. Conditioning rules that out even though covariance is zero.']],
+ 'spread-0':[['Pick each sample with no spread.',['4, 4','0, 1','0, 0','−1, 1'],[0,2],'Check distance from each sample’s own mean.','A constant sample has zero squared deviations, even around a nonzero mean.']],
+ 'signals-0':[['A signal is observed in 1 of 4 faults and 1 of 4 healthy units. How will the odds change?',['Rise','Stay the same','Fall'],[1],'Compare the signal under both explanations.','Each group loses the same fraction. The ratio stays unchanged.']],
+ 'programs-0':[['A draw is a function of a key. Which calls reproduce draw(k) in the same environment?',['draw(k)','draw(k) again','draw(fresh key) by design'],[0,1],'No hidden counter advances.','A fresh key is for a fresh draw. Coincidences are possible but a repeat is not guaranteed.']],
+ 'wires-0':[['In 01 the right bit controls the left. Select the result of an active controlled flip.',['00','01','10','11'],[3],'The right bit is one and stays one.','The left bit toggles from zero to one, giving 11.']],
+ 'traces-0':[['Keep the right bit zero. Select the allowed states.',['00','01','10','11'],[0,2],'Ignore the bit being updated.','00 and 10 form the conditional slice. Their weights determine the draw.']],
+ 'chains-0':[['For symmetric proposals from weight 2 to weight 8, which probability is valid?',['4','1','0.25'],[1],'A probability cannot exceed one.','The ratio is four. Capping it at one always accepts this uphill move in weight.']],
+ 'samples-0':[['Keep the successful deliveries. Each needs at least 2 boxes and at most 1 hour.',['2 boxes · 1 h','3 boxes · 2 h','1 box · 1 h','3 boxes · 1 h'],[0,3],'Both inequalities must hold.','Exactly on the boundary still counts.']]
+}
+export function Repair({skill,task,reason,finish}:{skill:string,task:string,reason:string,finish:()=>void}){
+ const steps=focused[task]||exercises[skill]||exercises.axes
  const [k,step]=useState(0),[picked,pick]=useState<number[]>([]),[checked,check]=useState(false)
  const [prompt,labels,answer,hint,why]=steps[k]
  const ok=answer.length===picked.length&&answer.every(i=>picked.includes(i))

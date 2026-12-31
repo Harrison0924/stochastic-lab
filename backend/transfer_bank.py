@@ -1,5 +1,5 @@
 """Additional 5.2 milestones. Each group owns a fresh, persistent key."""
-from challenge_types import Puzzle, adjust, choice, grid, mask, pick, rotated
+from challenge_types import Puzzle, adjust, choice, grid, mask
 
 
 def select(title, prompt, board, keep, wrong, focus, step, worked, use):
@@ -109,7 +109,7 @@ def calibrate(v):
         ["First","Second","Third"],[0,0,0],-4,4,[4-x for x in base],
         "Subtract each original from the matching target.","Keep the component order.",
         f"First correction = 4 − {base[0]}.",f"[4, 4, 4] minus {base} gives {[4-x for x in base]}.",
-        "Calibration can decrease a high reading as well as increase a low one.",legend=f"Readings {base} · edit the offset"),
+        "Calibration can decrease a high reading as well as increase a low one.",view="correct",fixed=base),
       select("Separate two corrections","Add a row correction [2, −1] down the side and a column correction [0, 1, −2] across the top. Select unchanged entries.",
         grid([4,1,5,2,9,7],3,heads=["+0","+1","−2"],rowNames=["+2","−1"]),[2,4],
         "Two nonzero corrections can cancel.","Consider the sum of corrections, regardless of the reading.",
@@ -216,7 +216,7 @@ def products(v):
         ["Cellwise product","Matrix product"],[1,1],0,9,[2,8],"The matrix product follows a whole row and column.",
         "Start both calculations with 1 × 2.","The second pair for the matrix product is 2 × 3.",
         "Cellwise gives 1 × 2 = 2. The row times column gives 2 + 6 = 8.",
-        "Applying a mask and combining quantities with prices need different products.",legend="A rows [1, 2], [0, 1] · B rows [2, 0], [3, 1]"),
+        "Applying a mask and combining quantities with prices need different products.",view="multiply",matrix=[[1,2],[0,1],[2,0],[3,1]]),
       build("Recover unit prices",f"One apple and one pear cost {k+1}. Two apples and one pear cost {k+2}. Recover both prices.",
         ["Apple","Pear"],[0,0],0,5,[1,k],"Both receipts must agree with the same price vector.",
         "Compare the baskets.","Only one extra apple was bought.",
@@ -304,15 +304,15 @@ def weights(v):
       select("Audit a probability model","Select every valid list of probabilities for three exclusive, exhaustive outcomes.",
         grid(["0, ½, ½","1, 1, −1","¼, ¼, ¼","0, 1, 0"],2),[0,3],
         "Every entry must be nonnegative and all must sum to one.","Test the total and the signs separately.",
-        "A certain event can leave two outcomes impossible.","The first and last rows of choices with total one and no negatives are [0, ½, ½] and [0, 1, 0].",
+        "A certain event can leave two outcomes impossible.","[0, ½, ½] and [0, 1, 0] each sum to one with no negative entries.",
         "Normalization alone cannot fix negative weights."),
-      build("Balance a forecast",f"Place {2*k} tickets over losses 0, 1 and 2. Target mean 1 and keep both extreme outcomes possible.",
-        ["Zero","One","Two"],[0,1,0],0,2*k,[1,2*k-2,1],"Both ends must have positive weight.",
-        "A ticket at 1 leaves the mean balanced.","One low ticket cancels one high ticket.",
-        f"One ticket at each end and {2*k-2} in the middle give mean 1.",
-        "Different risk profiles can share the same expected loss.",view="mass",
-        rule=lambda a:"" if sum(a)==2*k and a[0]==a[2]>0 else f"Total {sum(a)}. The ends must balance above zero and every ticket must be used.",
-        explain=lambda a:f"Weighted total 0 + {a[1]} + 2 × {a[2]} = {2*k}. Dividing by {2*k} gives 1."),
+      build("Limit the tail",f"Allocate {2*k} tickets across delays. Exactly half must have some delay, and at most one ticket may exceed 1 hour.",
+        ["On time","1 hour","3 hours"],[0,1,0],0,2*k,[k,k-1,1],"Both the 1-hour and 3-hour outcomes count as delayed.",
+        "Start with all delayed trips, then split that group.","Moving one delayed ticket from 1 to 3 hours changes only the tail.",
+        f"Assign {k} on time, {k-1} at one hour and one at three hours. Zero at three hours also works if all {k} delays take one hour.",
+        "Meeting a deadline half the time says little about the severity of late trips.",view="mass",
+        rule=lambda a:"" if sum(a)==2*k and a[0]==k and a[2]<=1 else f"Total {sum(a)}. Delays {a[1]+a[2]}. Over an hour {a[2]}. Check each constraint.",
+        explain=lambda a:f"Delayed share ({a[1]} + {a[2]}) / {2*k} = ½. Severe delays have probability {a[2]}/{2*k}."),
       compare(v,"Measure probability by area","A uniform density is 2 from 0 to 0.5. What is the chance of landing between 0 and 0.1?",
         dict(diagram=["Width 0.1","Height 2"]),["0.2","2","0.1"],
         ["Height has units of inverse length.","Width needs the density multiplier."],"The whole rectangle has area 1.",
@@ -368,7 +368,7 @@ def tables(v):
       build("Rebuild a conditional table",f"Out of ten per row, alarms occur on 8 wet days and {k} dry days. Complete both rows in tenths.",
         ["Wet alarm","Wet quiet","Dry alarm","Dry quiet"],[8,0,k,0],0,10,[8,2,k,10-k],
         "Each row represents its own ten cases.","Compute the two complements separately.","Two wet days stayed quiet.",
-        f"Rows [8, 2] and [{k}, {10-k}] both sum to ten.","A sensor model specifies a distribution for each weather state.",view="counts",legend="Rows · wet then dry. Columns · alarm then quiet."),
+        f"Rows [8, 2] and [{k}, {10-k}] both sum to ten.","A sensor model specifies a distribution for each weather state.",view="conditional"),
       compare(v,"Pool two groups","Two sites have 10 and 90 dry days. False alarms occur on 50% and 10% respectively. Find the combined false alarm rate.",
         dict(matrix=[[10,5],[90,9]],legend="Dry days · false alarms"),["14%","30%","60%"],
         ["The sites have unequal numbers of dry days.","Separate rates cannot simply be added."],
@@ -478,4 +478,78 @@ EXTRA.update({
     "samples":("Precision and bias","simulation","convergence",samples),
     "traces":("Interpreting traces","chains","metropolis",traces),
     "potentials":("From weights to beliefs","energy","boltzmann",potentials),
+})
+
+
+def programs(v):
+    k=v+1
+    return [
+      select("Separate a key from a draw","A simulation reuses the same random key for two same-shaped calls to the same sampler. Select every true statement.",
+        grid(["Same numbers","Independent draws","Split for fresh keys","New key on every read"],2),[0,2],
+        "A JAX key is an input value. Reading it leaves it unchanged.","Think of the sampler as a deterministic function of a key.",
+        "Running the same function twice with identical arguments returns identical values.",
+        "The two arrays match. Splitting the key supplies distinct subkeys for separate random draws.",
+        "Repeating a trial with the same key can dramatically understate uncertainty."),
+      build("Backpropagate both branches",f"At x = {k}, y = x² + 3x. Build the two branch slopes, then the total slope.",
+        ["Square branch","Linear branch","Total"],[0,0,0],0,9,[2*k,3,2*k+3],
+        "The slopes add where the two branches meet. A branch value is different from its slope.",
+        "Take the local derivative of each term.","The derivative of 3x stays at 3.",
+        f"The slopes are 2 × {k} = {2*k} and 3. Their sum is {2*k+3}.",
+        "Automatic differentiation collects contributions along every path back to x.",view="branches",fixed=[k]),
+      compare(v,"Choose a reusable computation","A station scores 100 equal-sized batches with the same formula. Which comparison tests whether compilation repays its setup cost?",
+        dict(diagram=["Trace and compile","Execute","Repeat × 99"]),["Time the complete synchronized workload","Time only dispatch","Ignore the first execution"],
+        ["A queued result may still be running.","The deployment pays setup once for these batches."],
+        "Include both setup and useful work.","Force completion before stopping the timer.",
+        "Compare setup plus all synchronized executions with the same inputs and outputs under the alternative.",
+        "A faster steady state can still cost more on a short job.")
+    ]
+
+
+def wires(v):
+    k=2+v
+    return [
+      select("Locate inactive controls","A controlled flip uses the RIGHT bit as control. Select inputs unchanged when the gate activates.",
+        grid(["00","01","10","11"],2),[0,2],"Read the right bit first. A zero disables the flip.",
+        "Separate activation from the control condition.","10 has control zero.",
+        "00 and 10 stay put. 01 and 11 exchange because the right bit is one.",
+        "Wire order changes which rows of the transition matrix move."),
+      build("Recover a switch probability",f"Start at 10. After one probabilistic swap, {k}/10 of the mass is at 01. Assign ten tickets to the two branches.",
+        ["Swap","Hold"],[0,10],0,10,[k,10-k],"Swapping changes 10 to 01. The identity branch keeps 10.",
+        "Each destination has only one path.","Each ticket represents a tenth.",
+        f"Swap gets {k} and hold gets {10-k}. Their weights sum to ten.",
+        "On equal input bits the two paths would collide and the activation rate could not be recovered.",view="mass"),
+      compare(v,"Check an exact zero","From 00 a single probabilistic flip acts only on the left wire. A simulator reports some 01 samples. What should you check first?",
+        dict(diagram=["00","Flip left or hold","01 observed"]),["Wiring or bit labels","Only sample size","The switch probability is too small"],
+        ["Even one impossible sample deserves investigation.","No activation probability changes the untouched bit."],
+        "List every possible destination.","Holding gives 00. Flipping gives 10.",
+        "The right bit is always zero. Random variation can alter frequencies only within the support.",
+        "Comparing exact zeros catches implementation errors that wider error bars cannot explain.")
+    ]
+
+
+def plans(v):
+    k=2+v
+    return [
+      select("Eliminate dominated options","Lower cost and lower delay are better. Select every option beaten on both measures by some other option.",
+        grid(["$2 · 5 h","$4 · 3 h","$5 · 4 h","$3 · 6 h"],2),[2,3],
+        "Find one alternative that is both cheaper and quicker.","The two cheapest options are not equally quick.",
+        "Compare $5 with $4.","$4 beats $5 in both columns. $2 beats $3. The survivors trade price against time.",
+        "Dominated options can be screened before choosing a trade-off."),
+      build("Price a missed delivery",f"Route A costs 4 with a 50% miss rate. B costs {4+k} with no misses. Set the penalty per miss that makes expected costs tie.",
+        ["Penalty"],[1],0,9,[2*k],"The penalty is paid only on missed trips.",
+        "Compare B’s premium with the average penalty.","Half the penalty must cover the price gap.",
+        f"4 + 0.5 × {2*k} = {4+k}. Both expected costs match.","A break-even price shows when a decision reverses."),
+      compare(v,"Reserve a safety margin","Two plans have equal expected cost. Miss risk must stay at or below 10% in BOTH weather scenarios. Which survives?",
+        dict(matrix=[[3,14],[9,10]],legend="Miss percentages · rows A and B · columns calm and storm"),
+        ["Only B","Both on average","Neither"],
+        ["An average can hide a breach in storms.","Exactly 10% meets this inclusive limit."],
+        "Check the worse column per row.","The worst value for A is 14%.",
+        "Worst risks are 14% and 10%. Only B meets both bounds.","A robust decision protects against each listed scenario. Unlisted conditions still matter.")
+    ]
+
+
+EXTRA.update({
+    "programs":("Reproducibility and gradients","compute","batches",programs),
+    "wires":("Branch paths and checks","circuits","gates_lab",wires),
+    "plans":("Choosing under uncertainty","decisions","losses",plans),
 })
