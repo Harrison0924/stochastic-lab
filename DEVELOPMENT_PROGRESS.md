@@ -1,5 +1,24 @@
 # Development progress · Stochastic Lab
 
+## 5.1 · Interactive Mastery Challenges
+
+Started from 9e187d2. Reviewed Learn, the concept prerequisites, practice records, the array and graph models, the guided workshops and native gate demonstration. The legacy applied, transfer and two-case proofs stay separate. Visual challenges use a dedicated lazy route, server-side answer validation and an isolated visual51/ record per skill. Checked work and help usage sync through the existing owner boundary. Unsubmitted edits stay on the page.
+
+The first 19 tasks covered arrays, calibration, reductions, vectors and calculus. Checked the example solutions and starting states for 57 generated tasks. The production build and challenge_browser_test.py passed for the foundation journey before adding further sets. See [calibration](docs/challenges/calibration.png), [stack](docs/challenges/tensor.png) and [matrix](docs/challenges/matrix.png).
+
+The [milestone inventory](MASTERY_CHALLENGES.md) now covers 54 questions in 16 sets across all 12 chapters. Daily practice offers a short optional mix. Each record distinguishes a first check, a hint-assisted solve, a corrected answer and a clean independent result. The last task is the transfer task. Repeated clean solves on the same date cannot extend the review interval twice.
+
+During browser review, a fresh variant left before its first check disappeared from daily practice. The scheduler now prioritizes that unfinished review. A new link reused the equipment link selector and broke the equipment journey. Separated the links and replayed the original test. The two-row [posterior builder](docs/challenges/inference-built.png) replaces a pair of numeric counters. [Transition arrows](docs/challenges/flows.png), [a tangent](docs/challenges/calculus-phone.png), [native differentiation](docs/challenges/native-slope.png) and [gate comparisons](docs/challenges/circuit-phone.png) provide further examples.
+
+### Verification and release status
+
+* Final Django run passed 56 tests with DRF 3.18.3 in the existing isolated test overlay. The challenge tests check all 162 version slots, invalid inputs, authenticated ownership, conflicts, independent mathematical oracles and alternative solutions. The production TypeScript and Vite build passed. The lazy challenge chunk was about 22.5 kB before compression. Existing large reference bundle and router directive warnings remain.
+* WebKit exercised all 54 first-version questions at 390 × 844 using their actual controls, including native JAX and Torx, a wrong trace, replay and interrupted review. A separate journey covered keyboard activation, pointer drag, touch alternatives, a second browser context, rotated tablet layouts, hint escalation and wrong denominators. A stack reduction was checked at six widths from 320 to 1920. This was a representative size sweep, not every question at every size.
+* Ran the original mastery, chapter, foundations, Explore, computation, equipment, station, weather, inspector and release browser scripts in groups during integration. All passed, including the equipment rerun. All 69 reference renders passed. The combined verify.py --preview command and every older Edge script were not rerun for this change.
+* No schema, dependency or production changes. Physical iPad, Pencil, screen-reader and independent learner evaluation remain open. Consult the [remaining work](MASTERY_CHALLENGES.md#remaining-work) before treating repeated performance as durable mastery.
+
+## Earlier releases
+
 For the 5.0 preview see the [checkpoint journal](OVERNIGHT_DEVELOPMENT_PROGRESS.md), [validation](MATHEMATICAL_VALIDATION.md), [quality review](EDUCATIONAL_QUALITY_REVIEW.md) and [next work](NEXT_DEVELOPMENT_ROADMAP.md). The 4.1 history below remains available for comparison.
 
 ## 4.1 · Inspection and consistency checkpoint

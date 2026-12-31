@@ -1,4 +1,10 @@
-# Stochastic Lab 5.0 · development preview
+# Stochastic Lab 5.1 · development preview
+
+Open **Learn → Practice** or `#/challenge` for 16 interactive milestones across all twelve chapters. Select **Test your understanding** after an investigation. For the first exercises, build a shape, place a correction on a sensor and trace a matrix product. Try a different construction after a mistake, or request up to three hints and a worked solution. Checked work syncs through the existing owner account. The original chapter milestones remain separate.
+
+See the [challenge inventory and scoring rules](MASTERY_CHALLENGES.md), [matrix challenge](docs/challenges/matrix.png), [Bayesian fraction](docs/challenges/inference-built.png), [native JAX comparison](docs/challenges/native-slope.png) and [development record](DEVELOPMENT_PROGRESS.md). This local preview has no new dependency or database migration.
+
+## Continuing the 5.0 learning journey
 
 This local candidate extends 4.1. Deployment is on hold. Start in **Learn**, open the concept map and choose a chapter. Each independent case asks for a calculation and a reason. The original lessons, bookmarks, equipment history and station project remain accessible.
 

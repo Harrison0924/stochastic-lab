@@ -63,9 +63,11 @@ export default function Learn({api,data}){
  const record=(u:Chapter)=>['visited','applied','transfer'].filter((e:Event)=>has(u,e)).join(' · ')||'Ready'
  const status=(u:Chapter)=>standing(u.id,history,proof)
  const recommended=chapters.find(u=>status(u)!=='Mastered')
+ const challenge=unit.id==='foundations'?'linear':unit.id
  return <main className="station journey">
  <div className="chapter-picker"><label>Chapter <select aria-label="Chapter" value={unit.id} onChange={e=>window.location.hash='/learn?chapter='+e.target.value}>
  {chapters.map((u,k)=><option key={u.id} value={u.id}>{k+1}. {u.title}</option>)}</select></label>
+ <Link to="/challenge">Practice</Link>
  <details ref={map}><summary>Concept map</summary>
  <p>Viewed records a visit. Completed records the chapter task. Practiced means an independent attempt. Understood requires a correct calculation and reason. Mastered requires both independent cases, the task and the transfer question. These are practice milestones.</p>
  {recommended&&<Link className="booklink" to={address(recommended.id)}>Next incomplete chapter · {recommended.title}</Link>}
@@ -85,6 +87,7 @@ export default function Learn({api,data}){
  <p>{unit.intuition}</p>
  <h2>{unit.investigation}</h2>
  {Exercise&&<Exercise {...{plans,unit,api}} complete={note=>mark('applied',note)}/>}
+ <Link className="challengeJump" to={'/challenge?set='+challenge}>Test your understanding →</Link>
  <details><summary>Explore the objects behind this calculation</summary>
  <Link className="booklink" to={'/explore?tool='+['linear','probability','evidence','evidence','linear','sampling','sampling','calculus','arrays','graph','calculus','sampling'][index]}>Mathematical laboratory →</Link>
  {unit.id==='foundations'&&<>

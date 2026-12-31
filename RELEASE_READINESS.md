@@ -1,5 +1,9 @@
 # Stochastic Lab release readiness
 
+## 5.1 development preview · local evaluation
+
+The visual assessments use a lazy frontend route and the existing owner-gated API. Include backend/challenges.py and backend/challenge_bank.py with the matched frontend build. The new visual51/ records share the existing table. No database migration, new package or production environment change is needed. Check read and write isolation, stale revision handling, and an old chapter milestone alongside one new attempt on staging. The existing release hold remains in effect. See [the milestone inventory](MASTERY_CHALLENGES.md) and [validation log](DEVELOPMENT_PROGRESS.md).
+
 ## 5.0 development preview · hold for staged verification
 
 Local evidence as of 2026-12-30 supports an owner evaluation build. No service, deployment, remote branch, production credentials or real user database was touched. [Deployment and rollback](DEPLOYMENT_GUIDE.md) supersede historical commands below.

@@ -242,6 +242,7 @@ export function ArrayBench({initial=0}:{initial?:number}){
  <button className="vm-primary" onClick={()=>go(page+1)}>Next · {steps[page+1]} →</button>
  </div></div>}
  </>}
+   <p><a href={'#/challenge?set='+['arrays','broadcast','reduce','broadcast'][page]}>Practice {['shapes and slices','broadcasting','reductions','array calibration'][page]} →</a></p>
  </section>
 }
 

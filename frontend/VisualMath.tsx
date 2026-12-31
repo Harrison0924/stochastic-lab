@@ -119,5 +119,5 @@ export function Stack({t,selected,pick,axis}:{t:Tensor,selected:number,pick:(k:n
  <div className="vm-play"><button onClick={()=>turn([yaw+.35,pitch,zoom])}>Turn</button><button onClick={()=>turn([yaw,pitch+.3,zoom])}>Tilt</button>
  <button onClick={()=>turn([yaw,pitch,Math.max(.5,zoom-.2)])}>Zoom −</button><button onClick={()=>turn([yaw,pitch,Math.min(2,zoom+.2)])}>Zoom +</button>
  <button onClick={()=>turn([.56,.45,1])}>Reset view</button></div>
- <p>Drag to rotate. Lines trace the {axisNames(t.shape)[axis]} direction. Filled circles share one {axisNames(t.shape)[axis]} index. Every point is also in the tables below.</p></>
+   <p>Drag to rotate. Lines trace the {axisNames(t.shape)[axis]} direction. Filled circles share one {axisNames(t.shape)[axis]} index. Use the matching tables to select without rotation.</p></>
 }

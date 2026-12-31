@@ -30,6 +30,7 @@ if check("Frontend",["npm.cmd" if os.name=="nt" else "npm","run","build"],"front
             check(name,["node",name+"-test.mjs"],"frontend")
         for script in ("release_test","hosted_preview_test","academy_test","preview_review","journey_browser_test",
                        "equipment_browser_test","station_browser_test","mastery_browser_test",
+                       "challenge_browser_test","challenge_catalog_test",
                        "foundations_browser_test","reference_feedback_test","quality_browser_test",
                        "compute_browser_test","workshop_reason_test","explore_browser_test","weather_browser_test"):
             optional("playwright",script,script+".py")

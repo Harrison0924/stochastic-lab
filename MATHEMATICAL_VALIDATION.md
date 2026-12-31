@@ -1,5 +1,13 @@
 ﻿# Mathematical validation
 
+## 5.1 · Visual challenge validation
+
+The [bank](backend/challenge_bank.py) has 16 sets with 54 tasks. [test_challenges.py](backend/lab/test_challenges.py) checks all 162 version slots, including deterministic reproduction, allowed input types, unsuccessful initial configurations, successful witnesses, wrong selections and help progression. Three versions can share a conceptual example. The number of slots is not a count of distinct problems.
+
+Independent checks use NumPy indexing, slices, sums, broadcast shapes, a matrix product and a coordinate rotation. Bounded enumeration checks alternative vector scores, perpendicular arrows, descent on a quadratic bowl, probability allocations, balanced transitions, gate compositions and inventory choices. Further references include two-step transition kernels, a central difference for the derivative, the posterior numerator and base, the precision bound and both actions at the market break-even price. The MCMC trace test also checks that no step rejects a mandatory return to the heavier state.
+
+Browser witnesses come from the same bank. They test rendering, answer transport, native comparison, persistence and feedback. They are complemented by independent mathematical checks and deliberate errors. No simulation realization decides a grade. The Torx comparison checks the exact four-output law against the browser model before displaying finite draws. The JAX comparison checks the value and the derivative of x³ − 2x. No arbitrary code is submitted.
+
 ## 5.0 development preview · 2026-12-30
 
 All six numerical suites passed with Node and the local Python interpreter. The Django suite ran with the proposed REST framework wheel. Exact checks on counts and indices complement tolerance checks on floating-point values.
