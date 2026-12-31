@@ -4,6 +4,11 @@ from playwright.sync_api import sync_playwright
 
 url = os.getenv("LAB_TEST_URL", "http://127.0.0.1:18764/")
 sizes = [(320,568),(390,844),(430,932),(768,1024),(820,1180),(1024,768),(1180,820),(1366,1024),(1440,900)]
+# A focused device run uses the same assertions as the nine-size matrix.
+if os.getenv("LAB_WIDTHS"):
+    selected = {int(v) for v in os.environ["LAB_WIDTHS"].split(",")}
+    sizes = [(w, h) for w, h in sizes if w in selected]
+    assert selected == {w for w, _ in sizes}, "Unsupported viewport width"
 with sync_playwright() as pw:
     engine = os.getenv("LAB_ENGINE", "chromium")
     browser = getattr(pw, engine).launch(channel=os.getenv("LAB_BROWSER") or None)
@@ -100,15 +105,16 @@ with sync_playwright() as pw:
         page.locator(".steps a").first.click()
         page.wait_for_url("**/#/atmosphere")
         page.go_back()
-        page.wait_for_url("**/#/space")
+        page.wait_for_url("**/#/space?view=reference")
         page.go_forward()
         page.wait_for_url("**/#/atmosphere")
-        if mobile:
-            menu.tap()
+        # Immersive lessons use the curriculum drawer at every width.
+        menu.click()
         search=page.get_by_label("Search curriculum")
+        search.wait_for(state="visible")
         for concept in ["Dot product","Vectors","Probability","Variance","Bayesian inference","Markov chains","Monte Carlo","Gradients","JAX","Torx"]:
             search.fill(concept)
-            page.locator("nav a").first.wait_for()
+            page.locator("nav [role=status] ~ a").first.wait_for()
         search.fill("Monte Carlo")
         page.locator('nav a[href="#/monte-lab"]').click()
         page.wait_for_url("**/#/monte-lab")

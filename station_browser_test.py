@@ -40,9 +40,22 @@ with sync_playwright() as pw:
     tap("Stress case 90%")
     tap("Baseline 96%")
     tap("625")
+    chart=root.locator(".reading-plot").filter(has_text="Running success share")
+    trial=chart.get_by_label("Inspect Trial")
+    for name in ["Batch B", "Batch A"]:
+        button=root.get_by_role("button",name=name+" ·")
+        button.tap()
+        count=int(button.inner_text().split("·")[1].split("/")[0])
+        trial.press("End")
+        expect(chart.locator("label")).to_contain_text(f"625 · {100*count/625:g} %")
+        trial.press("Home")
+        assert chart.locator("label").inner_text().strip() in ["Trial 1 · 100 %", "Trial 1 · 0 %"]
+        trial.press("End")
+    curve=chart.locator("polyline").get_attribute("points")
     for label in ["Success","Failure"]:
         root.get_by_text(label,exact=True).tap()
         root.locator("button").filter(has_text="#").first.tap()
+        assert chart.locator("polyline").get_attribute("points")==curve
     tap("Worst-case SE meets")
     tap("Check decision")
     expect(root).to_contain_text("SAVED · MISSION 5")
