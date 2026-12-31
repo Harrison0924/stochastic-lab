@@ -2,16 +2,18 @@
 
 ## 5.3 · local evaluation only
 
-Use the frontend bundle and backend together. The only production backend change is the narrow validation of a study cursor with a named stage in `backend/api.py`. Existing cursor forms remain valid. No schema migration, dependency upgrade, new service, credential or environment change is required. Deployment is on hold. No production access was used.
+Use the frontend bundle and backend together. Backend changes cover validation of a study cursor with a named stage in `backend/api.py` and a presentation hint for the cubic counterexample in `backend/transfer_bank.py`. Existing cursor forms remain valid. No schema migration, dependency upgrade, new service, credential or environment change is required. Deployment is on hold. No production access was used.
 
 Build with `npm run build` in `frontend`. The TypeScript and production Vite build passed with existing router directive and bundle size warnings. Use the project Python environment for the browser scripts and put its interpreter first on PATH for the Node fixtures. This checkout used the isolated DRF test path and cached WebKit. The disposable WSGI test harness queues more concurrent asset requests while still processing one request at a time.
+
+**Visual refinement.** See the [integration inventory and screenshots](VISUAL_CONTEXT_REVIEW.md). WebKit ran both palettes at 1440 × 900, 1180 × 820, 820 × 1180 and 390 × 844 with local synthetic data. The review covers a 29-route dark sweep plus the initial light lesson, targeted touch, theme and arithmetic checks, and a calculation catalog run. No live service, environment, database or package pins were modified. Retain the staging hold and follow the [operator guide](DEPLOYMENT_GUIDE.md).
 
 **Checks during development**
 
 * 65 Django tests passed, including owner isolation and accepted and rejected study cursors. Dependency integrity passed. Node suites for arrays, curriculum, equipment, forecasting, pathways, station, studio and trials passed. The array and forecast checks used the existing JAX environment.
-* Static reference rendering covered 69 lessons. The catalog browser run exercised the first variant of all 129 questions across 41 sets. Adaptive help, mixed review, saved boards, milestones and cross-context records passed targeted browser checks. The bank and graders are unchanged. The transfer test also covered keyboard selection, tensor rotation and a valid alternative solution.
+* Static reference rendering covered 69 lessons. The catalog browser run exercised the first variant of all 129 questions across 41 sets. Adaptive help, mixed review, saved boards, milestones and cross-context records passed targeted browser checks. The 129 question identities, answer conditions and graders are unchanged. The transfer test also covered keyboard selection, tensor rotation and a valid alternative solution.
 * WebKit checks covered the [new guided screens](DEVELOPMENT_PROGRESS.md), full reference foundations and feedback, chapter journey, standalone labs, equipment, weather, saved networks and circuits, and exploration. The isolated hosted preview exercised owner boundaries, JAX CPU compilation reuse and weather persistence. The computing journey exercised native PNOT for both starting bits. All 17 fixed studio code examples agreed with the model. The station journey exercised a protected alternate plan.
-* The larger historical browser and responsive sweeps have updated reference entry points but were not run in full. Earlier successful tests do not establish human learning outcomes.
+* The full historical Edge browser suite passed, including KaTeX, plotted gate frequencies and restoring saved data after server restart. The isolated Edge touch suite passed. The separate responsive sweep passed all 79 curriculum links at 390, 820, 1180 and 1440 pixels wide. Its other five widths were outside this run. These results do not establish human learning outcomes.
 
 **Open checks and limits**
 

@@ -1,4 +1,4 @@
-# Stochastic Lab 5.0 development preview · operator guide
+# Stochastic Lab 5.3 development preview · operator guide
 
 **Hold for staging and owner approval.** No commands in this guide were run on Lightsail. Use a private staging copy first. Keep NOVA, Nginx, the service unit and existing environment unchanged.
 
@@ -39,10 +39,19 @@ python -m pip check
 python backend/manage.py test lab
 python backend/smoke.py
 python render_local.py
+python visual_context_test.py --catalog
+python chapter_screens_test.py
+python challenge_catalog_test.py
 python hosted_preview_test.py
 ```
 
 Use python verify.py --preview on a prepared Windows QA runner for the broader suite. Review skips. Scan the installed Linux environment separately. Stage the reviewed backend including all lesson text files, frontend/dist including the matching hashed assets, and updated requirements together. Exclude SQLite, secrets, node_modules, browser profiles, caches and test data. Verify artifact checksums and ownership. Preserve any local symlinks and environment files. Keep the previous code, assets and package set in restricted storage.
+
+### Matched visual refinement bundle
+
+Deploy the reviewed frontend and backend from the same revision. The calculus challenge uses a display hint in `backend/transfer_bank.py`. The stage cursor validator in `backend/api.py` accepts older bookmarks. Neither change needs a data conversion. Use the existing locked environment. Run the visual tests with local WebKit installed on the QA machine, outside the serving process. Some QA scripts write screenshots, so build the release from a clean source copy.
+
+In staging, open a saved lesson, switch Visualize → Calculate → Compare, refresh and check the chosen inputs and existing notebook. Toggle the theme with the binomial chart on screen. Confirm both its bars and legend change colors, then open the vectors lab and check the dot product inspector. Test a second owner session and verify access restrictions before considering the production switch. See [expected screens](VISUAL_CONTEXT_REVIEW.md).
 
 ## Rehearse backup and switch
 

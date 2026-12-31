@@ -1,5 +1,25 @@
 # Development progress · Stochastic Lab
 
+## 5.3 · visual context and theme refinement
+
+Recovered the stage-based preview at `7b5c374` with its lesson URLs, per-tab drafts, synced records and independent challenge engine. The next review found missing chart context in the new screens, a white inspector in dark labs, subdued chart colors, and a calculation layout that put a Markov legend below the visible workspace. See the [review and capture pairs](VISUAL_CONTEXT_REVIEW.md).
+
+| Local checkpoint | Main changes |
+|---|---|
+| `31466fd` | Guided model snapshots include series. Live planes, contours, graphs, reference plots, cumulative percentages, observed traces, lag estimates and CPU projections stay with their explanations. |
+| `85d810e` | Shared theme properties, Recharts axes and tooltips, native widgets, vector and playground inspectors, and a side-by-side calculation layout. |
+| `624dbd1` | Station batch convergence, reserve decisions, dependency paths for differentiation, cubic counterexample, selected-state legibility and gain-specific feedback. |
+| `8178d6c` | Tap explanations for false alarms and fixed-bit updates, the visual regression script and original WebKit screenshots. |
+| `bbf66a6` | Regression coverage for both batch curves, filtering, search and restoring the full reference URL using Back. |
+
+**Validation on disposable data.** TypeScript and Vite passed. Django passed 65 tests using the isolated DRF 3.18.3 overlay and the existing Python environment. The eight Node suites covered arrays, curriculum, equipment, forecast, pathways, station, studio and trials. The hosted preview verified Waitress, identity boundaries, existing progress, persisted weather and JIT reuse. The native comparisons exercised JAX and Torx CPU simulations. No dependencies changed.
+
+WebKit covered the 12 chapter screens, 69 calculation routes, 69 static reference renders, 129 first question variants across 41 sets, tutorial recovery and separate browser contexts, challenge feedback, equipment, stations, workshop reasoning, studio restore, weather and native comparisons. Both themes were exercised in the four requested sizes for representative screens. Measured comparisons include a gain change, a posterior of 16/17 after a second warning, 25% versus 20% for a Metropolis flip and a Gibbs redraw, and $10 versus $20 for half reserve under two damage assumptions.
+
+**Edge verification.** The full legacy browser test passed on Edge with a disposable database. Recorded Torx frequencies were 0.2989 for two runs at seed 42 and 0.2955 at seed 43 against the analytical 0.3. The touch suite and the responsive sweep at all four requested sizes passed. The historical Back assertion had expected the chapter introduction even though the preceding page was the full reference. The updated test verifies the exact reference URL and searches the drawer that now opens at all immersive widths.
+
+**Resume here.** Use the visual review to reproduce the screens. Verify the production-sized staging bundle under memory pressure, two physical devices, real touch and accessibility before release. Do a learner walkthrough of axes, likelihood versus posterior and retained states. The test results establish software behavior only.
+
 ## 5.3 · immersive lessons · local preview
 
 **Review at 1558d87.** The five links in Study changed the scroll position. The guided workbench, separate experiment, forms and reading shared a document. WebKit at 1024 × 768 measured 2,841 px for broadcasting, 3,142 for matrix operations, 2,836 for derivatives, 2,956 for moments and 2,989 for Bayes. A dedicated challenge already worked as an independent destination. The new shell uses that principle for lessons and preserves the challenge engine.
