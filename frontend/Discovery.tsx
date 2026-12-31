@@ -56,7 +56,13 @@ function Bayes({complete}:ExerciseProps){
   action<0?'Which option costs less on average? The fee is certain, but damage only occurs in storms.':
   (action===0?30:exposure)>Math.min(30,exposure)+1e-9?
   'Use risk after the warning. Expected damage is $50 × '+pct(a.p)+' = $'+exposure.toFixed(2)+'. Compare that with the $30 fee.':''
- const reading=useReading({title:'What does a warning tell us?',plot:{kind:'bars',label:'Storm and sensor',unit:'%',x:'Event',labels:['Prior storm','Hit | storm','Alarm | calm','Storm | alarm'],values:[p,hit,falseAlarm,a.p].map(v=>100*v),range:[0,100],note:'Read | as “among”. The two middle bars are reporting rates. The last bar is storm risk among reports.'},values:['Storm & warning '+pct(a.storm),'Calm & warning '+pct(a.calm)],entries:[['Prior',pct(p)],['Hit / false alarm',pct(hit)+' / '+pct(falseAlarm)],['Posterior',pct(a.p)]],
+ const reading=useReading({title:'What does a warning tell us?',plot:{kind:'bars',label:'Storm and sensor',unit:'%',x:'Event',labels:['Prior storm','Hit | storm','Alarm | calm','Storm | alarm'],values:[p,hit,falseAlarm,a.p].map(v=>100*v),range:[0,100],
+ details:[
+  twice?'Use the first update, 16 storm days among 24 warnings. Treat the next test as independent given the weather.':'The station saw 20 storms in 100 days. This is the starting risk before checking the sensor.',
+  pct(p)+' × '+pct(hit)+' ≈ '+pct(a.storm)+' of all days have both storm and alarm.',
+  pct(1-p)+' × '+pct(falseAlarm)+' ≈ '+pct(a.calm)+' of all days have a calm-weather alarm. They still count in the denominator.',
+  'Divide the storm alerts by all alerts. '+pct(a.storm)+' / '+pct(a.total)+' ≈ '+pct(a.p)+'.'
+ ],note:'Read | as “among”. The two middle bars are reporting rates. The last bar is storm risk among reports.'},values:['Storm & warning '+pct(a.storm),'Calm & warning '+pct(a.calm)],entries:[['Prior',pct(p)],['Hit / false alarm',pct(hit)+' / '+pct(falseAlarm)],['Posterior',pct(a.p)]],
  steps:['Start with storm probability '+pct(p),'Storm and warning = '+pct(p)+' × '+hit+' ≈ '+pct(a.storm),'Calm and warning = '+pct(1-p)+' × '+falseAlarm+' ≈ '+pct(a.calm),'Storm given warning = storm weight / both weights ≈ '+pct(a.p),'Expected damage = $50 × storm probability ≈ $'+exposure.toFixed(2)],impact:'Compare expected damage with the $30 fee. A warning is useful only if its rates differ between states.'})
  if(reading)return reading
  return <div className="bench"><section><h3>Which source produced the signal?</h3>

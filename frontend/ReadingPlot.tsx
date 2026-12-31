@@ -3,7 +3,7 @@ import './readingPlot.css'
 
 // A serializable observation. Comparison cards never recalculate the pinned series.
 export type PlotData={
- kind:'bars'|'line',label:string,unit:string,x:string,values:number[],labels?:string[],
+ kind:'bars'|'line',label:string,unit:string,x:string,values:number[],labels?:string[],details?:string[],
  note:string,reference?:number,referenceName?:string,range?:[number,number],start?:number
 }
 // Use the complete, ordered batch even when the learner filters individual trips.
@@ -35,7 +35,9 @@ export function ReadingPlot({model:m,onPick,selected}:{model:PlotData,onPick?:(i
  <div className="reading-bars">{m.values.map((v,j)=>
   <button key={j} aria-pressed={j===i} onClick={()=>pick(j)}>
    <span>{name(j)}</span><span className="reading-track"><i style={{width:100*(v-min)/(max-min)+'%'}}/></span><b>{fmt(v)}</b>
-  </button>)}</div>:
+  </button>)}
+  {m.details?.[i]&&<p role="status"><strong>{name(i)}</strong> · {m.details[i]}</p>}
+ </div>:
  <><svg viewBox="0 0 400 185" role="img" aria-label={m.x+' horizontally, '+m.label+' vertically in '+m.unit}
  onPointerDown={e=>{
   const pt=new DOMPoint(e.clientX,e.clientY).matrixTransform(e.currentTarget.getScreenCTM().inverse())

@@ -86,7 +86,14 @@ function Walk({complete}:ExerciseProps){
  const [choice,pick]=useDraft('Walk.choice',-1)
  const previous=usePrior({state,method,draw,probability})
  const [last,save]=useDraft('Walk.last','')
- const reading=useReading({title:'Will the right bit change?',values:[bit(state),'Try '+bit(to),'Record '+bit(next)],entries:[['Rule',method?'Gibbs':'Metropolis'],['Draw',draw],['Switch',pct(probability)]],
+ const reading=useReading({title:'Will the right bit change?',
+ plot:{kind:'bars',label:'One update from '+bit(state),unit:'%',x:'Next state',
+ labels:['Switch to '+bit(to),'Stay at '+bit(state)],range:[0,100],values:[100*probability,100*(1-probability)],
+ details:[
+  (method?'Redraw the right bit. Its alternative has weight '+a+' out of '+(a+b)+'.':'Try the opposite bit. Its weight divided by the current weight is '+a+'/'+b+'. Cap this ratio at 1.'),
+  (method?'Gibbs can redraw the current bit.':'A rejected flip repeats the current state.')+' The remaining chance is 1 − '+pct(probability)+' = '+pct(1-probability)+'.'
+ ],note:'The first bit stays fixed. These bars predict the next step from here. Long-run frequencies concern many steps.'},
+ values:[bit(state),'Try '+bit(to),'Record '+bit(next)],entries:[['Rule',method?'Gibbs':'Metropolis'],['Draw',draw],['Switch',pct(probability)],['Record',bit(next)]],
  steps:['Current weight '+b+' · alternative weight '+a,(method?'Conditional share = '+a+' / ('+a+' + '+b+')':'Acceptance = min(1, '+a+' / '+b+')')+' ≈ '+pct(probability),draw+(draw<probability?' < ':' ≥ ')+probability.toFixed(4)+' → record '+bit(next)],impact:'A repeat still contributes one visit. Removing repeats changes the observed proportions.'})
  if(reading)return reading
  return <div className="bench"><section><h3>Two bits · four states</h3>
