@@ -89,3 +89,8 @@
 .cq-ok button[aria-pressed=true]{color:#fff;-webkit-text-fill-color:#fff}
 .cq-tip{padding-left:32px}
 .cq-tip li+li{margin-top:6px}
+
+.cq select{font:inherit;background:var(--paper);color:inherit;max-width:100%;min-height:46px;border:1px solid var(--line);border-radius:10px;padding:6px}
+.cq .cq-daily p{margin:6px 0}.cq .cq-daily small{font-weight:400}
+.cq-repair{background:var(--paper);padding:clamp(12px,3vw,26px);border-radius:16px;border:1px solid var(--line)}
+.cq-repair h2{font-size:22px;line-height:1.35}.cq-repair .cq-cells{margin:24px auto}

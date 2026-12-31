@@ -228,3 +228,25 @@ class PuzzleAPI(TestCase):
                     result=act("check",deck(key,variant)[slot].solution)
                     self.assertTrue(result["solved"])
                     self.assertEqual(result["independent"],bool(variant))
+
+
+class GuidedPause(TestCase):
+    def test_revision_and_help(self):
+        def send(action,rev,a=None):
+            return self.client.post("/api/v1/challenges",dict(set="conditioning",slot=0,answer=a,
+                                    action=action,revision=rev),content_type="application/json")
+        self.assertEqual(send("coach",0).status_code,400)
+        wrong=[1,1,0,0]
+        for i in range(2):
+            self.assertEqual(send("check",i,wrong).json()["recentError"],"condition reversed")
+        self.assertEqual(send("coach",1).status_code,409)
+        r=send("coach",2).json()
+        self.assertEqual(r["answer"],wrong)
+        self.assertEqual(r["patterns"],{"condition reversed":2})
+        self.assertEqual(send("coach",3).status_code,400)
+        r=send("check",3,deck("conditioning",0)[0].solution).json()
+        self.assertTrue(r["assisted"] and r["review"])
+        self.assertEqual((r["helpedRounds"],r["clean"],r["interval"]),(1,0,1))
+        again=send("again",4).json()
+        self.assertFalse(again["coached"])
+        self.assertEqual(again["coachedTotal"],1)

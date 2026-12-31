@@ -4,11 +4,8 @@ import {api} from './client'
 import {ChallengeBoard,Board,NativeComparison} from './ChallengeBoards'
 import './challenges.css'
 
-type Evidence={objective:string,solved:boolean,first:boolean|null,firstAided:boolean,review:boolean,due:boolean,last:string,independent:boolean,
- assisted:boolean,tries:number,hints:number,round:number,hintTotal:number,misses:number,revision:number,passes:number,clean:number}
-type SetInfo={title:string,id:string,chapter:string,lesson:string,items:Evidence[]}
-type Entry={set:string,slot:number}
-type Catalog={sets:SetInfo[],completed:string[]}
+import {Catalog,Entry,Evidence,SetInfo,modes,pathway,profile} from './pathways'
+import {Repair} from './Repair'
 type Problem=Evidence&{prompt:string,board:Board,answer:number[]|null,tips:string[],feedback:string,marks:number[],worked?:string,
  solution?:number[],variant:number,difficulty:string,cue?:number[]}
 const label=(q:Evidence)=>q.independent?'Independent':q.assisted?'With help':q.solved?'After retry':q.review?'Needs review':'To try'
@@ -17,35 +14,35 @@ const home=(id:string)=>'/learn?chapter='+id
 const same=(a:number[],b:number[])=>!!b&&a.length===b.length&&a.every((n,i)=>n===b[i])
 const entry=(q:Entry)=>q.set+'-'+q.slot
 
-function mixed({sets,completed}:Catalog){
- const ranked=sets.flatMap((s,i)=>s.items.map((q,slot)=>({q,set:s.id,slot,i,priority:
-  !q.solved&&(q.review||q.round>0)?0:q.due&&q.review?1:q.due?2:!q.solved&&completed.includes(s.chapter)?3:
-  !q.solved&&s.chapter==='foundations'?4:5})))
-  .filter(r=>r.priority<5).sort((a,b)=>a.priority-b.priority||a.q.last.localeCompare(b.q.last)||a.slot-b.slot||a.i-b.i)
- const seen=new Set<string>()
- return ranked.filter(x=>!seen.has(x.set)&&seen.add(x.set)).slice(0,3)
-}
-
 function CatalogView({book}:{book:Catalog}){
- const today=mixed(book)
+ const [mode,choose]=useState(0),[minutes,set]=useState(5)
+ const today=pathway(book,mode,minutes)
  return <><Link to="/learn">← Learn</Link><h1>Visual practice</h1>
- <p>Pick a milestone or revisit a mix. Your chapter record stays separate.</p>
- {today.length?<section className="cq-daily"><div><b>Today’s practice</b><p>{today.map(x=>x.q.objective).join(' · ')}</p></div>
+ <div className="cq-row"><label>Path <select aria-label="Path" value={mode} onChange={e=>choose(+e.target.value)}>{modes.map((m,i)=><option key={i} value={i}>{m}</option>)}</select></label>
+ <div className="cq-strip">{[5,10,15].map(n=><button key={n} aria-pressed={minutes===n} onClick={()=>set(n)}>{n} min</button>)}</div></div>
+ {today.length?<section className="cq-daily"><div><b>Today’s practice · {today.length} tasks</b>
+ {today.map(x=><p key={entry(x)}>{x.q.objective} <small>· {x.reason}</small></p>)}</div>
  <Link className="cq-main" to={'/challenge?mix='+today.map(entry).join(',')}>Start practice</Link></section>:
- <p>No reviews due. Choose any set to replay it.</p>}
- <details><summary>How review works</summary><p>Start with unfinished attempts, then due reviews, learned chapters and foundations. Each mix uses up to three different sets. Review after help or a retry is due the next UTC day. Independent wins move review to 3, 7 and then 14 days. A clean solve means a correct first check without hints in that round.</p></details>
+ <p>No tasks due on this path. Choose any set below.</p>}
+ <details><summary>Your evidence by skill</summary>
+ <p>A task counts at most once towards breadth, including on replay. These observations guide practice. They do not measure retention.</p>
+ {profile(book).map(t=><div key={t.skill} className="cq-result"><div><b>{t.topic}</b> · {t.review?'Review recommended':t.clean&&t.transfer?'Transfer demonstrated':t.clean?'Independent application':t.assisted?'Assisted application':t.guided?'Guided practice':t.tried?'Attempted':t.exposed?'Chapter completed':'New'}
+ <p>{t.first}/{t.tried} first checks unaided · {t.clean}/{t.distinct} distinct independent · {t.transfer} transfer</p>
+ <small>{t.misses} errors · {t.hints} hints · {t.assisted} assisted rounds {t.last&&'· last independent '+t.last}</small>
+ {t.patterns.length>0&&<p>Past difficulties · {t.patterns.map(([n,c])=>n+' × '+c).join(' · ')}</p>}</div></div>)}</details>
+ <details><summary>How review works</summary><p>Mixed practice starts with unfinished work and due tasks. It favors prerequisites and different examples of difficult skills. Time is an estimate of three tasks per five minutes. After help, review is due the next UTC day. Independent checks on distinct dates space reviews by 3, 7 and then 14 days. You can always select a set.</p></details>
  <div className="cq-list">{book.sets.map(s=><Link key={s.id} to={toSet(s.id)}>
  <b>{s.title}</b><span>{s.items.filter(q=>q.solved).length}/{s.items.length} complete · {s.items.filter(q=>q.independent).length} independent</span>
- <small>{s.items.some(q=>q.review)?'Review recommended':s.items.some(q=>q.due)?'Due for another look':s.items.every(q=>q.independent)?'Independent mastery':s.items.at(-1).objective}</small>
+ <small>{s.items.some(q=>q.review)?'Review recommended':s.items.some(q=>q.due)?'Due for another look':s.items.every(q=>q.independent)?'Independent this round':s.items.at(-1).objective}</small>
  {s.items.at(-1).tries>0&&<small>Transfer · {label(s.items.at(-1))}</small>}</Link>)}</div></>
 }
 
 function Results({items,back,replay}:{items:(Evidence&Entry)[],back:string,replay:(i:number)=>void}){
  return <><small>SESSION REVIEW</small><h1>{items.every(q=>q.independent)?'Solved independently':'What to revisit'}</h1>
  <p>First check on the original round · {items.filter(q=>q.first).length} of {items.length} correct, {items.filter(q=>q.first&&!q.firstAided).length} without help. Independent now · {items.filter(q=>q.independent).length} of {items.length}.</p>
- {items.map((q,k)=><div className="cq-result" key={entry(q)}><div><b>{q.objective}</b><p>{label(q)} · {q.tries} checks · {q.hints} help steps</p>
+ {items.map((q,k)=><div className="cq-result" key={entry(q)}><div><b>{q.objective}</b><p>{label(q)} · {q.tries} checks · {q.hints} help steps{q.coached?' · guided pause':''}</p>
  {q.round>0&&<small>Across versions · {q.clean} independent of {q.passes} solves · {q.hintTotal} help steps</small>}</div><button onClick={()=>replay(k)}>Try another version</button></div>)}
- <p>Use a fresh version to revisit assisted answers. Three versions rotate. Some concepts deliberately keep the same example.</p>
+ <p>Use a fresh version to revisit assisted answers. New versions cycle through three examples. Some concepts deliberately keep the same example.</p>
  <div className="cq-row"><Link className="cq-main" to={back}>Return to Learn</Link><Link to="/challenge">All practice</Link></div></>
 }
 
@@ -55,7 +52,7 @@ function Session({book,deck,queue,update}:{book:Catalog,deck?:SetInfo,queue:Entr
  const [index,go]=useState(deck?(pending<0?items.length:pending):0)
  const [q,show]=useState<Problem>(),[a,set]=useState<number[]>([]),[past,remember]=useState<number[][]>([])
  const [busy,wait]=useState(false),[error,warn]=useState(''),[fresh,retry]=useState(false)
- const [reviewing,confirm]=useState(false)
+ const [reviewing,confirm]=useState(false),[coaching,coach]=useState(false)
  const heading=useRef<HTMLHeadingElement>(null)
  const current=items[index],info=book.sets.find(s=>s.id===current?.set)
  const back=deck?home(deck.chapter):'/learn'
@@ -63,11 +60,12 @@ function Session({book,deck,queue,update}:{book:Catalog,deck?:SetInfo,queue:Entr
   show(next);update(next,{set:current.set,slot:current.slot})
   if(!keep){set(next.answer||next.board.initial);remember([])}
  }
- async function act(action:'again'|'check'|'hint',revision=q.revision){
+ async function act(action:'coach'|'again'|'check'|'hint',revision=q.revision){
   wait(true);warn('')
   try{
    const value:Problem=await api('challenges',{set:current.set,slot:current.slot,revision,action,answer:action==='check'?a:null})
    apply(value,action!=='again')
+   if(action==='coach')coach(true)
   }catch(e){warn(String(e))}
   finally{wait(false)}
  }
@@ -87,6 +85,7 @@ function Session({book,deck,queue,update}:{book:Catalog,deck?:SetInfo,queue:Entr
   remember(h=>[...h.slice(-49),a]);set(x)
  }
  if(!current)return <Results items={items} back={back} replay={i=>jump(i,true)}/>
+ if(coaching&&q)return <Repair skill={info.skill} reason={q.recentError} finish={()=>coach(false)}/>
  const checked=q&&same(a,q.answer)
  const ready=q&&!(q.board.kind==='pick'&&a[0]===-1||q.board.kind==='align'&&a.includes(0))
  const next=deck?items.findIndex(x=>!x.solved):index+1
@@ -107,13 +106,14 @@ function Session({book,deck,queue,update}:{book:Catalog,deck?:SetInfo,queue:Entr
  <button disabled={busy||same(a,q.board.initial)} onClick={()=>edit(q.board.initial)}>Reset</button>
  {q.hints<4&&<button disabled={busy} onClick={()=>act('hint')}>{q.hints===3?'Show worked solution':'Hint '+(q.hints+1)+'/3'}</button>}
  </div><button className="cq-main" disabled={busy||!ready||checked} onClick={()=>act('check')}>Check answer</button></div>}
+ {!q.solved&&(q.tries>=2||q.hints>=2)&&<p><button disabled={busy} onClick={()=>q.coached?coach(true):act('coach')}>Try a smaller problem</button> · Counts as guided help. Your board stays here.</p>}
  {q.tips.length>0&&!q.solved&&<ol className="cq-tip" role="status">{q.tips.map(t=><li key={t}>{t}</li>)}</ol>}
  <div aria-live="polite">{checked&&<div className={'cq-note'+(q.solved?' success':'')}>
  <strong>{q.solved?label(q):'Look again'}</strong> · {q.solved?q.worked:q.feedback}
  </div>}</div>
  {q.worked&&<details open={!q.solved} key={String(q.solved)}><summary>{q.solved?'Why this matters':'Worked solution'}</summary><p>{q.solved?q.feedback:q.worked}</p></details>}
  {q.solved&&<NativeComparison b={q.board} a={a}/>}
- {q.solved&&<div className="cq-row"><small>Saved · {q.tries} checks · {q.hints} help steps</small>
+ {q.solved&&<div className="cq-row"><small>Saved · {q.tries} checks · {q.hints} help steps{q.coached?' · guided pause':''}</small>
  <button className="cq-main" onClick={()=>jump(next<0?items.length:next)}>{next<0||next>=items.length?'Review results':'Next question →'}</button></div>}
  {!q.solved&&(q.tries>1||q.hints>=2)&&<p>Need a refresher? <Link to={'/'+info.lesson}>Review the prerequisite</Link> · Only checked answers and hints are saved.</p>}
  </>:!error&&<p role="status">Opening question…</p>}
@@ -125,7 +125,7 @@ export default function Challenges(){
  const [book,store]=useState<Catalog>(),[failed,warn]=useState('')
  useEffect(()=>{let active=true;api('challenges').then(x=>{if(active)store(x)}).catch(e=>warn(String(e)));return()=>{active=false}},[])
  const deck=book?.sets.find(s=>s.id===params.get('set'))
- const mix=(params.get('mix')||'').split(',').slice(0,3)
+ const mix=(params.get('mix')||'').split(',').slice(0,9)
  const queue=deck?deck.items.map((_,slot)=>({set:deck.id,slot})):mix.flatMap((id,i)=>{
  const [set,k]=id.split('-'),slot=Number(k)
  return mix.indexOf(id)===i&&Number.isInteger(slot)&&book?.sets.find(s=>s.id===set)?.items[slot]?[{set,slot}]:[]

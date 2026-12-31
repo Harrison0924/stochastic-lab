@@ -1,0 +1,48 @@
+from pathlib import Path
+from learning_server import url,server,sync_playwright,expect
+
+shots=Path("docs/studio")
+shots.mkdir(exist_ok=True)
+with sync_playwright() as pw:
+    browser=pw.webkit.launch()
+    p=browser.new_page(has_touch=True,viewport=dict(width=820,height=1180))
+    p.set_default_timeout(12000)
+    def tap(name):
+        p.get_by_role("button",name=name,exact=True).tap()
+    p.goto(url+"#/challenge?set=conditioning")
+    cells=p.locator(".cq-stage .cq-cells button")
+    for k in [0,1]:
+        cells.nth(k).tap()
+    tap("Check answer")
+    expect(p.locator(".cq-note")).to_contain_text("fault row")
+    cells.nth(1).tap()
+    tap("Check answer")
+    tap("Try a smaller problem")
+    repair=p.locator(".cq-repair")
+    expect(repair).to_contain_text("alarm")
+    for k in [0,1]:
+        repair.locator(".cq-cells button").nth(k).tap()
+    tap("Check this step")
+    tap("Try the contrast")
+    for k in [0,2]:
+        repair.locator(".cq-cells button").nth(k).tap()
+    tap("Check this step")
+    expect(repair).to_contain_text("silent misses")
+    p.screenshot(path=shots/"repair.png")
+    tap("Return to problem")
+    expect(cells.nth(0)).to_have_attribute("aria-pressed","true")
+    cells.nth(2).tap()
+    tap("Check answer")
+    expect(p.locator(".cq-note")).to_contain_text("With help")
+    p2=browser.new_page(viewport=dict(width=390,height=844))
+    p2.goto(url+"#/challenge")
+    p2.get_by_text("Your evidence by skill",exact=True).click()
+    expect(p2.locator(".cq-result").filter(has_text="Conditioning on evidence")).to_contain_text("condition reversed")
+    p2.get_by_label("Path",exact=True).select_option("2")
+    expect(p2.locator(".cq-daily")).to_contain_text("Revisit")
+    p2.screenshot(path=shots/"reviews.png")
+    assert p2.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
+    browser.close()
+server.shutdown()
+server.server_close()
+print("Targeted pause, saved board, guided grade, cross-device evidence and review passed")

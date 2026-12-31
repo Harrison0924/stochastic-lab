@@ -1,0 +1,22 @@
+# 5.2 work plan and checkpoints
+
+The clean starting revision is c1d6702. Keep the existing visual51 keys, including slot order, and every 5.1 lesson and record. Test in temporary databases. No production access, upgrade or release.
+
+## Review
+
+* The 16 generators in challenge_bank.py publish 54 tasks. All have examples, cues and witnesses. Many choices rotate the same distractors. The final question of a set is called transfer even when it shares a context. Challenges.tsx and challenges.py count repeated wins. Distinct tasks and an unfamiliar application supply stronger evidence.
+* Hints preserve work but most second errors lead back to a full lesson. The current daily list uses UTC intervals and the first few eligible tasks. It cannot distinguish a reversed denominator from trouble interpreting a false alarm. Avoid inferring a diagnosis from a single ambiguous selection.
+* Arrays and direct geometry have strong boards. The independence and covariance bridge, reversing operations, invalid addresses, row versus column reductions, joint weights and sampler interpretation need more practice. Reuse typed boards, visual grids and deterministic variants.
+* NetworkBench uses exact binary rows with a fixed focus on equipment B. GradientBench traces numerical operations. PumpLab and the native gate comparison distinguish exact and sampled runs. They lack an editable common graph with factors, observations, saved alternatives and a shared numerical trace. Native calls use one process-wide slot and bounded, authenticated requests. Keep those limits.
+
+## Priorities
+
+1. Preserve the record format, attach error evidence and a transparent profile, add contextual repairs and short choice-based practice routes. Test replay, assistance and stale saves.
+2. Append new foundations sets under new keys. Check independent mathematical oracles and representative touch workflows before applying those patterns to probability and computation.
+3. Introduce a bounded discrete editor using the same enumeration for directed models and factors. Test cycle rules, impossible evidence, normalization and persistence before native comparisons.
+4. Validate small circuit operations against the installed Torx API. Add reproducible numerical comparisons, inference traces and executable snippets within supported domains.
+5. Repeat release checks, inspect learner screenshots, record partial work and next steps. Keep the preview local.
+
+
+### A · tutoring checkpoint
+Added evidence on visual51 records, transparent due dates, six practice filters and guided pauses. The 5.1 bank and IDs stay unchanged. Build, nine original challenge tests, pathway-test.mjs and the two-context WebKit adaptive_browser_test.py passed. The browser caught a missing accessible name on the path selector, now fixed. Additional guided-pause API regression added for the next run. Next register and check the transfer sets.

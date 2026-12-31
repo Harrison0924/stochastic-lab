@@ -107,6 +107,13 @@ function Adjust(props:Props&{b:Editor}){
  <div className={'cq-editor '+(graph?'cq-geom':'')}>
  {graph&&<Plane {...props}/>}
  {view==='shape'&&<div className="cq-shape" style={columns(a[1])}>{indices(a[0]*a[1]).map(i=><span key={i}>{i+1}</span>)}</div>}
+ {view==='stack'&&<><div className="cq-strip">{indices(a[0]).map(k=><div key={k} className="cq-shape" style={columns(a[2])}>{indices(a[1]*a[2]).map(i=><span key={i}>{i+1+k*a[1]*a[2]}</span>)}</div>)}</div><b>({a.join(', ')}) · {a[0]*a[1]*a[2]} entries</b></>}
+ {view==='rebuild'&&<Matrix rows={[a]}/>}
+ {view==='parabola'&&<svg viewBox="0 0 300 150" role="img" aria-label={'Parabola with minimum at '+a.join(', ')} style={{maxWidth:'360px',width:'100%'}}>
+ <path d="M10 110H290M150 0V145" stroke="currentColor"/>
+ <polyline fill="none" stroke="var(--accent)" strokeWidth="3" points={indices(101).map(i=>{const x=i/10-5;return (150+28*x)+','+(110-10*((x-a[0])**2+a[1]))}).join(' ')}/>
+ <circle cx={150+28*a[0]} cy={110-10*a[1]} r="5" fill="var(--amber)"/>
+ {[-4,-2,0,2,4].map(x=><text key={x} x={150+28*x} y="129" fill="currentColor">{x}</text>)}</svg>}
  {view==='rows'&&<Matrix rows={matrix.map((r,i)=>r.map(v=>v+a[i]))}/>}
  {view==='basis'&&<div className="cq-basis">{b.transition?<><b>From OK · {a[0]+a[1]}/10</b><b>From failed · {a[2]+a[3]}/10</b></>:<><b>Right → ({a[0]}, {a[2]})</b><b>Up → ({a[1]}, {a[3]})</b></>}</div>}
  {view==='mass'&&<div className="cq-mass">{a.map((x,i)=><div key={i}><i style={{height:x/b.max*100+'%'}}/><span>{labels[i]}</span></div>)}</div>}

@@ -5,6 +5,7 @@ from django.http import JsonResponse
 from rest_framework.exceptions import ValidationError
 from lab.models import Record
 from challenge_bank import DECKS, VARIANTS
+from tutoring import GROUPS, group, proof, record_error
 
 PREFIX = "visual51/"
 
@@ -26,10 +27,10 @@ def empty():
 
 
 def summary(d, today):
-    review = d["priorReview"] or d["tries"] > 0 and not d["independent"] or d["hints"] > 0
+    review = d["priorReview"] or d["tries"] > 0 and not d["independent"] or d["hints"] > 0 or d.get("coached",False)
     gap = [1,3,7,14][min(d["streak"],3)]
     age = (today-date.fromisoformat(d["last"])).days if d["last"] else 0
-    return dict(firstAided=d.get("firstAided",False),**{k:d[k] for k in ("tries","hints","solved","last","first","independent","assisted",
+    return dict(**proof(d),firstAided=d.get("firstAided",False),**{k:d[k] for k in ("tries","hints","solved","last","first","independent","assisted",
                                       "passes","clean","misses","hintTotal","revision","round")},
                 review=review, due=bool(d["last"]) and age>=gap, interval=gap)
 
@@ -42,7 +43,9 @@ def catalog(today):
         items = [dict(objective=q.objective, transfer=i==len(tasks)-1,
                       **summary(records.get(f"{PREFIX}{key}/{i}",empty()),today))
                  for i,q in enumerate(tasks)]
-        sets.append(dict(id=key,title=name,chapter=chapter,lesson=lesson,items=items))
+        skill=group(key)
+        sets.append(dict(id=key,title=name,chapter=chapter,lesson=lesson,items=items,
+                         skill=skill,topic=GROUPS[skill][0],base=GROUPS[skill][1]))
     learned = Record.objects.filter(name__startswith="learn4/", name__endswith="/applied")
     return JsonResponse(dict(sets=sets, completed=[s.split("/")[1] for s in learned.values_list("name",flat=True)]))
 
@@ -68,17 +71,21 @@ def challenges(request):
     if not reading:
         require(set(body) == {"set","slot","revision","action","answer"})
         action, a, rev = body["action"],body["answer"],body["revision"]
-        require(type(rev) is int and action in ("check","hint","again"))
+        require(type(rev) is int and action in ("check","hint","again","coach"))
         if rev != d["revision"]:
             return conflict
         if action=="again":
             require(d["solved"] and a is None)
             d.update(round=d["round"]+1, answer=None, tries=0, hints=0, solved=False,
-                     assisted=False, independent=False)
+                     assisted=False, independent=False, coached=False)
             q = deck(key,d["round"] % VARIANTS)[slot]
         else:
             require(not d["solved"])
-            if action=="hint":
+            if action=="coach":
+                require(a is None and not d.get("coached") and (d["tries"]>=2 or d["hints"]>=2))
+                d["coached"]=True
+                d["coachedTotal"]=d.get("coachedTotal",0)+1
+            elif action=="hint":
                 require(d["hints"]<4 and a is None)
                 d["hints"]+=1
                 d["hintTotal"]+=1
@@ -88,12 +95,16 @@ def challenges(request):
                 d["answer"]=a
                 d["tries"]+=1
                 d["misses"]+=int(not d["solved"])
+                if not d["solved"]:
+                    record_error(d,key,slot,q,a)
+                aided=bool(d["hints"] or d.get("coached"))
                 if d["first"] is None:
                     d["first"]=d["solved"]
-                    d["firstAided"]=bool(d["hints"])
+                    d["firstAided"]=aided
                 if d["solved"]:
                     d["passes"]+=1
-                    d["assisted"]=d["hints"]>0
+                    d["helpedRounds"]=d.get("helpedRounds",0)+int(aided)
+                    d["assisted"]=aided
                     d["independent"]=not d["assisted"] and d["tries"]==1
                     d["clean"]+=int(d["independent"])
                     d["priorReview"]=not d["independent"]
@@ -113,7 +124,7 @@ def challenges(request):
 
     reveal=d["solved"] or d["hints"]==4
     feedback=q.application if d["solved"] else q.check(d["answer"]) if d["answer"] is not None else ""
-    item=dict(**summary(d,today), variant=d["round"]%VARIANTS, objective=q.objective, prompt=q.prompt,
+    item=dict(**summary(d,today), transfer=slot==len(deck(key,0))-1, variant=d["round"]%VARIANTS, objective=q.objective, prompt=q.prompt,
               board=q.board, answer=d["answer"], tips=q.hints[:min(3,d["hints"])], feedback=feedback,
               marks=q.marks(d["answer"]) if feedback and not d["solved"] else [],
               difficulty="Transfer" if slot==len(deck(key,0))-1 else "Recognize" if slot==0 else "Apply")
