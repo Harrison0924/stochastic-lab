@@ -1,13 +1,13 @@
-import {useState} from 'react'
+import {useDraft,useScope,useStage,GuideScreens} from './Screen'
 import {tensor,multiply,replace,indices,aggregate} from './arrayModel'
 import {Lens,Help} from './MathLens'
 import {Grid,Options,Play,Edit,slot,ChangeNote,Change} from './VisualMath'
 
 export function ProductsBench({dot=false}:{dot?:boolean}){
  const first=()=>dot?{a:tensor([1,2],[3,2]),b:tensor([2,1],[2,1])}:{a:tensor([2,3],[2,1,3,4,2,1]),b:tensor([3,2],[1,3,4,2,2,5])}
- const [models,store]=useState([first()])
- const [dest,locate]=useState(0),[k,match]=useState(0),[side,select]=useState(0)
- const [note,tell]=useState<Change>(),[prediction,predict]=useState(-1)
+ const [models,store]=useDraft('ProductsBench.models',[first()])
+ const [dest,locate]=useDraft('ProductsBench.dest',0),[k,match]=useDraft('ProductsBench.k',0),[side,select]=useDraft('ProductsBench.side',0)
+ const [note,tell]=useDraft<Change>('ProductsBench.note',),[prediction,predict]=useDraft('ProductsBench.prediction',-1)
  const {a,b}=models.at(-1)!,{terms,out}=multiply(a,b)
  const [rows,n]=a.shape,cols=b.shape[1],row=Math.floor(dest/cols),col=dest%cols
  const pairs=terms[dest],values=pairs.map(([i,j])=>a.data[i]*b.data[j])
@@ -27,13 +27,32 @@ export function ProductsBench({dot=false}:{dot?:boolean}){
   store([...models.slice(-15),edited])
  }
  const label=(v:number)=>dot?'Component '+v:'Pair '+v
- return <section className="vm"><div className="vm-top"><strong>{dot?'One basket · matching components':'Two suppliers · two orders'}</strong>
+ const scope=useScope(),stage=useStage()
+ if(scope&&stage!==1){
+  const price=dot?b.data[j]:a.data[i]
+  const line=(m:number)=>a.data[pairs[m][0]]+' × '+b.data[pairs[m][1]]+' = '+values[m]
+  const board=<><Grid t={out} name="Quotes" selected={dest} pick={d=>focus(d,0,0)}/>
+   <div className="vm-equation">{values.map((_,m)=><button key={m} aria-pressed={m===k} onClick={()=>focus(dest,m,side)}>{line(m)}</button>)}</div></>
+  return <GuideScreens data={{
+   title:dot?'How much does the basket cost?':'Which supplier gives the lower quote?',
+   intro:'Match each unit price with its quantity. Multiplying one pair gives that item’s cost. Adding all the costs gives the bill.',
+   why:dot?'One dot product turns two ordered lists into one cost.':'A matrix product does this once for each supplier row and order column.',
+   example:board,board,columns:cols,values:out.data.map(x=>'$'+x),
+   entries:[[dot?'Quantities':'Prices',pairs.map(([i])=>a.data[i]).join(', ')],[dot?'Prices':'Quantities',pairs.map(([,j])=>b.data[j]).join(', ')],['Quote ['+row+', '+col+']','$'+out.data[dest]]],
+   steps:['Pair row '+row+' with column '+col+'.',...values.map((_,m)=>line(m)),values.join(' + ')+' = $'+out.data[dest]],
+   impact:'An extra unit of item '+k+' adds $'+price+' to this quote. Other quantities stay fixed.',
+   task:{question:dot?'Buy one more of item '+k+'. How does the bill change?':'Order '+col+' needs one more unit of item '+k+'. What is the change for supplier '+row+'?',
+    choices:['Add the matching price ($'+price+')','Add the entire quote again','Change every item price'],answer:0,
+    why:'Only this quantity changes. Its price multiplies the one-unit difference.',hint:'Keep all the other pairs fixed. Which multiplier is attached to this quantity?'}
+  }}/>
+ }
+ return <section className="vm"><div className="vm-top">{scope&&<b>{dot?'Pick a component to trace its cost.':'A row of prices × a column of quantities → one quote.'}</b>}<strong>{dot?'One basket · matching components':'Two suppliers · two orders'}</strong>
  <button onClick={()=>{store([first()]);focus(0,0,0)}}>Reset products</button>
  <button disabled={models.length<2} onClick={()=>{store(models.slice(0,-1));tell(undefined)}}>Undo product</button></div>
- <p>{dot?'Three apples and two oranges. Prices start at $2 and $1. Predict which price changes the bill more.':'Each row of A lists three unit prices in dollars. Each column of B lists quantities for one order in the same item order. Pick a quote to see where it comes from.'}</p>
+ {!scope&&<p>{dot?'Three apples and two oranges. Prices start at $2 and $1. Predict which price changes the bill more.':'Each row of A lists three unit prices in dollars. Each column of B lists quantities for one order in the same item order. Pick a quote to see where it comes from.'}</p>}
  <div className="vm-split"><div>
- {!dot&&<><Options label="Supplier" items={indices(rows).map(i=>'Row '+i)} current={row} onPick={v=>focus(v*cols+col,0,0)}/>
- <Options label="Order" items={indices(cols).map(j=>'Column '+j)} current={col} onPick={v=>focus(row*cols+v,0,1)}/></>}
+ {!dot&&<div className="s53-pickers"><Options label="Supplier" items={indices(rows).map(i=>'Row '+i)} current={row} onPick={v=>focus(v*cols+col,0,0)}/>
+ <Options label="Order" items={indices(cols).map(j=>'Column '+j)} current={col} onPick={v=>focus(row*cols+v,0,1)}/></div>}
  <div className="vm-pair"><Grid name="A" t={a} selected={i} active={pairs.map(x=>x[0])} pick={v=>focus(Math.floor(v/n)*cols+col,v%n,0)}/>
  <Grid name="B" t={b} selected={j} active={pairs.map(x=>x[1])} pick={v=>focus(row*cols+v%cols,Math.floor(v/cols),1)}/></div>
  <Edit label={(side?'B':'A')+slot(t,ix)} value={t.data[ix]} min={0} max={12} change={change}/>

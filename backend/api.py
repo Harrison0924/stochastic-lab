@@ -198,7 +198,7 @@ def api(request,section):
         key,value=d.get("key"),d.get("value")
         check(isinstance(key,str) and len(key)<=85 and isinstance(value,str))
         if key in ("academy:last","stochastic:resume"):
-            check(re.fullmatch(r"/[a-z_]+(?:-lab(?:\?activity=[1-5](?:&mode=sandbox)?)?)?",value))
+            check(re.fullmatch(r"/[a-z_]+(?:\?stage=(?:understand|visualize|calculate|compare|apply)|-lab(?:\?activity=[1-5](?:&mode=sandbox)?)?)?",value))
             Record.objects.update_or_create(name="sync/"+key,defaults={"data":value})
             return JsonResponse({"ok":True})
         goal=re.fullmatch(r"lab-goal:([a-z]+)-activity-([0-4])",key)

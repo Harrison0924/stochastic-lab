@@ -1,4 +1,4 @@
-import {useState} from 'react'
+import {useDraft,useScope,useStage,GuideScreens} from './Screen'
 import {indices,tensor} from './arrayModel'
 import {moments,jointTable,Node} from './foundationMath'
 import {ChangeNote,Edit,Options,Grid,Play,fmtCell as f} from './VisualMath'
@@ -7,16 +7,35 @@ import {median,networkChange} from './foundationFeedback'
 const pct=(v:number)=>f(100*v)+'%'
 
 export function DistributionBench({density=false}:{density?:boolean}){
- const [history,save]=useState([[2,6,2]]),[i,select]=useState(0),[mode,view]=useState(+density)
- const [width,set]=useState(1),[guess,answer]=useState(-1)
+ const [history,save]=useDraft('DistributionBench.history',[[2,6,2]]),[i,select]=useDraft('DistributionBench.i',0),[mode,view]=useDraft('DistributionBench.mode',+density)
+ const [width,set]=useDraft('DistributionBench.width',1),[guess,answer]=useDraft('DistributionBench.guess',-1)
  const counts=history.at(-1)!,{mean,variance,n,mass,contributions,spread}=moments(counts)
  const before=history.at(-2),old=before&&moments(before)
  const lastWidth=usePrior(width)
  const values=mode===0?mass:mode===1?mass.map(v=>v/width):mode===2?contributions:spread
  const unit=mode===1?' / hour':mode===2?' h':mode===3?' h²':''
  const change=(next:number[])=>save([...history.slice(-15),next])
+ const scope=useScope(),stage=useStage()
+ if(scope&&stage!==1){
+  const label=['Mass','Density','Mean contribution','Variance contribution'][mode]
+  const pick=<div className="s53-bars">{values.map((v,j)=><button key={j} onClick={()=>select(j)} aria-pressed={i===j}>
+   <span>{mode===1?f(j-width/2)+'–'+f(j+width/2):j} h</span><i style={{width:(100*v/(mode===1?4:mode===2?2:1))+'%'}}/>{f(v)}{unit}</button>)}</div>
+  return <GuideScreens data={{
+   title:mode===1?'What gives a delay interval its probability?':'How much delay hides behind an average?',
+   intro:'Sort '+n+' trips by delay. A taller bar can mean more trips or a larger contribution. Read its units before comparing.',
+   why:mode===1?'Area gives the share of trips in an interval. A narrower interval needs a taller bar to hold the same share.':'The mean budgets time per trip. Variance measures how much individual trips stray from that budget.',
+   values:values.map((v,j)=>j+' · '+f(v)+unit),entries:[['Counts',counts.join(' / ')],[label+' '+i,f(values[i])+unit],...(mode===1?[['Bin width',width+' h']]:[['Mean',f(mean)+' h'],['Variance',f(variance)+' h²']]) as [string,string][]],
+   example:pick,board:<><small>{label} · pick a bar</small>{pick}</>,
+   steps:['Total trips = '+counts.join(' + ')+' = '+n,'Group '+i+' holds '+counts[i]+' / '+n+' = '+pct(mass[i]),
+    ...[[],['Height = '+f(mass[i])+' ÷ '+width+' ≈ '+f(values[i])+' per hour','Area = height × width = '+pct(mass[i])],
+    [i+' × '+f(mass[i])+' ≈ '+f(values[i])+' h',contributions.map(v=>f(v)).join(' + ')+' ≈ '+f(mean)+' hours'],
+    ['Mean ≈ '+f(mean)+' h',f(mass[i])+' × ('+i+' − '+f(mean)+')² ≈ '+f(spread[i])+' h²',spread.map(v=>f(v)).join(' + ')+' ≈ '+f(variance)+' h²']][mode]],
+   impact:mode===1?'Check area before comparing the heights of bins with different widths.':'Move trips from the middle to both extremes in equal numbers. The mean stays fixed but the squared distances grow.',
+   task:{question:'Two schedules average one hour of delay. Which one gives more predictable arrival times?',choices:['Half on time, half two hours late','Every trip one hour late','Both are equally predictable'],answer:1,why:'Every delay equals the mean, so the variance is zero.',hint:'Compare each trip’s distance from one hour, even when the average is unchanged.'}
+  }}/>
+ }
  return <section className="vm"><h3>How much delay hides behind an average?</h3>
- <p>Each record gives a delay in hours. Move one observation from the center to an end. Predict which way the mean moves. Then compare two logs with the same mean.</p>
+ <p>Move one trip from the center to an end. How will the mean delay change?</p>
  <Options label="Distribution view" items={['Mass','Density','Mean','Variance']} current={mode} onPick={view}/>
  <div className="vm-split"><div>
  <div className="vm-mass">{values.map((v,j)=><button key={j} aria-pressed={i===j} onClick={()=>select(j)}>
@@ -59,8 +78,8 @@ export function DistributionBench({density=false}:{density?:boolean}){
 
 const network=():Node[]=>[{name:'A down',parents:[],yes:[20]},{name:'B down',parents:[0],yes:[10,60]},{name:'Alarm',parents:[0],yes:[10,80]}]
 export function NetworkBench(){
- const [history,save]=useState([network()]),[k,focus]=useState(2),[given,observe]=useState<Record<number,number>>({2:1})
- const [index,pick]=useState(5),[cell,inspect]=useState(3)
+ const [history,save]=useDraft('DistributionBench.history',[network()]),[k,focus]=useDraft('DistributionBench.k',2),[given,observe]=useDraft<Record<number,number>>('DistributionBench.given',{2:1})
+ const [index,pick]=useDraft('DistributionBench.index',5),[cell,inspect]=useDraft('DistributionBench.cell',3)
  const nodes=history.at(-1)!,node=nodes[k]
  const {rows,prior,posterior,denominator,pair,cov,corr}=jointTable(nodes,given)
  const previous=usePrior({nodes,given})
@@ -81,12 +100,40 @@ export function NetworkBench(){
  }
  const bit=(v:number)=>v===1?'yes':'no'
  const undo=()=>{const prev=history.at(-2)!;save(history.slice(0,-1));focus(Math.min(k,prev.length-1));pick(0);if(prev.length!==nodes.length)observe({2:1})}
+ const scope=useScope(),stage=useStage()
+ if(scope&&stage!==1){
+  const matching=rows.filter(v=>v.keep),bothDown=matching.filter(v=>v.state[1])
+  const total=(list:typeof rows)=>list.reduce((s,v)=>s+v.p,0)
+  const observations=Object.entries(given).map(([j,v])=>nodes[j].name+' '+bit(v)).join(', ')||'None'
+  const table=<><small>{nodes.map(v=>v.name).join(' · ')} (1 = yes)</small><div className="s53-cases">{rows.map((v,j)=>
+   <button key={j} aria-pressed={index===j} onClick={()=>pick(j)} data-keep={v.keep}>{v.state.join('')} · {pct(v.p)}{v.keep?' ✓':''}</button>)}</div>
+   <p>✓ Matches evidence · {observations}</p></>
+  return <GuideScreens data={{
+   title:'Can an alarm on A tell us about B?',intro:'Each button is one possible history. Keep the histories that match the observation. Among those, count how much probability belongs to failures of B.',
+   why:'An alarm can change the risk estimate for another pump when the two failures are related. It does not prove that one caused the other.',
+   entries:[['Evidence',observations],['B before',pct(prior[1])],['Matching share',pct(denominator)],['B given evidence',denominator?pct(posterior[1]):'Undefined']],
+   values:rows.map(v=>v.state.join('')+' · '+pct(v.p)+(v.keep?' ✓':'')),columns:2,board:table,example:table,
+   steps:[row.state.join('')+' · '+row.factors.map(v=>f(v)).join(' × ')+' ≈ '+pct(row.p),
+   row.keep?'Keep this history in the denominator.'+(row.state[1]?' B failed, so include it in the numerator too.':' B worked, so exclude it from the numerator.'):'Exclude this history from both totals.',
+   'P(evidence) = sum of '+matching.length+' matching weights ≈ '+pct(denominator),
+   'P(B and evidence) = sum of '+bothDown.length+' matching B failures ≈ '+pct(total(bothDown)),
+   denominator?'P(B | evidence) ≈ '+pct(total(bothDown))+' / '+pct(denominator)+' ≈ '+pct(posterior[1]):'Zero matching mass. There is no conditional distribution.'],
+   impact:denominator?'Risk for B goes from '+pct(prior[1])+' to '+pct(posterior[1])+'. Conditioning selects histories and rescales their weights. The original model stays fixed.':'Change the observation or check the probability table.',
+   task:{question:'An alarm sounds. Which histories should a technician use as the denominator to estimate failure risk?',choices:['Only alarms with a failure','Every history','All alarms, including false alarms'],answer:2,why:'All alarms define the observed population. Only the failures within it count on top.',hint:'First filter by what the technician observed. The actual failure is still unknown.'}
+  }}/>
+ }
  return <section className="vm"><h3>Can an A alarm tell us about B?</h3>
- <p>Two pumps may fail together. In this separate synthetic log, 1 means down or alarm. Predict what disconnecting B will do. Tap a variable to inspect its inputs and change the rule.</p>
+ <p>Select a pump or alarm. Each row shows its probability before → after evidence. A 1 means failure or alarm.</p>
  <div className="vm-split"><div>
  {nodes.map((n,i)=><button key={i} className="vm-node" aria-pressed={k===i} onClick={()=>focus(i)}>
  {n.parents.length?n.parents.map(p=>nodes[p].name).join(' + ')+' → ':''}{n.name}
  <b>{pct(prior[i])} → {denominator?pct(posterior[i]):'undefined'}</b></button>)}
+
+ <h4>Observation · {node.name}</h4>
+ <Options label="Observation" items={['Unknown','No','Yes']} current={(given[k]??-1)+1} onPick={v=>{const x={...given};if(v)x[k]=v-1;else delete x[k];observe(x)}}/>
+
+ <ChangeNote value={previous&&networkChange(previous,{nodes,given})}/>
+ <details open={scope?undefined:true}><summary>Links and conditional rates</summary>
  <small>Each row shows input links, then prior → after evidence. Arrows encode a conditional model. They do not establish causation.</small>
  {nodes.length<5&&<button onClick={()=>{commit([...nodes,{name:'Test '+(nodes.length-2),parents:[],yes:[50]}]);focus(nodes.length);pick(0)}}>Add binary test</button>}
  <button disabled={history.length===1} onClick={undo}>Undo graph</button>
@@ -99,9 +146,7 @@ export function NetworkBench(){
  update({...node,yes:node.yes.map((z,i)=>j===i?x:z)})
  pick(rows.findIndex(r=>r.state[k]===1&&node.parents.reduce((n,p)=>n*2+r.state[p],0)===j))
  }}/></div>)}
- <ChangeNote value={previous&&networkChange(previous,{nodes,given})}/>
- <h4>Observation · {node.name}</h4>
- <Options label="Observation" items={['Unknown','No','Yes']} current={(given[k]??-1)+1} onPick={v=>{const x={...given};if(v)x[k]=v-1;else delete x[k];observe(x)}}/>
+ </details>
  </div><div className="vm-side">
  <h3>Which histories count?</h3>
  <p>Evidence · {Object.entries(given).map(([id,v])=>nodes[id].name+' '+bit(v)).join(', ')||'none'}. Read digits in node order. Gold underlines mark histories matching every observation.</p>

@@ -1,3 +1,4 @@
+import {useDraft,useReading} from './Screen'
 import {useState} from 'react'
 import {batch,counts,model,Plan,posterior,initial,forecast} from './stationModel'
 import {randomStream} from './trials'
@@ -15,11 +16,15 @@ export function Bars({values,labels,focus,pick,scale}:{scale?:number,values:numb
  return <>{values.map((v,i)=><button key={i} className="mass" aria-pressed={focus===i} onClick={()=>pick(i)}><span>{labels[i]}{scale?(v>scale?" · over budget":""):" · "+pct(v)}</span><i style={{width:pct(Math.min(1,v/(scale||1)))}}/></button>)}</>
 }
 function Condition({complete}:ExerciseProps){
- const [mask,set]=useState(0),[num,choose]=useState(-1)
+ const [mask,set]=useDraft('Condition.mask',0),[num,choose]=useDraft('Condition.num',-1)
  const names=['Storm · warning','Storm · silent','Calm · warning','Calm · silent']
  const total=counts.reduce((sum,n,k)=>sum+(mask&1<<k?n:0),0)
  const previous=usePrior(mask)
  const changed=previous==null?-1:counts.findIndex((_,i)=>!!((mask^previous)&1<<i))
+ const reading=useReading({title:'Which days belong in the fraction?',values:names.map((s,k)=>s+' · '+counts[k]+(mask&1<<k?' ✓':'')),columns:2,
+ entries:[['Kept',total+' of 100'],['Numerator',num>=0&&(mask&1<<num)?names[num]:'Choose a kept group']],
+ steps:['All days = '+counts.join(' + ')+' = 100',total?'Selected days = '+counts.filter((_,i)=>mask&1<<i).join(' + ')+' = '+total:'Select days matching the observation in Visualize.',num>=0&&(mask&1<<num)?counts[num]+' / '+total+' ≈ '+pct(counts[num]/total):'Pick the event inside the selected population.'],impact:'Filtering changes the denominator. Count only members of that group in the numerator.'})
+ if(reading)return reading
  return <div className="bench"><section>
  <h3>100 observed days</h3><p>Each dot is a day. Select the groups to keep after hearing a warning.</p>
  <div className="pairs">{names.map((name,k)=><button key={name} className="days" aria-pressed={!!(mask&1<<k)} onClick={()=>set(mask^1<<k)}>{name} · {counts[k]}<span>{Array.from({length:counts[k]},(_,j)=><i key={j}/>)}</span></button>)}</div>
@@ -37,8 +42,8 @@ function Condition({complete}:ExerciseProps){
  </section></div>
 }
 function Bayes({complete}:ExerciseProps){
- const [kind,change]=useState(0),[twice,again]=useState(false),[focus,select]=useState(-1),[answer,choose]=useState(-1)
- const [action,decide]=useState(-1)
+ const [kind,change]=useDraft('Bayes.kind',0),[twice,again]=useDraft('Bayes.twice',false),[focus,select]=useDraft('Bayes.focus',-1),[answer,choose]=useDraft('Bayes.answer',-1)
+ const [action,decide]=useDraft('Bayes.action',-1)
  const [hit,falseAlarm]=sensors[kind]
  const p=twice?posterior:.2
  const a=update(p,hit,falseAlarm)
@@ -50,6 +55,9 @@ function Bayes({complete}:ExerciseProps){
   action<0?'Which option costs less on average? The fee is certain, but damage only occurs in storms.':
   (action===0?30:exposure)>Math.min(30,exposure)+1e-9?
   'Use risk after the warning. Expected damage is $50 × '+pct(a.p)+' = $'+exposure.toFixed(2)+'. Compare that with the $30 fee.':''
+ const reading=useReading({title:'What does a warning tell us?',values:['Storm & warning '+pct(a.storm),'Calm & warning '+pct(a.calm)],entries:[['Prior',pct(p)],['Hit / false alarm',pct(hit)+' / '+pct(falseAlarm)],['Posterior',pct(a.p)]],
+ steps:['Start with storm probability '+pct(p),'Storm and warning = '+pct(p)+' × '+hit+' ≈ '+pct(a.storm),'Calm and warning = '+pct(1-p)+' × '+falseAlarm+' ≈ '+pct(a.calm),'Storm given warning = storm weight / both weights ≈ '+pct(a.p),'Expected damage = $50 × storm probability ≈ $'+exposure.toFixed(2)],impact:'Compare expected damage with the $30 fee. A warning is useful only if its rates differ between states.'})
+ if(reading)return reading
  return <div className="bench"><section><h3>Which source produced the signal?</h3>
  <p>Observed base rate 20/100. Only the first sensor uses the station log. Alternatives are hypotheses.</p>
  {['Station sensor','Uninformative','Inverted signal'].map((s,k)=><button key={s} aria-pressed={kind===k} onClick={()=>{change(k);choose(-1);select(-1);decide(-1)}}>{s}</button>)}
@@ -74,7 +82,7 @@ function Bayes({complete}:ExerciseProps){
  </section></div>
 }
 function Weather({complete}:ExerciseProps){
- const [a,onset]=useState(-1),[b,persist]=useState(-1),[day,advance]=useState(1),[cell,trace]=useState(-1)
+ const [a,onset]=useDraft('Weather.a',-1),[b,persist]=useDraft('Weather.b',-1),[day,advance]=useDraft('Weather.day',1),[cell,trace]=useDraft('Weather.cell',-1)
  const ready=a===.1&&b===.6
  const p=predictWeather(day-1)
  const factors=[1-a,a,1-b,b],start=[1-p,1-p,p,p]
@@ -84,6 +92,10 @@ function Weather({complete}:ExerciseProps){
  let storm=rand()<posterior
  const path=[storm]
  for(let i=0;i<day;i++){storm=rand()<(storm?b:a);path.push(storm)}
+ const reading=useReading({title:'Where does storm probability come from?',values:a<0||b<0?['Choose both rates in Visualize']:flows.map((v,i)=>(i<2?'Calm':'Storm')+' → '+(i%2?'storm ':'calm ')+pct(v)),columns:2,
+ entries:[['Day',day],['Start storm',pct(p)],['Next storm',a<0||b<0?'Incomplete':pct(flows[1]+flows[3])]],
+ steps:a<0||b<0?['Two paths can end in a storm.','Choose a storm probability for each starting state in Visualize.']:['From calm · '+pct(1-p)+' × '+a+' ≈ '+pct(flows[1]),'From storm · '+pct(p)+' × '+b+' ≈ '+pct(flows[3]),'Add the two incoming shares ≈ '+pct(flows[1]+flows[3])],impact:'A single path ends in one state. These flows account for every possible start.'})
+ if(reading)return reading
  return <div className="bench"><section><h3>Build the kernel</h3>
  <p>Of 100 calm days, 10 lead to storms. Of 100 storm days, 60 lead to storms. Fill the storm column. The remaining mass must go to calm.</p>
  {[0,1].map(k=><div key={k}><b>{k?'Storm':'Calm'} → storm </b>{[.1,.4,.6,.9].map(v=><button key={v} aria-pressed={(k?b:a)===v} onClick={()=>{(k?persist:onset)(v);advance(1);trace(-1)}}>{v}</button>)}</div>)}
@@ -105,13 +117,16 @@ function Weather({complete}:ExerciseProps){
 function Future({complete,plans}:ExerciseProps){
  const c:Plan=plans[4]||plans[3]||{...initial,groups:5,route:1,days:2}
  const m=model(4,c,c.route)
- const [picks,set]=useState([-1,-1,-1]),[n,run]=useState(0),[prediction,choose]=useState(-1)
+ const [picks,set]=useDraft('Future.picks',[-1,-1,-1]),[n,run]=useDraft('Future.n',0),[prediction,choose]=useDraft('Future.prediction',-1)
  const ready=!picks.includes(-1)
  const ok=m.hours[picks[0]]<=c.deadline&&picks[1]===0&&picks[2]+4<=c.load
  const rows=batch({...c,n},71)
  const wins=rows.filter(v=>v.ok).length
  const prev=usePrior({n,wins})
  const spread=(count:number)=>pct(Math.sqrt(m.success*(1-m.success)/count))
+ const reading=useReading({title:'How often will delivery succeed?',values:[n+' trials',wins+' successes',n-wins+' misses'],entries:[['Exact model',pct(m.success)],['Estimate',n?pct(wins/n):'No batch'],['Standard error',n?spread(n):'—']],
+ steps:['Require on-time arrival, working equipment and sufficient cargo.',ready?'Your example '+(ok?'meets':'misses')+' the requirements.':'Build one future in Visualize.',n?'Success frequency = '+wins+' / '+n+' ≈ '+pct(wins/n):'Choose a batch in Visualize.',n?'Expected sampling error scale = √(p × (1 − p) / '+n+') ≈ '+spread(n):'A larger batch generally reduces sampling noise.'],impact:'Here p is the exact model probability. More trials cannot correct a faulty demand assumption.'})
+ if(reading)return reading
  return <div className="bench"><section><h3>Assemble one possible future</h3>
  <p>{plans[3]?'Your station plan':'Worked Ferry plan'} · day {c.days} · storm {pct(m.p)} · deadline {c.deadline} h · {c.load} crates</p>
  {[[...m.hours.map((h,k)=>['Calm','Storm A','Storm B'][k]+' '+h+' h')],['Working','Broken'],['Need four','Need five']].map((group,k)=><div key={k}>{group.map((s,j)=><button key={s} aria-pressed={picks[k]===j} onClick={()=>{set(picks.map((v,i)=>k===i?j:v));choose(-1);run(0)}}>{s}</button>)}</div>)}

@@ -1,3 +1,4 @@
+import {useDraft,useScope,useStage,GuideScreens} from './Screen'
 import {useState} from 'react'
 import {indices} from './arrayModel'
 import {backward,bowl,evaluate,Formula,operators,radius,thermalBowl} from './graphMath'
@@ -26,14 +27,29 @@ function Reverse({values,nodes,focus}){
  </details>
 }
 export function GradientBench({initial=0}:{initial?:number}={}){
- const [x,setX]=useState(1),[y,setY]=useState(1),[temp,heat]=useState(1)
- const [nodes,store]=useState<Formula[]>(bowl),[i,focus]=useState(4),[view,change]=useState(initial)
+ const [x,setX]=useDraft('GradientBench.x',1),[y,setY]=useDraft('GradientBench.y',1),[temp,heat]=useDraft('GradientBench.temp',1)
+ const [nodes,store]=useDraft<Formula[]>('GradientBench.nodes',bowl),[i,focus]=useDraft('GradientBench.i',4),[view,change]=useDraft('GradientBench.view',initial)
  const values=evaluate(x,y,nodes)
  const chosen=values[i],node=nodes[i-2],last=values.at(-1)
  const point=thermalBowl(x,y,temp)
  const old=usePrior({x,y,temp,nodes})
  const prev=old&&evaluate(old.x,old.y,old.nodes).at(-1)
  const previousPoint=old&&thermalBowl(old.x,old.y,old.temp)
+ const scope=useScope(),stage=useStage()
+ if(scope&&stage!==1){
+  const graph=view===2
+  return <GuideScreens data={{
+   title:graph?'How does each input affect the output?':'Which way does error grow fastest?',
+   intro:'Vary one input at a time. The two local rates form a vector called the gradient.',
+   why:'For a small enough move, stepping against a nonzero gradient reduces a smooth loss.',
+   entries:[['Inputs',x+', '+y],['Result',display(graph?last.v:point.energy)],['Gradient',graph?display(last.dx)+', '+display(last.dy):f(2*x)+', '+f(2*y)]],
+   values:graph?values.map(v=>display(v.v)):[x,y,f(x*x),f(y*y)],columns:2,
+   steps:graph?[...nodes.map((n,k)=>title(k+2)+' = '+formula(n)+' ≈ '+display(values[k+2].v)),'Propagate local slopes along each path and add. Final gradient ('+display(last.dx)+', '+display(last.dy)+').']:
+    ['Square each miss · '+f(x*x)+' and '+f(y*y),'Energy = '+f(point.energy),'Hold y fixed · 2x = '+f(2*x),'Hold x fixed · 2y = '+f(2*y),...(view===1?['Density at T = '+temp+' is '+display(point.density)]:[])],
+   impact:'A partial derivative holds the other input fixed. At a zero gradient, check nearby costs before claiming a minimum.',
+   task:{question:'A different loss has gradient (2, −1). Which small move is steepest downhill?',choices:['Right and down (2, −1)','Left and up (−2, 1)','Along (1, 2)'],answer:1,why:'Negate both rates to point along steepest descent.',hint:'An increasing x raises loss. Increasing y lowers it.'}
+  }}/>
+ }
  function edit(index:number,node:Formula){
   store(nodes.map((v,k)=>k===index?node:v));focus(index+2)
  }

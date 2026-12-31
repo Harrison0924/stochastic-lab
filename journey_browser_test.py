@@ -9,7 +9,7 @@ with sync_playwright() as pw:
     errors=[]
     p.on("pageerror",lambda e:print(e) or errors.append(str(e)))
     p.set_default_timeout(10000)
-    p.goto(url)
+    p.goto(url+'#/learn?view=reference')
     root=p.locator('main.journey')
     def tap(label):
         root.get_by_text(label,exact=True).first.tap()
@@ -153,6 +153,7 @@ with sync_playwright() as pw:
     p.get_by_role('link',name='Notebook',exact=True).tap()
     expect(p.locator('main')).to_contain_text('Chapter record')
     p.get_by_role('link',name='Learn',exact=True).tap()
+    p.get_by_text("Full reference",exact=True).tap()
     expect(root.locator('h1')).to_contain_text('Torx')
     p.set_viewport_size(dict(width=390,height=844))
     chapter('inference')
@@ -165,6 +166,7 @@ with sync_playwright() as pw:
     station.locator('.dispatch').first.tap()
     station.get_by_text('Check decision',exact=True).tap()
     station.get_by_role('link',name='Next chapter').tap()
+    p.get_by_text("Full reference",exact=True).tap()
     expect(root.locator('h1')).to_contain_text('Probability and distributions')
     p.get_by_role('link',name='Notebook',exact=True).tap()
     expect(station).to_contain_text('4 crates')

@@ -53,6 +53,16 @@ class Academy(TestCase):
         self.assertEqual(self.client.get(url).status_code, 403)
         self.assertEqual(self.client.get("/api/v1/scenarios").status_code, 403)
         self.assertEqual(self.client.post(url, HTTP_ORIGIN="https://other.invalid", **headers).status_code,403)
+        for stage in ("understand", "visualize", "calculate", "compare", "apply"):
+            cursor = "/broadcast?stage=" + stage
+            res = self.client.post(url, {"key":"stochastic:resume","value":cursor},
+                                   content_type="application/json", **headers)
+            self.assertEqual(res.status_code, 200)
+            self.assertEqual(self.client.get(url, **headers).json()["stochastic:resume"], cursor)
+        for cursor in ("/broadcast?stage=guess", "/broadcast?stage=apply&x=1", "//external"):
+            res = self.client.post(url, {"key":"stochastic:resume","value":cursor},
+                                   content_type="application/json", **headers)
+            self.assertEqual(res.status_code, 400)
         for payload in ({"vectors":1},{"vectors":2,"_bit":2}):
             self.assertEqual(self.client.post("/api/v1/progress",payload,content_type="application/json",**headers).status_code,200)
         self.assertEqual(self.client.get("/api/v1/progress",**headers).json()["vectors"],3)
@@ -60,7 +70,7 @@ class Academy(TestCase):
         for key in [*keys, keys[0]]:
             r = self.client.post(url, {"key": key, "value": "1"}, content_type="application/json", **headers)
             self.assertEqual(r.status_code, 200)
-        self.assertEqual(self.client.get(url, **headers).json(), dict.fromkeys(keys, "1"))
+        self.assertEqual(self.client.get(url, **headers).json(), {**dict.fromkeys(keys, "1"), "stochastic:resume":"/broadcast?stage=apply"})
         pair = {"name": "test", "value": [lessons["functions"]["defaults"]]*2}
         key = "academy:pair:functions/" + "a"*36
         r = self.client.post(url, {"key": key, "value": json.dumps(pair)}, content_type="application/json", **headers)

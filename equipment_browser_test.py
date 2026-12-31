@@ -12,7 +12,7 @@ with sync_playwright() as pw:
     errors=[]
     p.on('pageerror',lambda e:errors.append(str(e)))
     p.goto(url+"#/learn?chapter=inference")
-    p.locator('.labJump').tap()
+    p.get_by_role("link",name="Visual laboratory",exact=False).first.tap()
     root=p.locator('main.pump')
 
     def tap(name):

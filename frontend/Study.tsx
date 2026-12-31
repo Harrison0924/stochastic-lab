@@ -20,25 +20,16 @@ const prerequisites={
 }
 export function Study({spec,id,c,r}:any){
  const prior=prerequisites[id]
- const [stage,learn]=useState('understand')
  const [mode,set]=useState('Everyday analogy')
  const [question,,solution]=spec.transfer
  const modes={
   'Everyday analogy':analogies[id]||spec.example,
-  'Visual explanation':<>{spec.task}<p>{r?.charts[0]?.guide||spec.takeaway}</p><a href="#visual" onClick={jump}>Explore the visual</a></>,
+  'Visual explanation':<>{spec.task}<p>{r?.charts[0]?.guide||spec.takeaway}</p><a href={'#/'+id+'?stage=visualize'}>Explore the visual</a></>,
   'Step-by-step arithmetic':<ol>{(mode!=='Step-by-step arithmetic'?[]:!r?['Waiting for valid inputs and the latest run.']:spec.new?trace(id,c,r):notation(id,c,r).steps).map((s,i)=><li key={i}>{s}</li>)}</ol>,
   'Mathematical explanation':spec.reading
  }
- function jump(e){
-  e.preventDefault()
-  const next=e.currentTarget.hash.slice(1)
-  learn(next)
-  const target=document.getElementById(next)
-  if(next==='understand')target?.setAttribute('open','')
-  requestAnimationFrame(()=>target?.scrollIntoView({block:'start'}))
- }
  return <>
- <div className="stages" data-stage={stage}>{['Understand','Visualize','Calculate','Compare','Apply'].map((label,i)=><a key={label} href={'#'+['understand','visual','calculate','compare','apply'][i]} onClick={jump}>{i+1} {label}</a>)}</div>
+ <div className="stages">{['Understand','Visualize','Calculate','Compare','Apply'].map((label,i)=><a key={label} href={'#/'+id+'?stage='+label.toLowerCase()}>{i+1} {label}</a>)}</div>
  {prior&&<a className="lab-entry" href={'#/'+prior[0]}>Review prerequisite · {prior[1]}</a>}
  <details id="understand"><summary>Explain another way</summary>
  {Object.keys(modes).map(x=><button key={x} className={mode===x?'active':''} aria-pressed={mode===x} onClick={()=>set(x)}>{x}</button>)}

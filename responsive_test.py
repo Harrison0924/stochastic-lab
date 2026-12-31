@@ -58,6 +58,10 @@ with sync_playwright() as pw:
             // Route state precedes the lazy component. Playground additionally
             // debounces its native request before rendering the live formula.
             const workshop=hash.split('?')[0].endsWith('-lab')
+            if(!workshop){
+              for(let n=0;n<1200 && !$('.s53-actions a');n++)await tick()
+              $('.s53-actions a').click()
+            }
             const ready=workshop?'.vl .math-key':'main .interactive-math .eq'
             for(let n=0;n<1200 && !$(ready);n++)await tick()
             if(!$(ready))throw Error(hash+' missing '+ready)

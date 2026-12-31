@@ -1,3 +1,4 @@
+import {useDraft,useReading} from './Screen'
 import {useState} from 'react'
 import {Bars,Verify} from './Discovery'
 import {weights, pairWeights, repeatTrace, rightBitStep} from './explorationMath'
@@ -7,10 +8,13 @@ import {Lens,usePrior} from './MathLens'
 import type {ExerciseProps} from './Learn'
 
 function Freight({complete}:ExerciseProps){
- const [q,load]=useState(4),[row,pick]=useState(-1),[term,show]=useState(0)
+ const [q,load]=useDraft('Freight.q',4),[row,pick]=useDraft('Freight.row',-1),[term,show]=useDraft('Freight.term',0)
  const costs=rates.map(([f,u])=>f+u*q)
  const k=Math.max(0,row)
  const old=usePrior(q)
+ const reading=useReading({title:'Which route fits the budget?',values:costs.map((v,i)=>routes[i]+' $'+v),entries:[['Load',q+' crates'],['Route',routes[k]],['Total','$'+costs[k]]],
+ steps:['One booking + '+q+' crates','Booking costs $'+rates[k][0],'Cargo costs '+q+' × $'+rates[k][1]+' = $'+q*rates[k][1],'Total $'+rates[k][0]+' + $'+q*rates[k][1]+' = $'+costs[k]],impact:'A new crate changes only the cargo part. The budget is $100.'})
+ if(reading)return reading
  return <div className="bench"><section><h3>Rate card · synthetic dollars</h3>
  <p>Pack the four essentials. Add a spare if the cheapest trip stays within $100.</p>
  <button aria-pressed={q===4} onClick={()=>load(4)}>Four essential crates</button>
@@ -27,11 +31,14 @@ function Freight({complete}:ExerciseProps){
  </section></div>
 }
 function Tails({complete}:ExerciseProps){
- const [values,set]=useState([6,6,6,6]),[focus,inspect]=useState(0),[deadline,move]=useState(7),[choice,select]=useState(-1)
+ const [values,set]=useDraft('Tails.values',[6,6,6,6]),[focus,inspect]=useDraft('Tails.focus',0),[deadline,move]=useDraft('Tails.deadline',7),[choice,select]=useDraft('Tails.choice',-1)
  const mean=values.reduce((s,v)=>s+v,0)/4
  const late=values.filter(v=>v>deadline).length/4
  const prior=usePrior({values,deadline})
  const group=4+2*focus,count=values.filter(v=>v===group).length
+ const reading=useReading({title:'How many trips miss the deadline?',values,columns:4,entries:[['Deadline',deadline+' h'],['Mean',mean+' h'],['Late',pct(late)]],
+ steps:['Four observations · '+values.join(', '),'Mean = ('+values.join(' + ')+') / 4 = '+mean+' h','Strictly above '+deadline+' hours · '+(values.filter(v=>v>deadline).join(', ')||'none'),'Late share = '+late*4+' / 4 = '+pct(late)],impact:'Reaching the deadline exactly is on time. Moving it changes which trips count, leaving travel times fixed.'})
+ if(reading)return reading
  return <div className="bench"><section><h3>Construct four observed trips</h3>
  <p>Tap a trip to cycle its time 6 → 8 → 4 → 6 hours. Keep the six-hour average but create some late arrivals.</p>
  {values.map((v,k)=><button key={k} onClick={()=>{const next=v===8?4:v+2;select(-1);inspect((next-4)/2);set(values.map((x,j)=>j===k?next:x))}}>Trip {k+1} · {v} h</button>)}
@@ -73,11 +80,14 @@ function CountRepeats({start,choice,pick}:{start:0|3,choice:number,pick:(value:n
 }
 
 function Walk({complete}:ExerciseProps){
- const [method,select]=useState(0),[state,move]=useState(0),[draw,choose]=useState(.7),[visits,record]=useState<number[]>([])
+ const [method,select]=useDraft('Walk.method',0),[state,move]=useDraft('Walk.state',0),[draw,choose]=useDraft('Walk.draw',.7),[visits,record]=useDraft<number[]>('Walk.visits',[])
  const {to,a,b,probability,next}=rightBitStep(state,draw,method===1)
- const [choice,pick]=useState(-1)
+ const [choice,pick]=useDraft('Walk.choice',-1)
  const previous=usePrior({state,method,draw,probability})
- const [last,save]=useState('')
+ const [last,save]=useDraft('Walk.last','')
+ const reading=useReading({title:'Will the right bit change?',values:[bit(state),'Try '+bit(to),'Record '+bit(next)],entries:[['Rule',method?'Gibbs':'Metropolis'],['Draw',draw],['Switch',pct(probability)]],
+ steps:['Current weight '+b+' · alternative weight '+a,(method?'Conditional share = '+a+' / ('+a+' + '+b+')':'Acceptance = min(1, '+a+' / '+b+')')+' ≈ '+pct(probability),draw+(draw<probability?' < ':' ≥ ')+probability.toFixed(4)+' → record '+bit(next)],impact:'A repeat still contributes one visit. Removing repeats changes the observed proportions.'})
+ if(reading)return reading
  return <div className="bench"><section><h3>Two bits · four states</h3>
  <p>Two machines each run (1) or stop (0). Matching states weigh 4, mismatches weigh 1. Divide each weight by 4 + 1 + 1 + 4 = 10 for the bars. A tap restarts the walk. Hold the first bit fixed to inspect one update.</p>
  <Bars labels={['00','01','10','11']} values={pairWeights.map(x=>x/10)} focus={state} pick={k=>{move(k);record([]);save('');pick(-1)}}/>
@@ -99,9 +109,12 @@ function Walk({complete}:ExerciseProps){
  </section></div>
 }
 function Energy({complete}:ExerciseProps){
- const [penalty,set]=useState(0),[temp,heat]=useState(1),[focus,pick]=useState(0),[answer,choose]=useState(-1)
+ const [penalty,set]=useDraft('Energy.penalty',0),[temp,heat]=useDraft('Energy.temp',1),[focus,pick]=useDraft('Energy.focus',0),[answer,choose]=useDraft('Energy.answer',-1)
  const costs=[0,penalty,penalty,0],p=weights(costs,temp)
  const previous=usePrior({penalty,temp,joint:p[3]})
+ const reading=useReading({title:'Which pair is most likely?',values:p.map((v,i)=>bit(i)+' · '+pct(v)),columns:2,entries:[['Mismatch cost',penalty],['Temperature',temp],['Both fail',pct(p[3])]],
+ steps:['Costs in order 00, 01, 10, 11 · '+costs.join(', '),'Each mismatch has weight exp(−'+penalty+' / '+temp+') ≈ '+Math.exp(-penalty/temp).toFixed(4),'Total weight = 2 + 2 × exp(−'+penalty+' / '+temp+')','P(11) = 1 / total ≈ '+pct(p[3])],impact:'Higher mismatch cost favors agreement. Both matching pairs have the same weight.'})
+ if(reading)return reading
  return <div className="bench"><section><h3>Two systems · 1 means failed</h3>
  <p>Try a shared power penalty for mismatches. This toy pair is separate from the station observations.</p>
  {[0,2,4].map(v=><button key={v} aria-pressed={penalty===v} onClick={()=>{choose(-1);set(v)}}>Mismatch +{v}</button>)}
@@ -122,13 +135,16 @@ function Energy({complete}:ExerciseProps){
  </section></div>
 }
 function Reserve({complete}:ExerciseProps){
- const [x,move]=useState(.9),[risk,set]=useState(20),[answer,choose]=useState(-1)
+ const [x,move]=useDraft('Reserve.x',.9),[risk,set]=useDraft('Reserve.risk',20),[answer,choose]=useDraft('Reserve.answer',-1)
  const loss=(v:number)=>20*v*v+risk*(1-v)**2
  const slope=40*x-2*risk*(1-x)
  const before=usePrior({x,risk,loss:loss(x),slope})
  const optimum=risk/(20+risk)
  const candidates=Array.from({length:11},(_,i)=>i/10)
  const minimum=Math.min(...candidates.map(loss))
+ const reading=useReading({title:'How much reserve is enough?',values:['Spend $'+(20*x*x).toFixed(2),'Risk $'+(risk*(1-x)**2).toFixed(2)],entries:[['Reserve',x],['Risk price',risk],['Expected cost','$'+loss(x).toFixed(2)]],
+ steps:['Cost = 20 × '+x+'² + '+risk+' × (1 − '+x+')² ≈ $'+loss(x).toFixed(2),'Slope = 40 × '+x+' − 2 × '+risk+' × (1 − '+x+') ≈ '+slope.toFixed(3),'Zero slope at '+risk+' / (20 + '+risk+') ≈ '+optimum.toFixed(3),'Best cost on the tenths grid = $'+minimum.toFixed(2)],impact:'The continuous minimum can fall between allowed choices. Compare feasible neighbors.'})
+ if(reading)return reading
  return <div className="bench"><section><h3>Minimize expected loss in dollars</h3>
  <p>Try a higher damage estimate. Select a point on the curve. Longer bars mean greater loss.</p>
  {[20,60].map(r=><button key={r} aria-pressed={risk===r} onClick={()=>set(r)}>Damage ${r}</button>)}

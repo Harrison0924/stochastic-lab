@@ -12,7 +12,7 @@ with sync_playwright() as pw:
     p.set_default_timeout(6000)
     vm = p.locator('main .vm').first
     def visit(slug):
-        p.goto(url+'#/'+slug)
+        p.goto(url+'#/'+slug+'?view=reference')
         expect(vm).to_be_visible()
     def button(name):
         return vm.get_by_role('button', name=name, exact=True).first

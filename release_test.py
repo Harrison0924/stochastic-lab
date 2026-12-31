@@ -28,8 +28,9 @@ with sync_playwright() as pw:
     page.on("pageerror",lambda e:errors.append(str(e)))
     page.on("request",lambda r:runs.append(r.url) if r.url.endswith("/runs") else None)
     page.goto(base)
-    expect(page.locator('main.journey h1')).to_have_text("Mathematical foundations")
-    page.get_by_role("link",name="Reference",exact=True).click()
+    expect(page.locator('main.screen53 h1')).to_have_text("Mathematical foundations")
+    page.get_by_label("Toggle curriculum").tap()
+    page.get_by_role("dialog",name="Curriculum").get_by_role("link",name="Reference",exact=True).tap()
     expect(page.locator(".dashboard .track")).to_have_count(17)
     assert not runs
     for width,height in [(390,844),(768,1024),(820,1180),(1024,768),(1180,820),(1366,1024),(1440,900)]:
@@ -40,6 +41,8 @@ with sync_playwright() as pw:
         page.locator(".vl h1").wait_for()
         expect(page.locator(".vl .formula").first).to_be_visible()
     page.goto(base+"#/vectors")
+    page.get_by_role("link",name="Full reference").tap()
+    page.wait_for_url("**/#/vectors?view=reference")
     page.reload()
     page.locator('[data-symbol="orangePrice"]').first.tap()
     expect(page.get_by_role("tooltip")).to_be_visible()

@@ -1,3 +1,4 @@
+import {useDraft,useScope,useReading} from './Screen'
 import {useEffect,useState} from 'react'
 import {Link} from 'react-router-dom'
 import type {ExerciseProps} from './Learn'
@@ -55,8 +56,8 @@ export function Readiness({api}:{api:ExerciseProps['api']}){
  </section>
 }
 function Compute({complete,plans,api}:ExerciseProps){
- const [key,seed]=useState(43),[node,inspect]=useState(0),[edited,change]=useState(false),[answer,choose]=useState(-1)
- const [trial,select]=useState(0),[order,arrange]=useState(0)
+ const [key,seed]=useDraft('Compute.key',43),[node,inspect]=useDraft('Compute.node',0),[edited,change]=useDraft('Compute.edited',false),[answer,choose]=useDraft('Compute.answer',-1)
+ const [trial,select]=useDraft('Compute.trial',0),[order,arrange]=useDraft('Compute.order',0)
  const rand=randomStream(key)
  const rows=Array.from({length:3},()=>Array.from({length:4},()=>Math.floor(rand()*100)/100))
  const uptime=(plans[4]?.uptime||96)/100
@@ -69,9 +70,13 @@ function Compute({complete,plans,api}:ExerciseProps){
  const code=['u = jax.random.uniform(key, (3, 4))',edited?'equipment = u.at[0,2].set(0.99)[:, 2]':'equipment = u[:, 2]',order?'avg = jnp.mean(equipment)':'ok = equipment < uptime',order?'test = avg < uptime':'total = jnp.sum(ok)']
  const numpy=['u = rng.random((3, 4))',edited?'v = u.copy(); v[0,2] = 0.99; equipment = v[:, 2]':'equipment = u[:, 2]',order?'avg = np.mean(equipment)':'ok = equipment < uptime',order?'test = avg < uptime':'total = np.sum(ok)']
  const effects=['Three trials by four draws. One row represents one future.','Take column 2 from every row. Fixing that column leaves three values.',order?'Averaging erases individual outcomes.':'Compare each draw with the same threshold '+uptime+'. A mask is a list of yes or no results.',order?'One yes or no about the average cannot count successes.':'Adding one for true and zero for false gives '+count+' working trips. The sum has no axes.']
- return <><ArrayBench/><details><summary>From elementwise addition to matrix operations</summary>
+ const guided=useScope()
+ const reading=useReading({title:'Can one average count working trips?',values:gear.map((v,i)=>v+' · '+(mask[i]?'working':'failed')),entries:[['Key',key],['Uptime',pct(uptime)],['Operation',order?'Average first':'Compare first'],['Output',order?String(mean<uptime):count]],
+ steps:['From three rows of four draws take column 2.',gear.join(', '),order?'Average = ('+gear.join(' + ')+') / 3 ≈ '+mean.toFixed(3):'Below '+uptime+'? '+mask.join(', '),order?'Mean below '+uptime+'? '+String(mean<uptime):'Add true values · '+mask.map(Number).join(' + ')+' = '+count],impact:effects[3]})
+ if(reading)return reading
+ return <>{!guided&&<><ArrayBench/><details><summary>From elementwise addition to matrix operations</summary>
  <p>Use + to add matching entries. Use @ to multiply each row by each column and sum the paired products. NumPy and JAX use the same operators on arrays.</p><ProductsBench/></details>
- <h3>Apply the same operations to delivery trials</h3><div className="bench"><section>
+ <h3>Apply the same operations to delivery trials</h3></>}<div className="bench"><section>
  <h3>Follow one part of the station event</h3>
  <p>Each row is one future. Columns represent weather, speed, equipment and demand draws. These rounded browser draws illustrate shapes. JAX uses its own generator.</p>
  <button onClick={()=>{seed(43);change(false);choose(-1)}}>Replay key 43</button>
@@ -104,10 +109,10 @@ function Compute({complete,plans,api}:ExerciseProps){
  {['Compare each gear draw before summing','Compare the mean gear draw once'].map((v,k)=><button key={v} aria-pressed={answer===k} onClick={()=>choose(k)}>{v}</button>)}
  <Verify note={'Seed '+key+'. After replacing the first gear draw, '+count+' of three gear checks passed.'} key={[key,node,edited,answer,order].join()} complete={complete} why={!edited||node!==3?'Follow the updated array to the last node.':order||answer!==0?'Thresholding can discard information. The mean cannot tell how many rows passed.':''}/>
  <details><summary>Why a gradient needs another graph</summary><p>A threshold count jumps. Its local derivative usually says nothing about the next jump. Differentiate a smooth reserve loss instead. At x = 0.75, 20x² + 20(1−x)² has slope 40x − 40(1−x) = 20. JAX tracks operations and propagates derivatives backward.</p><Link to="/autodiff">Inspect automatic differentiation</Link></details>
- </section></div><details><summary>Build a smooth graph and trace its gradient</summary><GradientBench/></details><Readiness api={api}/></>
+ </section></div>{!guided&&<><details><summary>Build a smooth graph and trace its gradient</summary><GradientBench/></details><Readiness api={api}/></>}</>
 }
 function Circuits({complete,api}:ExerciseProps){
- const [q,set]=useState(.2),[input,prepare]=useState(0),[step,trace]=useState(0),[answer,choose]=useState(-1)
+ const [q,set]=useDraft('Circuits.q',.2),[input,prepare]=useDraft('Circuits.input',0),[step,trace]=useDraft('Circuits.step',0),[answer,choose]=useDraft('Circuits.answer',-1)
  const first=flip(input,q),second=flip(first,q)
  const p=[input,first,second][step]
  const rand=randomStream(43)
@@ -117,6 +122,10 @@ function Circuits({complete,api}:ExerciseProps){
  for(let k=0;k<step;k++)if(rand()<q)bit=1-bit
  ones+=bit
  }
+ const guided=useScope()
+ const reading=useReading({title:'What does each switch do?',values:[input,first,second].slice(0,step+1).map((v,i)=>'Step '+i+' · '+pct(v)),entries:[['Flip probability',pct(q)],['P(1)',pct(p)],['Browser sample',ones+' / 512']],
+ steps:['Start P(1) = '+pct(input),...[input,first].slice(0,step).map((v,i)=>'Step '+(i+1)+' · '+pct(v)+' × '+(1-q).toFixed(2)+' + '+pct(1-v)+' × '+q+' ≈ '+pct(i?second:first)),'Browser sample share = '+ones+' / 512 ≈ '+pct(ones/512)],impact:'Ones can persist or arrive from zero. A second flip can cancel the first. The seeded software sample can differ from the exact result.'})
+ if(reading)return reading
  return <><div className="bench"><section><h3>From one bit to a circuit</h3>
  <p>Initialize a bit. Each gate independently flips it with chance q. Follow the distribution from left to right.</p>
  {[0,1].map(v=><button key={v} aria-pressed={input===v} onClick={()=>prepare(v)}>Input {v}</button>)}
@@ -134,6 +143,6 @@ function Circuits({complete,api}:ExerciseProps){
  <details><summary>Couple three bits</summary><p>Start at 00, flip the first bit at random and conditionally toggle the second when the first is one. A certain controlled toggle gives only 00 and 11. The hardware-independent browser builder accepts this exact endpoint. The native logit gate needs a probability strictly between zero and one.</p>
  <p>Add a third bit C. Pair factors f(A,B) and f(B,C) reward agreement. Given A and C, multiply the two weights for each possible B and normalize. With agreement weight 4 and both neighbors one, B is one with probability 16/17. A conditional update samples this law.</p>
  <Link to="/builder-lab">Compose gates</Link> · <Link to="/factors">Trace a factor graph</Link></details>
- </section></div><Readiness api={api}/></>
+ </section></div>{!guided&&<Readiness api={api}/>}</>
 }
 export const computing={compute:Compute,circuits:Circuits}

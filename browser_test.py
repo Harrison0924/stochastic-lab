@@ -42,11 +42,12 @@ def navigate(page,key):
             if link.count():
                 break
     link.click()
+    page.get_by_role("link",name="Full reference",exact=True).click()
 
 def check_learning(page):
     def lesson(key):
         navigate(page,key)
-        page.wait_for_url("**/#/"+key)
+        page.wait_for_url("**/#/"+key+"?view=reference")
         page.locator('.chapter a[aria-current][href="#/'+key+'"]').wait_for(state="attached")
         page.get_by_text("Read the numbers").wait_for()
     def symbol(key):
@@ -127,7 +128,7 @@ def check_learning(page):
 def exercise(page,lessons,version):
     page.on("pageerror",lambda e:errors.append(str(e)))
     page.on("console",lambda m:errors.append(m.text) if m.type=="error" else None)
-    page.goto(base+'/#/functions')
+    page.goto(base+'/#/functions?view=reference')
     page.locator('.chapter a[aria-current]').wait_for(state='attached')
     for width,height in [(1920,1080),(1440,900),(1024,768),(820,1180),(390,844)]:
         page.set_viewport_size({"width":width,"height":height})
@@ -248,7 +249,7 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
         server.terminate()
         server.wait()
         server=launch(env)
-        page.goto(base+"/#/rain")
+        page.goto(base+"/#/rain?view=reference")
         page.reload()
         page.get_by_text("Browser check").click()
         expect(page.get_by_role("spinbutton",name="Probability p")).to_have_value("0.31")

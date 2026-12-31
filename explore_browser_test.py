@@ -11,7 +11,8 @@ with sync_playwright() as pw:
     p.on("pageerror",lambda e: errors.append(str(e)))
     p.set_default_timeout(7000)
     p.goto(url)
-    p.get_by_role('link',name='Explore',exact=True).tap()
+    p.get_by_label('Toggle curriculum').tap()
+    p.get_by_role('dialog',name='Curriculum').get_by_role('link',name='Explore',exact=True).tap()
     root=p.locator('main.studio')
     def tap(t):
         root.get_by_text(t,exact=True).first.tap()

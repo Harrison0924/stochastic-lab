@@ -5,7 +5,7 @@ with sync_playwright() as pw:
     b=pw.webkit.launch()
     p=b.new_page(has_touch=True,viewport=dict(width=1024,height=768))
     p.set_default_timeout(45000)
-    p.goto(url+'#/learn?chapter=compute')
+    p.goto(url+'#/learn?view=reference&chapter=compute')
     main=p.locator('main.journey')
     def tap(name):
         main.get_by_text(name,exact=True).first.tap()
@@ -14,7 +14,7 @@ with sync_playwright() as pw:
     expect(main).to_contain_text('Largest difference on replay 0')
     tap("New stream")
     expect(main).not_to_contain_text('Largest difference on replay')
-    p.goto(url+'#/learn?chapter=circuits')
+    p.goto(url+'#/learn?view=reference&chapter=circuits')
     tap("→ PNOT again")
     tap("Inspect transitions and compare Torx")
     main.get_by_role("button",name="From 0 to one").tap()

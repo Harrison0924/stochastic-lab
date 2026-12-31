@@ -59,7 +59,8 @@ function Session({book,deck,queue,update}:{book:Catalog,deck?:SetInfo,queue:Entr
  const [reviewing,confirm]=useState(false),[coaching,coach]=useState(false)
  const heading=useRef<HTMLHeadingElement>(null)
  const current=items[index],info=book.sets.find(s=>s.id===current?.set)
- const back=deck?home(deck.chapter):'/learn'
+ const origin=new URLSearchParams(useLocation().search).get('return')
+ const back=origin&&/^\/[a-z_]*\?(?:chapter=[a-z]+&)?stage=(?:understand|visualize|calculate|compare|apply)$/.test(origin)?origin:deck?home(deck.chapter):'/learn'
  function apply(next:Problem,keep=false){
   show(next);update(next,{set:current.set,slot:current.slot})
   if(!keep){set(next.answer||next.board.initial);remember([])}

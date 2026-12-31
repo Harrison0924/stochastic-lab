@@ -1,3 +1,4 @@
+import {useDraft,useScope} from './Screen'
 import React,{useEffect,useId,useMemo,useRef,useState} from 'react'
 import katex from 'katex'
 import 'katex/dist/katex.min.css'
@@ -36,6 +37,8 @@ function typeset(source:string,terms:Model['terms']){
 
 function Expression({source,model,c,onSelect}:any){
  const root=useRef<HTMLDivElement>(null)
+ const scope=useScope()
+ const [remembered,remember]=useDraft('symbol/'+source,'')
  const [active,set]=useState(''),tip=useId()
  const [symbols,collect]=useState<string[]>([])
  const pinned=useRef<HTMLElement|null>(null)
@@ -48,6 +51,7 @@ function Expression({source,model,c,onSelect}:any){
    if(el===target) el.setAttribute('aria-describedby',tip)
    else el.removeAttribute('aria-describedby')
   })
+  if(scope&&key)remember(key)
   set(key)
   onSelect(key,model.terms[key]?.control,model.terms[key]?.related)
  }
@@ -64,6 +68,10 @@ function Expression({source,model,c,onSelect}:any){
     el.setAttribute('aria-label',term.name)
   })
   collect([...new Set(Array.from(node.querySelectorAll<HTMLElement>('[data-symbol]'),el=>el.dataset.symbol!))])
+  if(scope&&remembered){
+    const stored=Array.from(node.querySelectorAll<HTMLElement>('[data-symbol]')).find(el=>el.dataset.symbol===remembered)
+    if(stored){pinned.current=stored;show(stored)}
+  }
   const outside=(e:Event)=>{
    if(!node.contains(e.target as Node)&&pinned.current){pinned.current=null;show(null)}
   }
@@ -76,7 +84,7 @@ function Expression({source,model,c,onSelect}:any){
   show(pinned.current)
  }
  return <div className="expression" ref={root} onKeyDown={e=>{
-    if(e.key==='Escape'){pinned.current=null;show(null)}
+    if(e.key==='Escape'){remember('');pinned.current=null;show(null)}
     if(['Enter',' '].includes(e.key)&&symbol(e)){e.preventDefault();toggle(symbol(e))}
   }} onFocus={e=>{if(symbol(e)){pinned.current=null;show(symbol(e))}}}
   onBlur={e=>{if(!root.current?.contains(e.relatedTarget as Node)){pinned.current=null;show(null)}}}
@@ -87,7 +95,8 @@ function Expression({source,model,c,onSelect}:any){
   <select className="symbol-picker" aria-label="Explain an equation symbol" value={active} onChange={e=>{
     const key=e.target.value
     const target=Array.from(root.current!.querySelectorAll<HTMLElement>('[data-symbol]')).find(el=>el.dataset.symbol===key)
-    pinned.current=target||null
+    if(!key)remember('')
+   pinned.current=target||null
     show(pinned.current)
     target?.scrollIntoView({block:'nearest',inline:'nearest'})
   }}>

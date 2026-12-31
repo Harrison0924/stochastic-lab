@@ -1,5 +1,36 @@
 # Development progress · Stochastic Lab
 
+## 5.3 · immersive lessons · local preview
+
+**Review at 1558d87.** The five links in Study changed the scroll position. The guided workbench, separate experiment, forms and reading shared a document. WebKit at 1024 × 768 measured 2,841 px for broadcasting, 3,142 for matrix operations, 2,836 for derivatives, 2,956 for moments and 2,989 for Bayes. A dedicated challenge already worked as an independent destination. The new shell uses that principle for lessons and preserves the challenge engine.
+
+**Screen contract.** `frontend/Screen.tsx` and `screen.css` own the stage links, focus, calculation steps, A/B views and footer. `main.tsx` and `Navigation.tsx` use the curriculum drawer at all widths in lessons. The URL selects the active view. Try `#/learn?chapter=inference&stage=calculate`, `#/arrays?stage=visualize` or `#/broadcast?view=reference`. Use browser Back to return from prerequisite reading. The menu still opens the notebooks, investigations, library and optional practice.
+
+**Models.** The six representative groups use the existing array, product, coordinate, gradient, distribution and network workbenches. Calculate reads the same active indices and values. Pinning A takes a snapshot of displayed quantities. It is safe to edit B afterward. The chapter exercises in Discovery, PracticePath, Computing and Learn supply live arithmetic and comparisons to the same shell. Reef clinic explores provisional choices with the existing voyage calculation without committing a plan. Other reference lessons reuse the current run, chart selector, symbol inspector and comparison shelf. Their full articles and native examples have a separate link. The browser teaching examples can have different data from the full native experiment.
+
+**Continuity.** Tab drafts use `sessionStorage` with a screen53 prefix, lesson or chapter scope and field. This includes edits, selected objects, undo history where available, guided responses and temporary pins. The stage query survives a reload. The authenticated reference cursor accepts only the five added stage names. The chapter, completed work, assessments and saved models continue to use their existing records. Practice receives a set ID and local return route. No model values or guided answers enter grading. Accessing a stage gives no new mastery credit.
+
+### Broadcasting journey
+
+| Stage | 1024 × 768 landscape | 768 × 1024 portrait |
+| --- | --- | --- |
+| Before | [Landscape](docs/screens/before-1024.png) | [Portrait](docs/screens/before-768.png) |
+| Understand | [Landscape](docs/screens/understand-1024.png) | [Portrait](docs/screens/understand-768.png) |
+| Visualize | [Landscape](docs/screens/visualize-1024.png) | [Portrait](docs/screens/visualize-768.png) |
+| Calculate | [Landscape](docs/screens/calculate-1024.png) | [Portrait](docs/screens/calculate-768.png) |
+| Compare | [Landscape](docs/screens/compare-1024.png) | [Portrait](docs/screens/compare-768.png) |
+| Apply | [Landscape](docs/screens/apply-1024.png) | [Portrait](docs/screens/apply-768.png) |
+| Practice | [Landscape](docs/screens/practice-1024.png) | [Portrait](docs/screens/practice-768.png) |
+
+The landscape sequence changes the second offset from 20 to 25. Notice the two outputs, 27 and 30. Portrait continues with the edited model. Screenshots use WebKit with emulated touch.
+
+### Acceptance evidence
+
+* `screen_review.py` opened all 69 lesson routes and verified their assessment targets. It traced a selected tensor element, an edited supplier quote, a changed tangent input, split-log variance, basket pricing and removal of alarm evidence.
+* `screens_browser_test.py` checks the active view, focusable stage links, edited broadcast inputs, reduction total, return from assessment, reload and browser history. Tested 768 × 1024, 1024 × 768, 1194 × 834, 1366 × 768, 1920 × 1080 and 390 × 844. At 1024 × 768 the broadcast board used 465 px and all six output cells were visible. Secondary inspector material scrolls inside its panel.
+* `chapter_screens_test.py` covers all twelve chapters, Apply and Practice, live cost, curriculum dialog, native lesson comparison, remembered symbol and navigation without repeating the existing run. See [release notes](RELEASE_READINESS.md) for regression scope and limitations.
+
+
 ## 5.2 · Adaptive practice and model studio
 
 Continued the clean c1d6702 checkout. [Checkpoint notes](DEVELOPMENT_52.md) cover the initial review, design, implementation order and validation. All changes are local. The existing schema, dependency pins, production services and historical record prefixes are preserved.

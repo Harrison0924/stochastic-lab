@@ -1,3 +1,4 @@
+import {Frame,useStage,useDraft,useReading} from './Screen'
 import {computing} from './Computing'
 import {practice} from './PracticePath'
 import {ProductsBench} from './ProductsBench'
@@ -9,14 +10,15 @@ import {chapters,Chapter,Concept} from './curriculum'
 import './station.css'
 import {core} from './Discovery'
 import {CheckCase,standing} from './Mastery'
-import type {Plan} from './stationModel'
+import {initial,type Plan} from './stationModel'
+import {coast,pct} from './advanced'
 
 type Event='visited'|'applied'|'transfer'
 export type ExerciseProps={plans:Plan[],unit:Chapter,complete:(note?:string)=>void,api:(path:string,body?:unknown)=>Promise<any>}
 export const workspace:Record<string,number>={foundations:0,distributions:0,conditioning:1,inference:1,processes:2,simulation:3,chains:4,energy:5,compute:6,circuits:7,decisions:8,capstone:8}
 const address=(id:Concept)=>'/learn?chapter='+id
 function Transfer({unit,pass}:{unit:Chapter,pass:()=>void}){
- const [choice,set]=useState(-1),[hint,reveal]=useState(0)
+ const [choice,set]=useDraft('answer',-1),[hint,reveal]=useDraft('hint',0)
  const [question,a,b,correct,why]=unit.transfer
  return <section><h3>Try a different setting</h3><p>{question}</p>
  {[a,b].map((label,k)=><button key={k} className="dispatch" aria-pressed={choice===k} onClick={()=>{set(k);if(k===correct)pass()}}>{label}</button>)}
@@ -25,7 +27,37 @@ function Transfer({unit,pass}:{unit:Chapter,pass:()=>void}){
  {hint>0&&<p>{unit.misconception}</p>}{hint>1&&<p>{unit.alternative}</p>}</>}
  </section>
 }
-export default function Learn({api,data}){
+// Explore alternatives without ever posting a plan to the project.
+function ReefPreview({saved}:{saved?:Plan}){
+ const [boat,select]=useDraft('reef.boat',saved?.boat??0)
+ const [sail,leave]=useDraft('reef.day',saved?.sail??1)
+ const {rough,choices}=coast({...initial,signal:1,sail})
+ const choice=choices[boat]
+ const reading=useReading({
+  title:'Can this boat meet the clinic’s target?',
+  values:choices.map(v=>v.name+' · '+pct(v.success)),
+  entries:[['Departure','Day '+sail],['Boat',choice.name],['Rough water',pct(rough)],['Cost','$'+choice.price],['On time',pct(choice.success)]],
+  steps:['Among red signals, 12 of 18 days were rough. Start at 12 / 18.',
+    'Repeat 0.12 × (1 − p) + 0.70 × p for '+sail+' day(s) → '+pct(rough)+' rough.',
+    'Smooth and on time · '+pct(1-rough)+' × '+pct(choice.calm)+' ≈ '+pct((1-rough)*choice.calm),
+    'Rough and on time · '+pct(rough)+' × '+pct(choice.wave)+' ≈ '+pct(rough*choice.wave),
+    'Add both contributions → '+pct(choice.success)+' on time at $'+choice.price+'.'],
+  impact:'The service target is 89%. Waiting changes sea risk and adds $8 per day to every quote.'
+ })
+ if(reading)return reading
+ return <div className="bench"><section><h3>Departure after a red buoy signal</h3>
+ <p>Explore synthetic options here. Your saved clinic plan stays unchanged.</p>
+ {[1,2,3].map(day=><button key={day} aria-pressed={sail===day} onClick={()=>leave(day)}>Day {day}</button>)}
+ <p>Rough water · {pct(rough)}</p>
+ {choices.map((v,i)=><button key={v.name} className="mass" aria-pressed={boat===i} onClick={()=>select(i)}>
+ <span>{v.name} · {pct(v.success)} on time</span><i style={{width:pct(v.success)}}/></button>)}</section>
+ <section><h3>{choice.name} · ${choice.price}</h3>
+ <p>On time in smooth water · {pct(choice.calm)}</p><p>On time in rough water · {pct(choice.wave)}</p>
+ <p className="s53-note">The forecast puts {pct(rough)} of the weight on the rough rate. Compare the result with 89% before comparing prices.</p>
+ <Link to="/investigate?stage=9&from=capstone">Open the independent project →</Link></section></div>
+}
+export default function Learn({api,data,immersive=false}){
+ const stage=useStage()
  const route=useLocation()
  const target=new URLSearchParams(route.search).get('chapter')
  const [history,set]=useState<string[]>([]),[resume,restore]=useState<string>(),[error,warn]=useState('')
@@ -64,8 +96,36 @@ export default function Learn({api,data}){
  const status=(u:Chapter)=>standing(u.id,history,proof)
  const recommended=chapters.find(u=>status(u)!=='Mastered')
  const challenge=unit.id==='foundations'?'linear':unit.id
+ if(immersive)return <Frame key={unit.id} scope={'chapter/'+unit.id} title={unit.title} section={'Chapter '+(index+1)+' / '+chapters.length} deck={challenge}
+ status={status(unit)} reference={address(unit.id)+'&view=reference'}
+ tools={<select aria-label="Chapter" value={unit.id} onChange={e=>window.location.hash=address(e.target.value as Concept)}>
+ {chapters.map((u,k)=><option key={u.id} value={u.id}>{k+1}. {u.title}</option>)}</select>}>
+ {error&&<p role="alert">{error}</p>}
+ {stage===0?<div className="s53-center s53-two">
+ <section><small>What will you decide?</small><h2>{unit.problem}</h2><p>{unit.intuition}</p>
+ <p className="s53-note">{unit.objective}</p>
+ <details><summary>Explain another way</summary><p>{unit.alternative}</p></details>
+ {unit.requires.length>0&&<details><summary>Review prerequisites</summary>{unit.requires.map(id=>{const u=chapters.find(x=>x.id===id);return <p key={id}><Link to={address(id)}>{u.title}</Link> · {u.intuition}</p>})}</details>}
+ </section><section><small>Current example · synthetic data</small>
+ {Exercise?<Exercise {...{plans,unit,api}} complete={note=>mark('applied',note)}/>:<ReefPreview saved={plans[8]}/>}
+ <details><summary>Worked example</summary><p>{unit.worked}</p></details>
+ <Link to={'/laboratory?view='+workspace[unit.id]}>Visual laboratory →</Link>
+ <details><summary>Explore related lessons</summary>{unit.refs.map(id=><p key={id}><Link to={'/'+id}>{(data.lessons[id]||data.archive[id])?.text[0]||id}</Link></p>)}</details>
+ </section></div>:stage===4?<div className="s53-center s53-two station journey">
+ <Transfer unit={unit} pass={()=>mark('transfer')}/>
+ <section className="s53-path"><small>Apply this in your project</small><p>{unit.connection}</p>
+ <Link to={'/investigate?stage='+unit.stage+'&from='+unit.id}>Open {unit.stage===9?'Reef clinic':'Station dispatch'} →</Link>
+ {![4,6,7,9].includes(index)&&<Link to={'/weather?stage='+[1,2,4,4,0,5,0,0,7,0,6,8][index]}>Weather Intelligence Laboratory →</Link>}
+ <details><summary>Independent check</summary><CheckCase unit={unit} status={status(unit)} proof={proof} remember={remember}/></details>
+ {next?<Link to={address(next.id)}>Continue to {next.title} →</Link>:<Link to="/notebook">Review project notebook</Link>}</section>
+ </div>:<div className={stage===1?'station journey s53-live':'s53-reading'}>
+ {stage===1&&<p className="s53-aim">{unit.investigation}</p>}
+ {Exercise?<Exercise {...{plans,unit,api}} complete={note=>mark('applied',note)}/>:<ReefPreview saved={plans[8]}/>}
+ {stage===2&&<details><summary>Read the mathematical rule</summary><p>{unit.math}</p></details>}
+ </div>}
+ </Frame>
  return <main className="station journey">
- <div className="chapter-picker"><label>Chapter <select aria-label="Chapter" value={unit.id} onChange={e=>window.location.hash='/learn?chapter='+e.target.value}>
+ <div className="chapter-picker"><label>Chapter <select aria-label="Chapter" value={unit.id} onChange={e=>window.location.hash='/learn?chapter='+e.target.value+'&view=reference'}>
  {chapters.map((u,k)=><option key={u.id} value={u.id}>{k+1}. {u.title}</option>)}</select></label>
  <Link to="/challenge">Practice</Link>
  <details ref={map}><summary>Concept map</summary>

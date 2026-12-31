@@ -1,4 +1,8 @@
-# Stochastic Lab 5.2 · development preview
+# Stochastic Lab 5.3 · development preview
+
+Learn and individual lessons now open one stage at a time. Try `#/broadcast?stage=visualize`. Select **b[1]**, change 20 to 25 and open **Calculate**. The selected output should be 27. Use **Compare** to pin a run and explore another offset. **Practice** opens an independent assessment. **Full reference** keeps the reading, native experiments and saved runs available.
+
+The curriculum menu contains the other learning destinations. Use the chapter selector in Learn to switch chapters. See the [screen review and tablet captures](DEVELOPMENT_PROGRESS.md) and [release checks](RELEASE_READINESS.md).
 
 Open **Learn → Practice** or `#/challenge` for 129 questions across 41 sets. Pick a topic or an optional 5, 10 or 15 minute route. **Your evidence by skill** explains how separate problems, first attempts, assisted work and transfer guide recommendations. After two missed checks or two hints, **Try a smaller problem** opens a guided exercise and preserves your board. A replay cannot create a second distinct demonstration.
 

@@ -52,9 +52,10 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as temp:
             page=context.new_page()
             start=perf_counter()
             page.goto(base)
-            expect(page.locator('main.journey h1')).to_have_text('Mathematical foundations')
+            expect(page.locator('main.screen53 h1')).to_have_text('Mathematical foundations')
             print('Cold WebKit opening to first heading in ms',round((perf_counter()-start)*1000))
-            page.get_by_role('link',name='Investigate',exact=True).tap()
+            page.get_by_label('Toggle curriculum').tap()
+            page.get_by_role('dialog',name='Curriculum').get_by_role('link',name='investigate',exact=False).first.tap()
             page.get_by_text('Weather Intelligence Laboratory',exact=True).tap()
             page.get_by_label('Weather investigation').select_option('7')
             for _ in range(2):

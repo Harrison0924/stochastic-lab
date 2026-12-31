@@ -1,3 +1,4 @@
+import {useDraft} from './Screen'
 import {ReactNode,useEffect,useRef,useState} from 'react'
 import {Tensor,address,axisNames,coords,indices,shapeText,size} from './arrayModel'
 import './visualMath.css'
@@ -88,7 +89,7 @@ export function Play({at,total,seek}:{at:number,total:number,seek:(i:number)=>vo
  <small>{at+1} / {total}</small></div>
 }
 export function Stack({t,selected,pick,axis}:{t:Tensor,selected:number,pick:(k:number)=>void,axis:number}){
- const [view,turn]=useState([.56,.45,1])
+ const [view,turn]=useDraft('VisualMath.view',[.56,.45,1])
  const drag=useRef<{x:number,y:number,view:number[],i:number}|null>(null)
  const [yaw,pitch,zoom]=view
  const point=(x:number[])=>{

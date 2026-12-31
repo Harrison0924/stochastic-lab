@@ -11,7 +11,7 @@ with sync_playwright() as pw:
     errors=[]
     p.on('pageerror',lambda e: errors.append(str(e)))
     def visit(name):
-        p.goto(url+'#/'+name)
+        p.goto(url+'#/'+name+('' if '?' in name else '?view=reference'))
         p.wait_for_timeout(300)
     def button(name, root=p):
         return root.get_by_role('button',name=name,exact=True).first

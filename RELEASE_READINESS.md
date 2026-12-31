@@ -1,5 +1,26 @@
 # Stochastic Lab release readiness
 
+## 5.3 · local evaluation only
+
+Use the frontend bundle and backend together. The only production backend change is the narrow validation of a study cursor with a named stage in `backend/api.py`. Existing cursor forms remain valid. No schema migration, dependency upgrade, new service, credential or environment change is required. Deployment is on hold. No production access was used.
+
+Build with `npm run build` in `frontend`. The TypeScript and production Vite build passed with existing router directive and bundle size warnings. Use the project Python environment for the browser scripts and put its interpreter first on PATH for the Node fixtures. This checkout used the isolated DRF test path and cached WebKit. The disposable WSGI test harness queues more concurrent asset requests while still processing one request at a time.
+
+**Checks during development**
+
+* 65 Django tests passed, including owner isolation and accepted and rejected study cursors. Dependency integrity passed. Node suites for arrays, curriculum, equipment, forecasting, pathways, station, studio and trials passed. The array and forecast checks used the existing JAX environment.
+* Static reference rendering covered 69 lessons. The catalog browser run exercised the first variant of all 129 questions across 41 sets. Adaptive help, mixed review, saved boards, milestones and cross-context records passed targeted browser checks. The bank and graders are unchanged. The transfer test also covered keyboard selection, tensor rotation and a valid alternative solution.
+* WebKit checks covered the [new guided screens](DEVELOPMENT_PROGRESS.md), full reference foundations and feedback, chapter journey, standalone labs, equipment, weather, saved networks and circuits, and exploration. The isolated hosted preview exercised owner boundaries, JAX CPU compilation reuse and weather persistence. The computing journey exercised native PNOT for both starting bits. All 17 fixed studio code examples agreed with the model. The station journey exercised a protected alternate plan.
+* The larger historical browser and responsive sweeps have updated reference entry points but were not run in full. Earlier successful tests do not establish human learning outcomes.
+
+**Open checks and limits**
+
+1. On physical iPad Safari, rotate during a tensor edit, use Pencil to select a cell and drag a curve, open the numeric keyboard, increase text size and navigate with VoiceOver. Check the order of the inspector, Continue and the return from Practice. Automated WebKit touch does not cover these hardware checks.
+2. Dense networks, multilayer tensors, long formulas and secondary explanations can require local scrolling. Short screens and enlarged text allow additional vertical space. Full reference, project, notebook and standalone studio workflows keep their existing layouts. The more specialized native lessons use existing chart explanations and exercises, with varying depth.
+3. A tab draft can be lost when storage is unavailable, full or cleared, or the tab is closed. Temporary edits, step positions and pins do not sync across devices. Use the existing save actions for durable records. The studio and project data formats are unchanged.
+4. Before release, compare two signed-in devices using a staging copy, including an older bookmark and a new stage cursor. Ask the learner to explain why changing one offset changes two readings, then repeat with an unfamiliar table. Confirm that the separate native example is clearly understood.
+
+
 ## 5.1 development preview · local evaluation
 
 The visual assessments use a lazy frontend route and the existing owner-gated API. Include backend/challenges.py and backend/challenge_bank.py with the matched frontend build. The new visual51/ records share the existing table. No database migration, new package or production environment change is needed. Check read and write isolation, stale revision handling, and an old chapter milestone alongside one new attempt on staging. The existing release hold remains in effect. See [the milestone inventory](MASTERY_CHALLENGES.md) and [validation log](DEVELOPMENT_PROGRESS.md).

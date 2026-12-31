@@ -12,7 +12,7 @@ with sync_playwright() as pw:
     p.set_default_timeout(45000)
     for name in lessons:
         with p.expect_response('**/runs') as initial:
-            p.goto(url+'#/'+name)
+            p.goto(url+'#/'+name+'?view=reference')
         baseline=initial.value.json()
         assert baseline.get('lesson')==name, (name,baseline.get('error'))
         expect(p.get_by_text('Read the numbers',exact=True).first).to_be_visible()

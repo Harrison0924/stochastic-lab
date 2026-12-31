@@ -27,7 +27,7 @@ with sync_playwright() as pw:
     def open_set(key):
         p.goto(url+"#/challenge?set="+key)
         expect(p.locator(".cq-stage")).to_be_visible()
-    p.goto(url+"#/learn?chapter=foundations")
+    p.goto(url+"#/learn?chapter=foundations&stage=apply")
     p.get_by_role('link',name="Test your understanding",exact=False).first.tap()
     expect(p.locator(".cq h1")).to_contain_text("teal arrow")
     tap("Increase Horizontal")

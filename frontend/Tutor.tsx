@@ -1,4 +1,5 @@
-import React, {useState} from 'react'
+import {useDraft} from './Screen'
+import React from 'react'
 import {fmt} from './notation'
 
 const pitfalls={
@@ -15,9 +16,9 @@ const pitfalls={
 }
 export function Practice({spec,id}:any){
  const [, , ,question,hint,answer]=spec.text
- const [input,edit]=useState('')
- const [attempts,count]=useState(0)
- const [status,set]=useState('')
+ const [input,edit]=useDraft('practice.input','')
+ const [attempts,count]=useDraft('practice.attempts',0)
+ const [status,set]=useDraft('practice.status','')
  const correct=status==='correct'
  return <section className="practice">
   <h3>Check your understanding</h3>

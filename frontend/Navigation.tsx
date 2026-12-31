@@ -20,13 +20,14 @@ function read(key:string){
  try{return localStorage.getItem(key)}catch{return null}
 }
 const normalize=(value:string)=>value.toLowerCase().replace(/s\b/g,'').replace(/\s+/g,' ').trim()
-export function Navigation({data,id,progress,theme,children,definitions}:{definitions:Record<string,string>,data:any,id:string,progress:any,theme:()=>void,children:ReactNode}){
+export function Navigation({immersive=false,data,id,progress,theme,children,definitions}:{immersive?:boolean,definitions:Record<string,string>,data:any,id:string,progress:any,theme:()=>void,children:ReactNode}){
  const route=useLocation()
  const dialog=useRef<HTMLDialogElement>(null)
  const glossary=useRef<HTMLDialogElement>(null)
  const menu=useRef<HTMLButtonElement>(null)
  const list=useRef<HTMLElement>(null)
- const [mobile,resize]=useState(()=>matchMedia('(max-width:1080px)').matches)
+ const [narrow,resize]=useState(()=>matchMedia('(max-width:1080px)').matches)
+ const mobile=immersive||narrow
  const [hidden,collapse]=useState(['journey','equipment','applied-project','explore','weather'].includes(id))
  const [opened,show]=useState(false)
  const [search,filter]=useState('')
@@ -82,12 +83,13 @@ export function Navigation({data,id,progress,theme,children,definitions}:{defini
  },[])
  useEffect(()=>{
   close()
-  window.scrollTo(0,0)
+  if(!immersive)window.scrollTo(0,0)
   if(!focus)collapse(['journey','equipment','applied-project','explore','weather'].includes(id))
   if(!current)return
   set(old=>({...old,[current.section]:true}))
   if(route.pathname!=='/'){
-   const path=route.pathname+route.search
+   const step=new URLSearchParams(route.search).get('stage')
+   const path=immersive?route.pathname+(['understand','visualize','calculate','compare','apply'].includes(step)?'?stage='+step:''):route.search.includes('view=reference')?route.pathname:route.pathname+route.search
    try{localStorage.setItem('stochastic:resume',path)}catch{}
    setResume(path)
    if(data.sync){
@@ -121,6 +123,7 @@ export function Navigation({data,id,progress,theme,children,definitions}:{defini
  const curriculum=<nav ref={list} id="curriculum" aria-label="Academy curriculum">
   <Link to="/sandbox">Simulation sandbox</Link>
   <div className="nav-top">
+   {immersive&&<div className="s53-menu">{["learn","explore","investigate","notebook","reference","challenge"].map(p=><Link key={p} onClick={close} to={"/"+p}>{p==="challenge"?"Practice":p[0].toUpperCase()+p.slice(1)}</Link>)}</div>}
    <div className="row"><strong>Curriculum</strong>{mobile&&<button onClick={close}>Close</button>}</div>
    <Link to="/reference" onClick={close}>Learning dashboard</Link>
    <input type="search" placeholder="Search curriculum" aria-label="Search curriculum" value={search} onChange={e=>{filter(e.target.value);list.current?.scrollTo(0,0)}}/>
@@ -147,7 +150,7 @@ export function Navigation({data,id,progress,theme,children,definitions}:{defini
   <header>
    <button ref={menu} aria-label="Toggle curriculum" aria-controls="curriculum" aria-expanded={mobile?opened:!hidden} onClick={()=>mobile?open():collapse(!hidden)}>☰</button>
    <strong><Link to="/" aria-label="Learning dashboard"><span>∿</span>Stochastic Lab</Link></strong>
-   <button aria-pressed={focus} onClick={()=>{concentrate(!focus);collapse(!focus)}}>{focus?'Exit focus':'Focus'}</button>
+   {!immersive&&<button aria-pressed={focus} onClick={()=>{concentrate(!focus);collapse(!focus)}}>{focus?'Exit focus':'Focus'}</button>}
    <button onClick={()=>glossary.current?.showModal()}>Glossary</button>
    <button aria-label="Dark mode" aria-pressed={!!progress.dark} onClick={theme}>{progress.dark?'☀':'☾'}</button>
   </header>

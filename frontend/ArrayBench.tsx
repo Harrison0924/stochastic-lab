@@ -1,4 +1,5 @@
-import {useState} from 'react'
+import {SetPractice,useDraft,useScope,useStage,GuideScreens} from './Screen'
+import {useContext,useLayoutEffect} from 'react'
 import {Tensor,Op,aggregate,alignment,axisNames,broadcast,coords,indices,nested,offset,operations,reduce,replace,sensor,shapeText,size,slice,tensor} from './arrayModel'
 import {Change,ChangeNote,Edit,Grid,Options,Play,Stack,fmtCell,slot} from './VisualMath'
 import {Help,Lens} from './MathLens'
@@ -25,7 +26,7 @@ function Align({a,b}:{a:Tensor,b:Tensor}){
 
 // Use the actual returned native values. The small browser example has different inputs.
 export function NativeBroadcast({stats,config}){
- const [row,set]=useState(0)
+ const [row,set]=useDraft('ArrayBench.row',0)
  if(!Array.isArray(stats['Broadcast result'])||!Array.isArray(stats['Row reduction']))return null
  const data=tensor([3,2],stats['Broadcast result'].flat())
  const sums=tensor([3],stats['Row reduction'])
@@ -39,13 +40,13 @@ export function NativeBroadcast({stats,config}){
 }
 
 export function ArrayBench({initial=0}:{initial?:number}){
- const [page,show]=useState(initial)
- const [models,save]=useState<Model[]>([sensor()])
+ const [page,show]=useDraft('ArrayBench.page',initial)
+ const [models,save]=useDraft<Model[]>('ArrayBench.models',[sensor()])
  const {a,b}=models.at(-1)!,prev=models.at(-2)
- const [source,edit]=useState<'A'|'b'>('b'),[pos,select]=useState(0)
- const [level,explain]=useState(0),[three,rotate]=useState(false),[sliceAxis,fix]=useState(0)
- const [axis,collapse]=useState<number|null>(0),[op,method]=useState<Op>('sum'),[keep,retain]=useState(false)
- const [note,tell]=useState<Change>(),[guess,predict]=useState(-1)
+ const [source,edit]=useDraft<'A'|'b'>('ArrayBench.source','b'),[pos,select]=useDraft('ArrayBench.pos',0)
+ const [level,explain]=useDraft('ArrayBench.level',0),[three,rotate]=useDraft('ArrayBench.three',false),[sliceAxis,fix]=useDraft('ArrayBench.sliceAxis',0)
+ const [axis,collapse]=useDraft<number|null>('ArrayBench.axis',0),[op,method]=useDraft<Op>('ArrayBench.op','sum'),[keep,retain]=useDraft('ArrayBench.keep',false)
+ const [note,tell]=useDraft<Change>('ArrayBench.note',),[guess,predict]=useDraft('ArrayBench.guess',-1)
  const calc=broadcast(a,b),y=calc?.out
  const rank=a.shape.length,ax=Math.min(sliceAxis,rank-1)
  const k=rank?Math.min(pos,a.data.length-1):0,x=coords(a.shape,k)
@@ -114,6 +115,35 @@ export function ArrayBench({initial=0}:{initial?:number}){
  }
  const focus=source==='b'?touched:calc?.pairs.flatMap(([l],i)=>l===ai?[i]:[])??[]
  const old=prev&&note?broadcast(prev.a,prev.b)?.out:undefined
+ const scope=useScope(),stage=useStage(),setDeck=useContext(SetPractice)
+ useLayoutEffect(()=>{if(scope)setDeck(['arrays','broadcast','reduce'][page])},[scope,page,setDeck])
+ if(scope&&stage!==1){
+  const objects=page===0,combine=page===2
+  const output=objects?a:combine?red?.out:y
+  if(!output)return <section><h2>Check the alignment first</h2><Align a={a} b={b}/><p>There is no output for these sizes. In Visualize, match each pair of trailing sizes or use a singleton.</p></section>
+  const index=objects?k:combine?group:cell
+  const quantity=objects?name:combine?op+slot(output,group):'Y'+slot(output,cell)
+  const board=<Grid t={output} name={objects?'A':combine?'Result':'Y'} selected={index} active={objects?section?.ids:combine?[group]:focus}
+   pick={i=>choose(combine?red.groups[i][0]:i,objects?'A':'b')}/>
+  const axisText=dim===null?'all axes':'axis '+dim
+  return <GuideScreens data={{
+   title:objects?'Where is one reading stored?':combine?'What does one summary represent?':'Which readings share a correction?',
+   intro:objects?'A single reading needs no index. For a table, name the row and column. A stack also needs a layer. Count from zero.':combine?'Pick the axis to combine. Positions on every other axis still label separate results.':'Each column can be a different sensor. A list of offsets can correct every row in a single operation.',
+   why:objects?'Shape tells you which addresses exist before you look up a measurement.':combine?'Choose the group before you choose the statistic. One total per sensor answers a different question from one total per time.':'Match from the right. A missing or size-one axis lets an offset serve several readings.',
+   entries:[['Input A',shapeText(a.shape)],...(objects?[]:[['Offsets b',b.data.join(', ')] as [string,string]]),['Shape',shapeText(output.shape)],[quantity,output.data[index]]],
+   values:output.data,columns:output.shape.at(-1)||1,example:board,
+   board:<>{board}{combine?<Grid name="Contributors" t={y} active={members} pick={i=>choose(i)}/>:!objects&&<div className="vm-equation">
+   <button aria-pressed={source==='A'} onClick={()=>choose(cell,'A')}>A{slot(a,ai)} = {a.data[ai]}</button>
+   <button aria-pressed={source==='b'} onClick={()=>choose(cell,'b')}>+ b{slot(b,bi)} = {b.data[bi]}</button></div>}</>,
+   steps:objects?['Shape '+shapeText(a.shape)+' has '+rank+' axes.',rank?a.shape.join(' × ')+' = '+a.data.length+' values.':'One value, no axes.',quantity+' = '+a.data[k]+(section?' · fixing axis '+ax+' gives '+shapeText(section.out.shape):'')]:
+   combine?['Combine '+axisText+' of '+shape+'.',operation,op==='mean'?'Divide the sum by '+parts.length+' to get '+final:quantity+' = '+final,'Output shape '+shapeText(output.shape)+(keep?' · reduced axes stay at length one.':'.')]:
+   ['Match '+shapeText(a.shape)+' and '+shapeText(b.shape)+' → '+shape+'.',quantity+' = A'+slot(a,ai)+' + b'+slot(b,bi),line(cell),'This offset contributes to '+touched.length+' output cells.'],
+   impact:objects?'Changing one reading preserves its address.':combine?'The grouping fixes the output shape. Changing the statistic keeps the same groups.':'Adding 1 to the selected offset increases each linked output by 1. Other offsets stay fixed.',
+   task:objects?{question:'In a stack indexed [day, row, sensor], where is the first day, second row and third sensor?',choices:['[1, 2, 3]','[0, 1, 2]','[2, 1, 0]'],answer:1,why:'Each count starts at zero. The day comes first.',hint:'Subtract one from each position and keep the order.'}:
+   combine?{question:'Rows are days and columns are sensors. Which mean gives one result per sensor?',choices:['Mean over axis 0','Mean over axis 1','Mean over all cells'],answer:0,why:'Days disappear. Sensor labels survive.',hint:'Which axis counts the days you want to combine?'}:
+   {question:'A two-day log has three sensor columns. Apply +2, 0 and −1 respectively to both days. Choose the offset.',choices:['One scalar 2','A column [2, 0, −1]ᵀ','One vector [2, 0, −1]'],answer:2,why:'Three offsets line up with three columns and repeat across the two days.',hint:'Compare the last size with the three columns. A column has a trailing size of one.'}
+  }}/>
+ }
  const problem=[
  'How many addresses do we need to locate one reading? Select a number, then follow its position.',
  'Two readings from each of three sensors need a correction. Predict which entries share the same correction.',
@@ -121,14 +151,16 @@ export function ArrayBench({initial=0}:{initial?:number}){
  'Transfer the rule to a new table before using code.'
  ]
  return <section className="vm" aria-label="Array workbench">
- <div className="vm-top"><strong>Array workbench</strong><Options label="Investigation" items={steps} current={page} onPick={go}/>
+ <div className="vm-top"><strong>Array workbench</strong><Options label="Investigation" items={scope?steps.slice(0,3):steps} current={page} onPick={go}/>
  <button disabled={models.length===1} onClick={()=>reset()}>Undo edit</button><button onClick={()=>{reset(sensor());method('sum');retain(false);rotate(false)}}>Reset example</button></div>
- <p className="vm-aim">{page>0&&page<3&&!sensorTable?'Custom arrays · follow the positions that line up from the right.':problem[page]}</p>
+ {!scope&&<p className="vm-aim">{page>0&&page<3&&!sensorTable?'Custom arrays · follow the positions that line up from the right.':problem[page]}</p>}
  {page===3?<ArrayTask/>:<>
+ {page===0&&<Options label="Array kind" items={kinds} current={rank} onPick={i=>reshape('a',presets[i])}/>}
+ <details open={scope?undefined:true} className="s53-settings"><summary>Examples & shapes</summary>
  {sensorTable&&page===1&&<details><summary>Predict before editing · b[1] goes up by 5</summary>
  <Options label="Prediction" items={['One row','Second column','Every entry']} current={guess} onPick={predict}/>
  {guess>=0&&<p role="status">{guess===1?'Yes. The second column uses index 1 in every row.':guess===0?'Rows index times. The last axis indexes sensors.':'One shared scalar would reach every entry. This vector has three distinct positions.'} Select b[1] and try the edit.</p>}</details>}
- {page===0?<Options label="Array kind" items={kinds} current={rank} onPick={i=>reshape('a',presets[i])}/>:<>
+ {page!==0&&<>
  <div className="vm-play"><label>Example<select aria-label="Example" value="" onChange={e=>{
  const s=[[],[3],[2,3],[2,1],[2],[1,3],[2,1,1]][+e.target.value]
  const a=tensor(+e.target.value===6?[2,2,3]:[2,3])
@@ -140,6 +172,7 @@ export function ArrayBench({initial=0}:{initial?:number}){
  <details><summary>Build shapes · edit axis lengths</summary>
  <p>Choose one to four positions per axis. Changing the count keeps the available prefix, then fills new positions with example values.</p>
  <Shape name="A" t={a} set={s=>reshape('a',s)}/>{page>0&&<Shape name="b" t={b} set={s=>reshape('b',s)}/>}</details>
+ </details>
  {page>0&&!calc?<div className="vm-split"><div><Grid name="A" t={a} pick={i=>{go(0);select(i)}}/><Grid name="b" t={b} selected={Math.min(pos,b.data.length-1)} pick={select}/><p>Selecting a different correction cannot fix mismatched lengths. Change the shape.</p></div>
  <div className="vm-side" role="alert"><h3>These sizes cannot share an address</h3><Align a={a} b={b}/>
  {alignment(a.shape,b.shape).map((v,i)=>!v.valid&&<p key={i}>Axis {i} pairs {v.left} positions with {v.right}. Neither size is one. A length-{v.right} axis cannot supply exactly one value to each of {v.left} positions.</p>)}
@@ -167,7 +200,7 @@ export function ArrayBench({initial=0}:{initial?:number}){
  <Grid name="b" t={b} selected={bi} active={[bi]} pick={j=>choose(calc.pairs.findIndex(pair=>pair[1]===j),'b')}/>
  <Grid name="A" t={a} active={focus.map(i=>calc.pairs[i][0])} selected={ai} pick={j=>choose(calc.pairs.findIndex(pair=>pair[0]===j))}/>
  <Grid name="Y" t={y} selected={cell} active={focus} pick={i=>choose(i,'b')} old={old} inside={i=>line(i).split(' =')[0]}/>
- <Edit label={name} value={current.data[selected]} change={change}/>
+ {!scope&&<Edit label={name} value={current.data[selected]} change={change}/>}
  <Play at={cell} total={y.data.length} seek={i=>choose(i,'b')}/>
  </>}
  {page===2&&<>
@@ -180,6 +213,7 @@ export function ArrayBench({initial=0}:{initial?:number}){
  </>}
  </div>
  <div className="vm-side">
+ {scope&&page===1&&<Edit label={name} value={current.data[selected]} change={change}/>}
  <ChangeNote value={note}/>
  <Options label="Explanation" items={levels} current={level} onPick={explain}/>
  {page===0&&<>
@@ -200,7 +234,7 @@ export function ArrayBench({initial=0}:{initial?:number}){
  <p>{['The outline locates one value. Shading selects all values sharing the fixed index.','An axis is a direction of indexing. Shape lists how many choices each axis has. An index selects one of those choices.','Number of values = '+(a.shape.join(' × ')||'1')+' = '+a.data.length+'. '+x.map((v,i)=>'Axis '+i+' allows 0 through '+(a.shape[i]-1)+'.').join(' '),'Array rank (ndim) counts axes. A numerical tensor here means an array. Matrix rank instead counts independent columns.'][level]}</p>
  </>}
  {page===1&&<>
- <h3>Which correction applies?</h3>
+ {!scope&&<h3>Which correction applies?</h3>}
  <div className="vm-equation">{(['A','b'] as const).map((v,i)=><button key={v} aria-pressed={source===v} onClick={()=>choose(cell,v)}>{i?'+ b'+slot(b,bi):'A'+slot(a,ai)}</button>)}<button onClick={()=>choose(cell,'b')}>= Y{slot(y,cell)}</button></div>
  <Lens label={name} value={current.data[selected]} shape={current.shape} help={source==='b'?'Shape':'Index'}>
  <strong className="vm-result">{line(cell)}</strong>
@@ -242,12 +276,12 @@ export function ArrayBench({initial=0}:{initial?:number}){
  <button className="vm-primary" onClick={()=>go(page+1)}>Next · {steps[page+1]} →</button>
  </div></div>}
  </>}
-   <p><a href={'#/challenge?set='+['arrays','broadcast','reduce','broadcast'][page]}>Practice {['shapes and slices','broadcasting','reductions','array calibration'][page]} →</a></p>
+   {!scope&&<p><a href={'#/challenge?set='+['arrays','broadcast','reduce','broadcast'][page]}>Practice {['shapes and slices','broadcasting','reductions','array calibration'][page]} →</a></p>}
  </section>
 }
 
 function ArrayTask(){
- const [marked,mark]=useState<number[]>([]),[picked,choose]=useState(0),[axis,set]=useState(-1),[checked,check]=useState(false)
+ const [marked,mark]=useDraft<number[]>('ArrayBench.marked',[]),[picked,choose]=useDraft('ArrayBench.picked',0),[axis,set]=useDraft('ArrayTask.axis',-1),[checked,check]=useDraft('ArrayBench.checked',false)
  const a=tensor([3,2],[4,6,3,5,7,8])
  const shapes=[[3],[2],[3,1],[1,1]],b=tensor(shapes[picked],indices(size(shapes[picked])).map(i=>i+1))
  const calc=broadcast(a,b)

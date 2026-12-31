@@ -1,4 +1,5 @@
-import {ReactNode,useState} from 'react'
+import {useDraft,useScope,useStage,GuideScreens} from './Screen'
+import {ReactNode} from 'react'
 import {indices,multiply,replace,tensor} from './arrayModel'
 import {ChangeNote,Edit,Grid,Options,NumberLine,fmtCell as f,slot} from './VisualMath'
 import {Lens,usePrior} from './MathLens'
@@ -27,7 +28,7 @@ function Marker({at,color,label}:{at:Point,color:string,label:string}){
 
 export function Transform(){
  const start=tensor([2,2],[1,1,0,1])
- const [history,save]=useState([start]),[cell,select]=useState(1),[p,move]=useState<Point>([1,2])
+ const [history,save]=useDraft('CoordinateLab.history',[start]),[cell,select]=useDraft('CoordinateLab.cell',1),[p,move]=useDraft<Point>('CoordinateLab.p',[1,2])
  const m=history.at(-1)!
  const transform=([x,y]:Point):Point=>multiply(m,tensor([2,1],[x,y])).out.data as Point
  const q=transform(p)
@@ -37,6 +38,14 @@ export function Transform(){
  const columns:Point[]=[[m.data[0],m.data[2]],[m.data[1],m.data[3]]]
  const change=(v:number)=>save([...history.slice(-19),replace(m,cell,v)])
  const old=history.at(-2)
+ const scope=useScope(),stage=useStage()
+ if(scope&&stage!==1)return <GuideScreens data={{
+  title:'Where does a point land?',intro:'Each column gives the new direction of one unit step. Combine the steps to move the whole point.',
+  why:'A single rule can transform every point of a drawing.',entries:[['Point',p.join(', ')],['Image',q.join(', ')]],values:m.data,columns:2,
+  steps:['Input ('+p.join(', ')+')',...q.map((z,i)=>m.data[2*i]+' × '+p[0]+' + '+m.data[2*i+1]+' × '+p[1]+' = '+z),'Destination ('+q.join(', ')+')'],
+  impact:'Each row controls one output coordinate. The other coordinate is unaffected by that row.',
+  task:{question:'Which input isolates the second column of the map?',choices:['(1, 0)','(0, 1)','(1, 1)'],answer:1,why:'Zero times the first column plus one times the second gives the second.',hint:'Choose weights that ignore the first column.'}
+ }}/>
  return <section className="vm"><h3>Where does a unit step land?</h3>
  <p>Move P across a map. The first column gives the new rightward step u. The second gives the new upward step v. Predict which step will change before editing a column.</p>
  <div className="vm-split"><div>
@@ -66,8 +75,8 @@ export function Transform(){
 
 const functions=['Straight line','Bowl','Doubling']
 export function Curve({initial=1}:{initial?:number}){
- const [type,model]=useState(initial),[x,move]=useState(1),[h,span]=useState(.5),[g,gain]=useState(2)
- const [guess,predict]=useState(-1),[term,inspect]=useState(0)
+ const [type,model]=useDraft('CoordinateLab.type',initial),[x,move]=useDraft('CoordinateLab.x',1),[h,span]=useDraft('CoordinateLab.h',.5),[g,gain]=useDraft('CoordinateLab.g',2)
+ const [guess,predict]=useDraft('CoordinateLab.guess',-1),[term,inspect]=useDraft('CoordinateLab.term',0)
  const inputs={x,g,type,h},old=usePrior(inputs)
  const {fn,y,rate,sec}=curvePoint(inputs)
  const set=(v:number)=>{
@@ -76,9 +85,23 @@ export function Curve({initial=1}:{initial?:number}){
  }
  const graph=(fun:(v:number)=>number)=>poly(indices(281).map(i=>[i/20-7,fun(i/20-7)]))
  const expr=['g × x + 1','x²','2ˣ'][type]
+ const scope=useScope(),stage=useStage()
+ if(scope&&stage!==1)return <GuideScreens data={{
+  title:'Height or rate of change?',intro:'Height tells you where you are. Slope tells you how fast the height changes when you move right.',
+  why:'A tank can be nearly full while its level is falling. The level and its rate answer different questions.',
+  entries:[['Rule',expr],['Input',x],['Height',f(y)],['Secant slope',f(sec)],['Local slope',f(rate)]],
+  values:[x,x+h].flatMap(z=>['x = '+f(z),'y = '+f(fn(z))]),columns:2,
+  board:<><div className="vm-equation">{['Height','Slope'].map((s,i)=><button key={i} aria-pressed={term===i} onClick={()=>inspect(i)}>{s}</button>)}</div>
+  <h2>{term?'f′':'f'}({x}) ≈ {f(term?rate:y)}</h2><p>Rule · {expr}</p><p>Neighbor ({f(x+h)}, {f(fn(x+h))})</p></>,
+  steps:['At x = '+x+', '+expr+' gives '+f(y)+'.','Move by '+h+'. The height becomes '+f(fn(x+h))+'.',
+   'Average slope ≈ ('+f(fn(x+h))+' − '+f(y)+') / '+h+' ≈ '+f(sec),
+   'As the step approaches zero, the derivative is '+['g','2 × '+x,'ln(2) × '+f(y)][type]+' ≈ '+f(rate)+'.'],
+  impact:'Changing the step changes the neighboring point. It leaves the tangent at x fixed.',
+  task:{question:'Which measurement tells whether this curve rises immediately to the right at a point with nonzero slope?',choices:['The sign of the height','The sign of the derivative'],answer:1,why:'A positive derivative signals local increase even below zero.',hint:'A curve can have positive height while falling.'}
+ }}/>
  return <section className="vm"><h3>How fast is the output changing?</h3>
  <Options label="Rule" items={functions} current={type} onPick={i=>{model(i);predict(-1)}}/>
- <p>Drag the dot left or right. The teal curve gives the output y for each input x. The amber line touches it with the same local tilt. Will that tilt stay fixed?</p>
+ <p>Drag the dot along the teal curve. Does the amber tangent keep the same tilt?</p>
  <div className="vm-split"><div>
  <Plane name="Function with tangent and two nearby measurements" pick={set}>
  <polyline fill="none" stroke="var(--accent)" strokeWidth={term===0?4:2} points={graph(fn)}/>
