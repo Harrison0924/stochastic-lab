@@ -7,7 +7,7 @@
 .reading-plot p{margin:6px 0}
 .reading-bars{margin:6px 0}
 .reading-plot .reading-bars button{display:grid;width:100%;grid-template-columns:minmax(60px,auto) minmax(35px,1fr) auto;align-items:center;gap:9px;min-height:44px;margin:3px 0;text-align:left;background:var(--paper);color:var(--text);border:1px solid var(--line)}
-.reading-plot .reading-bars button[aria-pressed=true]{background:var(--wash);border-color:var(--accent)}
+#root .reading-plot .reading-bars button[aria-pressed=true]{background:var(--wash);color:var(--text);border-color:var(--accent);box-shadow:inset 4px 0 var(--accent)}
 .reading-plot .reading-track{display:block;background:var(--line);height:12px}
 .reading-plot .reading-track i{display:block;background:var(--accent);height:100%}
 .s53-page .s53-figure{max-width:460px;margin:auto}

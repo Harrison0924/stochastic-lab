@@ -6,6 +6,14 @@ export type PlotData={
  kind:'bars'|'line',label:string,unit:string,x:string,values:number[],labels?:string[],
  note:string,reference?:number,referenceName?:string,range?:[number,number],start?:number
 }
+// Use the complete, ordered batch even when the learner filters individual trips.
+export function successPlot(rows:{ok:boolean}[],exact:number):PlotData{
+ let wins=0
+ return {kind:'line',x:'Trial',label:'Running success share',unit:'%',
+  values:rows.map((r,i)=>100*(wins+=Number(r.ok))/(i+1)),range:[0,100],
+  reference:100*exact,referenceName:'Exact model',
+  note:'Each point divides all successes so far by trials so far. A longer run usually fluctuates less, but can move away from the dashed model probability. More trials cannot correct a bad assumption.'}
+}
 const fmt=(x:number)=>Number(x.toFixed(4)).toString()
 
 export function ReadingPlot({model:m,onPick,selected}:{model:PlotData,onPick?:(i:number)=>void,selected?:number}){
@@ -20,7 +28,7 @@ export function ReadingPlot({model:m,onPick,selected}:{model:PlotData,onPick?:(i
  const x=(j:number)=>52+324*(j+(m.kind==='bars'?.5:0))/Math.max(1,n-(m.kind==='line'?1:0))
  const y=(v:number)=>153-132*(v-min)/(max-min)
  const ticks=[...new Set([0,Math.floor((n-1)/2),n-1])]
- const data=m.values.map((v,j)=>x(j)+','+y(v)).join(' ')
+ const data=m.kind==='line'?m.values.map((v,j)=>x(j).toFixed(2)+','+y(v).toFixed(2)).join(' '):''
  return <figure className="reading-plot" aria-label={m.label}>
  <figcaption><strong>{m.label}</strong> · {m.unit}</figcaption>
  {m.kind==='bars'&&m.labels?

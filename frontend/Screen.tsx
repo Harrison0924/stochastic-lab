@@ -120,8 +120,8 @@ export function GuideScreens({data:d}:{data:Reading & Partial<Guide>}){
  {task.choices.map((s,k)=><button className="s53-choice" aria-pressed={picked===k} key={k} onClick={()=>answer({question:task.question,k})}>{s}</button>)}
  {picked>=0&&<p className="s53-note" role="status">{picked===task.answer?task.why:task.hint}</p>}</section>
  <div className="vm"><small>Current example</small>{d.figure||d.example||<Tile data={snapshot}/>}<Link to={url(2)}>Review calculation</Link></div></div>
- if(stage===2)return <div className="s53-center s53-two"><section className="vm"><h2>{d.title}</h2>{d.figure}{d.board||(!d.figure&&<Tile data={snapshot}/>)}</section>
- <div><Walk key={d.title} steps={d.steps}/><p>{d.impact}</p><Link to={url(1)}>Edit inputs</Link></div></div>
+ if(stage===2)return <div className="s53-center s53-two"><section className="vm"><h2>{d.title}</h2>{d.figure||d.board||<Tile data={snapshot}/>}</section>
+ <div>{d.figure&&d.board&&<div className="vm">{d.board}</div>}<Walk key={d.title} steps={d.steps}/><p>{d.impact}</p><Link to={url(1)}>Edit inputs</Link></div></div>
  return <div className="s53-center s53-two"><div><small>Start here</small><h2>{d.title}</h2><p>{d.intro}</p><p className="s53-note">{d.why}</p>
  <details><summary>How does the calculation work?</summary>{d.steps.map((s,i)=><p key={i}>{s}</p>)}</details>{d.edit}</div>
  <section className="vm"><small>Live example</small>{d.figure||d.example||<Tile data={snapshot}/>}</section></div>

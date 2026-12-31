@@ -17,7 +17,7 @@ function Plane({children,name,pick}:{children:ReactNode,name:string,pick:(x:numb
  onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);move(e)}} onPointerMove={e=>{if(e.currentTarget.hasPointerCapture(e.pointerId))move(e)}}>
  {indices(13).map(i=><g key={i} stroke="currentColor" opacity={i===6?.55:.11}>
  <path d={'M'+(18+i*27)+' 0v360 M0 '+(18+i*27)+'h360'}/></g>)}
- {[-5,-2,2,5].map(i=><g key={i} fill="currentColor" fontSize={12}><text x={175+i*27} y="197">{i}</text><text x="162" y={185-i*27}>{i}</text></g>)}
+ {[-5,-2,2,5].map(i=><g key={i} fill="currentColor" fontSize={16}><text textAnchor="middle" x={180+i*27} y="197">{i}</text><text textAnchor="end" x="174" y={185-i*27}>{i}</text></g>)}
  <text x="342" y="173" fill="currentColor">x</text><text x="187" y="14" fill="currentColor">y</text>
  {children}</svg>
 }
@@ -111,7 +111,7 @@ export function Curve({initial=1}:{initial?:number}){
   steps:[type===0?'f('+x+') = '+g+' × ('+x+') + 1 = '+f(y):'At x = '+x+', '+expr+' gives '+f(y)+'.','Move by '+h+'. The height becomes '+f(fn(x+h))+'.',
    'Average slope ≈ ('+f(fn(x+h))+' − '+f(y)+') / '+h+' ≈ '+f(sec),
    'As the step approaches zero, the derivative is '+['g','2 × '+x,'ln(2) × '+f(y)][type]+' ≈ '+f(rate)+'.'],
-  impact:'Changing the step changes the neighboring point. It leaves the tangent at x fixed.',
+  impact:type===0?'Read x horizontally and height y vertically. From P to Q each unit right changes height by g = '+g+'. The slope changes with g, but the line still crosses the vertical axis at 1.':'P marks the height above input x. The amber tangent gives the rate there. Q is '+h+' units to the right. Moving Q alone leaves the tangent at P fixed.',
   task:{question:'Which measurement tells whether this curve rises immediately to the right at a point with nonzero slope?',choices:['The sign of the height','The sign of the derivative'],answer:1,why:'A positive derivative signals local increase even below zero.',hint:'A curve can have positive height while falling.'}
  }}/>
  return <section className="vm"><h3>How fast is the output changing?</h3>

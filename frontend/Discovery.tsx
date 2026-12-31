@@ -1,4 +1,4 @@
-import {ReadingPlot,type PlotData} from './ReadingPlot'
+import {ReadingPlot,successPlot} from './ReadingPlot'
 import {useDraft,useReading} from './Screen'
 import {useState} from 'react'
 import {batch,counts,model,Plan,posterior,initial,forecast} from './stationModel'
@@ -125,8 +125,7 @@ function Future({complete,plans}:ExerciseProps){
  const wins=rows.filter(v=>v.ok).length
  const prev=usePrior({n,wins})
  const spread=(count:number)=>pct(Math.sqrt(m.success*(1-m.success)/count))
- let cumulative=0
- const convergence:PlotData={kind:'line',x:'Trial',label:'Running success share',unit:'%',values:rows.map((r,i)=>100*(cumulative+=Number(r.ok))/(i+1)),range:[0,100],reference:100*m.success,referenceName:'Exact',note:'Each point divides all successes so far by trials so far. A longer run usually fluctuates less, but can move away from the dashed model probability.'}
+ const convergence=successPlot(rows,m.success)
  const reading=useReading({title:'How often will delivery succeed?',plot:n?convergence:undefined,values:[n+' trials',wins+' successes',n-wins+' misses'],entries:[['Exact model',pct(m.success)],['Estimate',n?pct(wins/n):'No batch'],['Standard error',n?spread(n):'—']],
  steps:['Require on-time arrival, working equipment and sufficient cargo.',ready?'Your example '+(ok?'meets':'misses')+' the requirements.':'Build one future in Visualize.',n?'Success frequency = '+wins+' / '+n+' ≈ '+pct(wins/n):'Choose a batch in Visualize.',n?'Expected sampling error scale = √(p × (1 − p) / '+n+') ≈ '+spread(n):'A larger batch generally reduces sampling noise.'],impact:'Here p is the exact model probability. More trials cannot correct a faulty demand assumption.'})
  if(reading)return reading

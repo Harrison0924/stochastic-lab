@@ -3,6 +3,7 @@ import {Link,useLocation} from 'react-router-dom'
 import {api} from './client'
 import {ChallengeBoard,Board,NativeComparison} from './ChallengeBoards'
 import './challenges.css'
+import './readingPlot.css'
 
 import {Catalog,Entry,Evidence,SetInfo,modes,pathway,profile} from './pathways'
 import {Repair} from './Repair'
@@ -116,6 +117,16 @@ function Session({book,deck,queue,update}:{book:Catalog,deck?:SetInfo,queue:Entr
  <div aria-live="polite">{checked&&<div className={'cq-note'+(q.solved?' success':'')}>
  <strong>{q.solved?label(q):'Look again'}</strong> · {q.solved?q.worked:q.feedback}
  </div>}</div>
+ {q.board.kind==='pick'&&q.board.curve==='cube'&&q.worked&&<figure className="reading-plot">
+  <svg role="img" viewBox="0 0 340 154" aria-label="Cubic cost rises through zero despite a horizontal tangent there">
+   <path d="M10 77H324 M170 8V144" stroke="currentColor"/>
+   <path d="M40 137 C126.6667 17 213.3333 137 300 17" stroke="var(--accent)" fill="none" strokeWidth="3"/>
+   <path d="M111 77H229" stroke="var(--plot-gold)" strokeWidth="3" strokeDasharray="6 5"/>
+   <text x="181" y="18">cost x³</text><text x="321" y="68">x</text>
+   <text x="10" y="116">−1</text><text x="178" y="99">0</text><text x="306" y="28">1</text>
+  </svg>
+  <figcaption>Read from left to right. The dashed tangent is level at zero, but the curve crosses from negative to positive cost.</figcaption>
+ </figure>}
  {q.worked&&<details open={!q.solved} key={String(q.solved)}><summary>{q.solved?'Why this matters':'Worked solution'}</summary><p>{q.solved?q.feedback:q.worked}</p></details>}
  {q.solved&&<NativeComparison b={q.board} a={a}/>}
  {q.solved&&<div className="cq-row"><small>Saved · {q.tries} checks · {q.hints} help steps{q.coached?' · guided pause':''}</small>

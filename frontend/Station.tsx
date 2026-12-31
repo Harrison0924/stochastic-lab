@@ -1,3 +1,4 @@
+import {ReadingPlot,successPlot} from './ReadingPlot'
 import {chapters} from './curriculum'
 import {standing} from './Mastery'
 import type {Weather} from './weatherModel'
@@ -57,6 +58,7 @@ function Futures({c,patch}:{c:Plan,patch:(x:Partial<Plan>)=>void}){
  {runs.map((run,j)=>{
  const wins=run.filter(x=>x.ok).length
  return <button key={j} aria-pressed={j===index} onClick={()=>{pick(j);inspect(0)}}>Batch {'AB'[j]} · {wins}/{c.n} = {percent(wins/c.n)}</button>})}
+ <ReadingPlot key={index+'-'+c.n} model={successPlot(runs[index],model(4,c,c.route).success)}/>
  <h3>Sampled futures</h3>
  {['All','Success','Failure'].map(f=><button key={f} onClick={()=>{set(f);inspect(0)}} aria-pressed={filter===f}>{f}</button>)}
  <div>{rows.slice(Math.floor(point/6)*6,Math.floor(point/6)*6+6).map((v,j)=><button key={v.j} aria-pressed={x===v} onClick={()=>{inspect(Math.floor(point/6)*6+j);patch({seen:c.seen|(v.ok?1:2)})}}>#{v.j+1} {v.ok?'✓':'×'}</button>)}</div>

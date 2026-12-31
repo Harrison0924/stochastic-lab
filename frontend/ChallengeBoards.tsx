@@ -4,7 +4,7 @@ import {indices,coords,tensor,reduce} from './arrayModel'
 import {api} from './client'
 import {builder,randomStream} from './trials'
 
-type Choices={kind:'pick',labels:string[],shapes?:number[][],matrix?:number[][],legend?:string,animate?:boolean,plots?:number[][],diagram?:string[],native?:{source:number,q:number},jax?:number}
+type Choices={kind:'pick',curve?:'cube',labels:string[],shapes?:number[][],matrix?:number[][],legend?:string,animate?:boolean,plots?:number[][],diagram?:string[],native?:{source:number,q:number},jax?:number}
 type Cells={kind:'grid'|'flow',cells:(string|number)[],columns:number,heads?:string[],rowNames?:string[],shape?:number[],tensor?:boolean,offsets?:number[],reduceAxis?:number,legend?:string,density?:boolean,rates?:number[],fraction?:boolean}
 type Product={kind:'product',left:number[][],right:number[][]}
 type Strip={kind:'align',tiles:number[],matrix:number[][],target:number[]}

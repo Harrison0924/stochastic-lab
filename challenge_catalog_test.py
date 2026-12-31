@@ -70,6 +70,8 @@ with sync_playwright() as pw:
                 screenshot("flows")
             tap("Check answer")
             expect(p.locator('.cq-note.success')).to_be_visible()
+            if q.board.get("curve")=="cube":
+                expect(p.get_by_role("img",name="Cubic cost",exact=False)).to_be_visible()
             fit(("solved",key,i))
             if key=="compute" and "jax" in q.board:
                 tap("Compare with native JAX")

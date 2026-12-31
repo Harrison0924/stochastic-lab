@@ -1,3 +1,4 @@
+import {ReadingPlot,type PlotData} from './ReadingPlot'
 import {useDraft,useReading} from './Screen'
 import {useState} from 'react'
 import {Bars,Verify} from './Discovery'
@@ -142,13 +143,15 @@ function Reserve({complete}:ExerciseProps){
  const optimum=risk/(20+risk)
  const candidates=Array.from({length:11},(_,i)=>i/10)
  const minimum=Math.min(...candidates.map(loss))
- const reading=useReading({title:'How much reserve is enough?',plot:{kind:'line',x:'Reserve (%)',label:'Expected cost',unit:'dollars',labels:candidates.map(v=>String(Math.round(v*100))),values:candidates.map(loss),range:[0,60],note:'The line joins feasible choices on the tenths grid. Read the cost vertically. A downward slope favors more reserve.'},values:['Spend $'+(20*x*x).toFixed(2),'Risk $'+(risk*(1-x)**2).toFixed(2)],entries:[['Reserve',x],['Risk price',risk],['Expected cost','$'+loss(x).toFixed(2)]],
+ const curve:PlotData={kind:'line',x:'Reserve (%)',label:'Expected cost',unit:'dollars',labels:candidates.map(v=>String(Math.round(v*100))),values:candidates.map(loss),range:[0,60],note:'The line joins feasible choices on the tenths grid. Read the cost vertically. A downward slope favors more reserve.'}
+ const reading=useReading({title:'How much reserve is enough?',plot:curve,values:['Spend $'+(20*x*x).toFixed(2),'Risk $'+(risk*(1-x)**2).toFixed(2)],entries:[['Reserve',x],['Risk price',risk],['Expected cost','$'+loss(x).toFixed(2)]],
  steps:['Cost = 20 × '+x+'² + '+risk+' × (1 − '+x+')² ≈ $'+loss(x).toFixed(2),'Slope = 40 × '+x+' − 2 × '+risk+' × (1 − '+x+') ≈ '+slope.toFixed(3),'Zero slope at '+risk+' / (20 + '+risk+') ≈ '+optimum.toFixed(3),'Best cost on the tenths grid = $'+minimum.toFixed(2)],impact:'The continuous minimum can fall between allowed choices. Compare feasible neighbors.'})
  if(reading)return reading
  return <div className="bench"><section><h3>Minimize expected loss in dollars</h3>
- <p>Try a higher damage estimate. Select a point on the curve. Longer bars mean greater loss.</p>
+ <p>Raise the damage estimate. Does the bottom of the curve move toward a larger or smaller reserve?</p>
  {[20,60].map(r=><button key={r} aria-pressed={risk===r} onClick={()=>set(r)}>Damage ${r}</button>)}
- <div className="curve">{Array.from({length:11},(_,i)=><button key={i} aria-label={'Reserve '+i*10+'%'} aria-pressed={Math.abs(x-i/10)<.01} onClick={()=>move(i/10)}><i style={{height:loss(i/10)*2+3}}/>{i*10}</button>)}</div>
+ <ReadingPlot model={curve} selected={Math.round(10*x)} onPick={i=>move(candidates[i])}/>
+ <div aria-label="Reserve choices in percent">{candidates.map((v,i)=><button key={i} aria-label={'Reserve '+i*10+'%'} aria-pressed={Math.abs(x-v)<.01} onClick={()=>move(v)}>{i*10}%</button>)}</div>
  <p>Reserve fraction (%) · selected cost ${loss(x).toFixed(2)}</p>
  <p>Reserve cost $20 × {x}² = ${(20*x*x).toFixed(2)}. Remaining damage ${risk} × (1 − {x})² = ${(risk*(1-x)**2).toFixed(2)}. Add both amounts.</p>
  {before&&<p role="status">{before.risk!==risk?'Damage at zero reserve changed from $'+before.risk+' to $'+risk+'. Only the uncovered term changes at this reserve.':'Reserve changed from '+pct(before.x)+' to '+pct(x)+'. More reserve raises the first term but lowers the second.'} Total ${before.loss.toFixed(2)} → ${loss(x).toFixed(2)}. Slope {before.slope.toFixed(1)} → {slope.toFixed(1)}.</p>}

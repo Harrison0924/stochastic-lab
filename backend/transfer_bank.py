@@ -256,7 +256,7 @@ def derivatives(v):
         "Look at the tilt, not just the point.","The slope doubles the contact coordinate.",
         f"2x = {2*k} gives x = {k}. The height there is {k*k}.","Matching a rate is different from matching a level.",view="tangent"),
       compare(v,"Reject a false minimum","A cost x³ has zero slope at zero. Is this a local minimum?",
-        dict(matrix=[[-1,0,1],[-1,0,1]],legend="First row x · second row cost"),["No, smaller costs lie just left","Yes, the slope is zero","Yes, the cost is zero"],
+        dict(curve="cube",matrix=[[-1,0,1],[-1,0,1]],legend="First row x · second row cost"),["No, smaller costs lie just left","Yes, the slope is zero","Yes, the cost is zero"],
         ["A flat tangent alone does not tell which way the curve turns.","Zero cost need not be the smallest possible value."],
         "Consider a tiny negative x.","A negative number cubed remains negative.",
         "For every small positive h, (−h)³ < 0 < h³. The curve keeps rising.","Check nearby decisions before declaring an optimum.")
