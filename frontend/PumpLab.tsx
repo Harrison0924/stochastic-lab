@@ -70,7 +70,7 @@ export default function Equipment({api}){
  }
  if(!ready)return <main>Opening reliability study…</main>
  return <main className="station pump">
- <div className="pumpTitle"><div><small>RESEARCH STATION　/　SYNTHETIC DATA</small><h1>Visual Mathematical Laboratory</h1></div>
+ <div className="pumpTitle"><div><small>RESEARCH STATION　/　SYNTHETIC DATA</small><h1>Visual Mathematical Laboratory</h1><Link to="/models">Build a network, factor graph or circuit →</Link></div>
  <Choices items={['Guided discovery','Free exploration']} value={m.mode==='Guided'?0:1} set={k=>patch({mode:k?'Free':'Guided'})}/></div>
  <div className="pumpTabs spaces">{spaces.map((name,i)=><button key={i} aria-pressed={page===i} onClick={()=>patch({page:i})}>{name}</button>)}</div>
  <div className="pumpRibbon"><b>Two cooling pumps · 1 means down</b><span>Both down</span>

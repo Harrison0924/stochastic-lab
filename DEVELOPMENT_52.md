@@ -24,3 +24,7 @@ Added evidence on visual51 records, transparent due dates, six practice filters 
 
 ### B–C · transfer checkpoint
 Moved the question primitives to challenge_types.py. transfer_bank.py adds 39 foundation tasks and 27 probability through energy tasks. All 120 first settings completed in touch WebKit at 390 px including the native comparisons. Server tests passed all three settings for each problem. Some settings only rotate choices or retain a fixed example. Added extra NumPy and exhaustive construction checks. Next build the common model studio, maintaining a strict boundary between probability tables, factor weights and circuits.
+
+
+### D–F · connected model studio
+Added #/models under Visual Laboratory and Explore. studioMath.ts handles finite joint products, marginals, synchronous messages, IID or single-site Gibbs draws, and two-bit circuit transitions. ModelStudio.tsx provides an editor, evidence and immutable comparisons. studio.py validates input, protects CPU work with the existing semaphore and stores new studio52 records. No migration. Three studio tests, production build and studio-test.mjs passed. The disposable WebKit journey compared native engines, added a ternary variable, checked a prohibited cycle and reopened a branch from a separate context. The initial tree assertion was corrected by hand to 10/19 after conditioning C on failure. 17 fixed local code examples matched the exact outputs or the specified sampling tolerance. Next improve teaching details and run release regressions.

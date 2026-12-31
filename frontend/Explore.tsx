@@ -119,6 +119,6 @@ export default function Explore(){
  {modes[t].length>1&&<Options items={modes[t]} label="Investigation" current={j} onPick={k=>set(tabs.map((n,i)=>i===t?k:n))}/>}
  <div key={t+'-'+j}>{panel}</div>
  {(t!==0||j!==0)&&<Link className="challengeJump" to={'/challenge?set='+['arrays','linear','calculus','distributions','inference','simulation','compute'][t]}>Test your understanding →</Link>}
- <Link to="/laboratory">Equipment study</Link> · <Link to="/sandbox">Original simulation sandbox</Link>
+ <Link to="/models">Build a probability model</Link> · <Link to="/laboratory">Equipment study</Link> · <Link to="/sandbox">Original simulation sandbox</Link>
  </main>
 }

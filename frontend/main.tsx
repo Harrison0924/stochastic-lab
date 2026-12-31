@@ -68,6 +68,7 @@ function LabPage({data}:any){
 const Weather=React.lazy(()=>import('./Weather'))
 const Explore=React.lazy(()=>import('./Explore'))
 const Challenges=React.lazy(()=>import('./Challenges'))
+const Studio=React.lazy(()=>import('./ModelStudio'))
 const Equipment=React.lazy(()=>import('./PumpLab'))
 const Learn=React.lazy(()=>import('./Learn'))
 const Station=React.lazy(()=>import('./Station'))
@@ -100,6 +101,7 @@ function App(){
  const lab=modules.some(m=>path===m[1]+"-lab")
  if(err)return <main role="alert">{err} <button onClick={()=>location.reload()}>Retry</button></main>
  if(!data)return <p>{err||'Opening lab…'}</p>
+ if(path==='models')return <div className={progress.dark?'dark':''}><React.Suspense fallback={<p>Opening models…</p>}><Studio/></React.Suspense></div>
  if(path==='challenge')return <div className={progress.dark?'dark':''}><React.Suspense fallback={<p>Opening practice…</p>}><Challenges/></React.Suspense></div>
  const keys=Object.keys(data.lessons),registry={...data.lessons,...data.archive},id=path==='explore'||path==='weather'?path:path==='laboratory'?'equipment':path==='reference'?'home':!path||path==='learn'?'journey':['investigate','notebook','sandbox'].includes(path)?'applied-project':lab?path:Object.hasOwn(registry,path)?path:keys[0],following=id==='atmosphere'?'space':keys[keys.indexOf(id)+1]
  return <div className={progress.dark?'dark':''}><Navigation definitions={glossary} {...{data,id,progress}} theme={()=>update('dark',!progress.dark)}>

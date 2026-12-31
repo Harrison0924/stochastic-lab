@@ -142,6 +142,9 @@ def api(request,section):
     if request.method == "POST":
         length = request.META.get("CONTENT_LENGTH", "")
         check(isinstance(length, str) and re.fullmatch(r"[0-9]{1,6}", length) and int(length) < 16000)
+    if section=="studio":
+        from studio import studio
+        return studio(request,native_slot)
     if section=="challenges":
         from challenges import challenges
         return challenges(request)
