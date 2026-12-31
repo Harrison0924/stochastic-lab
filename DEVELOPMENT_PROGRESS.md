@@ -1,5 +1,18 @@
 # Development progress · Stochastic Lab
 
+## 5.2 · Adaptive practice and model studio
+
+Continued the clean c1d6702 checkout. [Checkpoint notes](DEVELOPMENT_52.md) cover the initial review, design, implementation order and validation. All changes are local. The existing schema, dependency pins, production services and historical record prefixes are preserved.
+
+* **Practice** has 129 questions across 41 sets. [Inventory](MASTERY_CHALLENGES.md) · [Stack construction](docs/studio/stack.png) · [Delay allocation](docs/studio/tail.png). Distinct evidence across 14 skill groups guides six optional practice routes. A learner can choose a topic directly. The [guided pause](docs/studio/repair.png) preserves the board and records assistance. [Review](docs/studio/reviews.png) shows why a skill was chosen.
+* **Model studio** opens at `#/models` from Explore and the Visual Mathematical Laboratory. Compare a [sensor update](docs/studio/sensor.png), [shared cause](docs/studio/heat.png), [message rounds](docs/studio/tree.png), [Gibbs trace](docs/studio/gibbs.png), [two-wire circuit](docs/studio/circuit.png) and [native comparison](docs/studio/native.png). Use Snapshots to save or branch. See [mathematical checks](MATHEMATICAL_VALIDATION.md).
+* **Limits** include 4 variables, 2–3 states per variable, 6 factors, up to 3 variables per table, 20 permanent snapshot slots, 2 circuit wires and 5 gates. Snapshots preserve the seed and model. Display settings, code panel state and temporary edits are session-only. Inference offers bounded message steps and Gibbs sampling. Arbitrary graph execution, continuous and hybrid circuit authoring, confidence self-ratings, open-response grading and a retention study remain outside this preview.
+* **Next evaluation** should start on a physical iPad. Ask a learner to construct a tensor, repair a mistaken condition and explain the difference between 3% and 7% in Shared heat. Ask again with a new context after several days. Check Safari rotation, VoiceOver, soft keyboard and Pencil targeting during the exercise.
+
+### 5.2 verification
+
+65 Django tests, eight Node suites, native CPU smoke, 17 generated snippets and the production build passed. Touch WebKit completed all 129 first settings. Independent tests checked 387 server settings, assisted retry, keyboard selection, a distinct correct allocation and restoration from a second browser context. The Pairs view passed at six widths. Legacy reference rendering and nine-width touch/responsive coverage passed. [Full checks and limitations](DEVELOPMENT_52.md) include the remaining Vite warnings. No migration, automatic push or deployment.
+
 ## 5.1 · Interactive Mastery Challenges
 
 Started from 9e187d2. Reviewed Learn, the concept prerequisites, practice records, the array and graph models, the guided workshops and native gate demonstration. The legacy applied, transfer and two-case proofs stay separate. Visual challenges use a dedicated lazy route, server-side answer validation and an isolated visual51/ record per skill. Checked work and help usage sync through the existing owner boundary. Unsubmitted edits stay on the page.

@@ -60,6 +60,17 @@ export function infer(m:Model){
  return {rows,z,e,before,after,marginal}
 }
 
+export function comparePair(m:Model,left:number,right:number){
+ const r=infer(m)
+ if(!r.e||left===right||m.given[left]!==-1||m.given[right]!==-1)return
+ const a=r.marginal(r.after,left),b=r.marginal(r.after,right)
+ const cells=a.flatMap((x,i)=>b.map((y,j)=>{
+  const joint=sum(r.rows.map((t,k)=>t.x[left]===i&&t.x[right]===j?r.after[k]:0))
+  return {i,j,joint,independent:x*y,x,y}
+ }))
+ return {cells,match:cells.every(c=>Math.abs(c.joint-c.independent)<1e-10)}
+}
+
 // Synchronous sum-product on the bipartite graph. Each pass sends a complete
 // round of messages from the previous round. Never enumerate the joint here.
 export function messages(m:Model,focus:number,rounds:number){

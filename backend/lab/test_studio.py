@@ -51,6 +51,27 @@ class StudioTests(TestCase):
         validate(f)
         np.testing.assert_allclose(compute(f,"NumPy"),np.array([0,4,0,5,0,6])/15)
 
+    def test_bounds_and_snapshot_limit(self):
+        gate=dict(name="PNOT",p=.4,wire=1)
+        circuit=dict(version=1,kind="circuit",initial=2,gates=[gate],seed=1)
+        for gates in [[],[gate]*6,[dict(gate,p=0)],[dict(gate,p=1)],[dict(gate,p=True)],
+                      [dict(gate,wire=2)],[dict(gate,name="Other")]]:
+            self.assertEqual(self.send(dict(engine="Torx",model=dict(circuit,gates=gates))).status_code,400)
+        for i in range(20):
+            self.assertEqual(self.send(dict(title=str(i),parent=None,model=circuit)).status_code,200)
+        self.assertEqual(self.send(dict(title="Overflow",parent="19",model=model)).status_code,400)
+        self.assertEqual(len(self.client.get(self.path).json()["saved"]),20)
+
+    def test_zero_weights_and_loops(self):
+        # A factor cycle is legal even though directed cycles are prohibited.
+        fs=[dict(scope=[0,1],values=[2,1,1,3]),dict(scope=[1,0],values=[2,1,5,1])]
+        loop=dict(model,kind="factor",given=[-1,-1],tables=fs)
+        validate(loop)
+        np.testing.assert_allclose(compute(loop,"NumPy"),np.array([4,5,1,3])/13)
+        self.assertEqual(self.send(dict(engine="NumPy",model=dict(loop,tables=fs*4))).status_code,400)
+        flat=dict(loop,tables=[])
+        np.testing.assert_allclose(compute(flat,"NumPy"),np.full(4,.25))
+
     @skipUnless(importlib.util.find_spec("jax") and importlib.util.find_spec("torx"),"native extras absent")
     def test_cpu(self):
         np.testing.assert_allclose(compute(model,"JAX"),[0,1/3,0,2/3],atol=1e-6)

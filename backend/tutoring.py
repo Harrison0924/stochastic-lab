@@ -24,6 +24,8 @@ def group(key):
 def pattern(key, slot, q, a):
     """Only name a specific error when the submitted structure identifies it."""
     b=q.board
+    if b["kind"]=="grid" and not any(a):
+        return "empty selection"
     if key=="conditioning" and slot==0 and a==[1,1,0,0]:
         return "condition reversed"
     if key=="conditioning" and slot==0 and a==[1,0,0,0]:
@@ -67,8 +69,6 @@ def pattern(key, slot, q, a):
         return "incomplete transition row"
     if b.get("view")=="vector" and not any(a):
         return "zero direction"
-    if b["kind"]=="grid" and not any(a):
-        return "empty selection"
     return q.objective.lower()
 
 

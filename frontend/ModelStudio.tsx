@@ -4,7 +4,7 @@ import {api} from './client'
 import {Play} from './VisualMath'
 import {Model,Experiment,Circuit,Gate,bits,examples,range,variable,configs,flat,circular,infer,offset,fmt,pc,messages,experiment,transition,stages,sum} from './studioMath'
 import {snippet} from './studioCode'
-import {asNetwork,product} from './studioMath'
+import {asNetwork,product,comparePair} from './studioMath'
 import './studio.css'
 
 type Saved={title:string,parent:string|null,model:Experiment}
@@ -100,6 +100,27 @@ function NumberField({label,value,apply,max}:{label:string,value:number,apply:(x
 }
 
 
+function Independence({m}:{m:Model}){
+ const [pair,set]=useState([m.vars.length-2,m.vars.length-1])
+ const [cell,select]=useState(-1)
+ const result=comparePair(m,pair[0],pair[1])
+ const c=result?.cells[cell]??result?.cells.at(-1)
+ const [a,b]=pair.map(i=>m.vars[i])
+ return <section className="ms-independence"><h2>Can I multiply the two probabilities?</h2>
+ <p>If two events are independent, their joint probability equals the product of their individual probabilities. Compare every pair of states under the current evidence.</p>
+ <div className="ms-actions">{pair.map((n,k)=><label key={k}>{k?'Second':'First'} variable
+ <select value={n} onChange={e=>{set(replace(pair,k,+e.target.value));select(-1)}}>{m.vars.map((s,i)=><option value={i} key={i}>{s.name}</option>)}</select></label>)}</div>
+ {!result?<p>Choose two different variables and leave both unknown. You can still observe a third variable.</p>:<>
+ <small>Rows · {a.name}　Columns · {b.name}. Each cell shows joint probability above the independent prediction.</small>
+ <div className="ms-compare" style={{gridTemplateColumns:'repeat('+b.states.length+', 1fr)'}}>{result.cells.map((d,i)=>
+ <button key={i} aria-pressed={c===d} onClick={()=>select(i)}><small>{a.states[d.i]} / {b.states[d.j]}</small><b>{pc(d.joint)}</b><small>{pc(d.independent)}</small></button>)}</div>
+ <p className="ms-math">{pc(c.x)} × {pc(c.y)} ≈ {pc(c.independent)}<br/>Joint · {pc(c.joint)}</p>
+ <p>{result.match?'Every pair agrees within rounding. These two variables are independent under the present evidence.':'At least one pair differs. Using just the marginal probabilities loses information about shared outcomes.'}</p>
+ {m.vars.length>=3&&<p>Try changing only an observation outside this pair. Under Shared heat, the two pump tables depend on the same hidden condition. Observing it can explain their association.</p>}
+ </>}
+ </section>
+}
+
 function Network({m,change,compare}:{m:Model,change:Change,compare?:Experiment}){
  const [node,pick]=useState(0),[sel,choose]=useState(0),[row,inspect]=useState(0),[page,tab]=useState(0)
  const [target,aim]=useState<number>()
@@ -155,7 +176,7 @@ function Network({m,change,compare}:{m:Model,change:Change,compare?:Experiment})
   inspect(r.rows.findIndex(row=>f.scope.every((h,l)=>row.x[h]===at[l])))
   put({...m,tables:replace(m.tables,k,{...f,values})},'Table '+(k+1)+' at '+id(at)+' changed from '+fmt(f.values[t])+' to '+fmt(x)+'. '+(directed?'The other entries in this conditional row share the remainder.':'Only matching products change directly. Normalizing can move every probability.'))
  }
- const sections=['Beliefs','Tables','Joint states','Inference']
+ const sections=['Beliefs','Tables','Joint states','Inference','Pairs']
  return <>
  <div className="ms-panels">
  <div className="ms-section">
@@ -221,6 +242,7 @@ function Network({m,change,compare}:{m:Model,change:Change,compare?:Experiment})
  <p>Sampling visits states according to normalized exp(−E). Finding the minimum only identifies the most heavily weighted states.</p></details>
  </>}
  {page===3&&!!r.e&&<Inference m={m} v={v}/>}
+ {page===4&&!!r.e&&(m.vars.length>1?<Independence key={m.vars.length} m={m}/>:<p>Add another variable to check independence.</p>)}
  </div></div>
  {!!r.e&&<Native key={JSON.stringify(m)} m={m} active={k} exact={r.after} labels={r.rows.map(t=>id(t.x))}/>}
  <p><Link to="/challenge?set=potentials">Practice joint weights</Link> · <Link to="/challenge?set=signals">Practice evidence</Link></p>

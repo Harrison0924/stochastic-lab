@@ -1,13 +1,18 @@
 import {build} from 'esbuild'
 import assert from 'node:assert/strict'
 const {outputFiles}=await build({stdin:{contents:"export * from './studioMath';export * from './studioCode'",resolveDir:process.cwd()},bundle:true,write:false,format:'esm'})
-const {infer,asNetwork,circular,examples,experiment,messages,stages,transition,snippet}=await import('data:text/javascript;base64,'+Buffer.from(outputFiles[0].text).toString('base64'))
+const {infer,asNetwork,circular,examples,experiment,messages,stages,transition,snippet,comparePair}=await import('data:text/javascript;base64,'+Buffer.from(outputFiles[0].text).toString('base64'))
 const close=(a,b,tol=1e-10)=>{assert.equal(a.length,b.length);a.forEach((x,i)=>assert.ok(Math.abs(x-b[i])<tol,JSON.stringify({a,b})))}
 const m={...examples['One sensor'],given:[-1,1]}
 close(infer(m).after,[0,1/3,0,2/3])
 assert(circular({...m,tables:[{scope:[1,0],values:[.5,.5,.5,.5]},m.tables[1]]}))
 assert(!circular(m))
 const chain=examples['Three pumps']
+const heat=examples['Shared heat'],pair=comparePair(heat,1,2)
+assert(!pair.match)
+close([pair.cells[3].joint,pair.cells[3].independent],[.07,.03])
+for(const h of [0,1])assert(comparePair({...heat,given:[h,-1,-1]},1,2).match)
+assert(!comparePair(heat,0,0))
 const triangle={...chain,tables:[...chain.tables,{scope:[0,2],values:[8,1,1,8]}]}
 assert(messages(triangle,0,12).loop)
 const t={...chain,vars:[{name:'A',states:['a','b','c']},...chain.vars.slice(1)],tables:[{scope:[1,0],values:[1,2,3,4,5,6]},chain.tables[1]]}

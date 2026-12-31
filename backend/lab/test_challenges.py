@@ -231,6 +231,30 @@ class PuzzleAPI(TestCase):
 
 
 class GuidedPause(TestCase):
+    def test_unmodified_legacy_attempt(self):
+        data=empty()
+        data.update(revision=5,answer=[2],last="2026-01-21",solved=True,first=True,firstAided=True,
+                    tries=1,passes=1,assisted=True,hints=1,hintTotal=1,priorReview=True)
+        row=Record.objects.create(name="visual51/arrays/0",data=data)
+        r=self.client.get("/api/v1/challenges?set=arrays&slot=0").json()
+        self.assertEqual((r["assisted"],r["helpedRounds"],r["patterns"],r["lastClean"]),(True,1,{},""))
+        row.refresh_from_db()
+        self.assertEqual(row.data,data)
+
+    def test_pattern_boundaries(self):
+        from tutoring import pattern
+        cases=[
+            ("index",0,[0,0,0,0],"empty selection"),
+            ("broadcast",0,[1,1,1,0,0,0],"row selected for column"),
+            ("wires",0,[1,1,0,0],"control and target reversed"),
+            ("chains",1,[0,0,1,0,0],"repeats omitted"),
+            ("programs",0,[1,1,0,0],"key reuse"),
+            ("inference",1,[1,0,0,0,1,0,0,0],"missing false alarms")]
+        for key,slot,a,code in cases:
+            q=deck(key,0)[slot]
+            self.assertTrue(q.valid(a) and q.check(a))
+            self.assertEqual(pattern(key,slot,q,a),code)
+
     def test_revision_and_help(self):
         def send(action,rev,a=None):
             return self.client.post("/api/v1/challenges",dict(set="conditioning",slot=0,answer=a,

@@ -66,3 +66,11 @@
 .ms{padding-top:10px}
 @media(max-width:620px){.ms-header>div.ms-actions{width:100%}.ms .ms-actions label{max-width:100%}.ms .ms-nodes button{font-size:14px}.ms h1{margin:6px 0}.ms .ms-change{padding:8px 10px}.ms-bars i{height:7px}.ms-flow svg{height:60px}}
 @media(prefers-reduced-motion:reduce){.ms .ms-rules b{animation:none}}
+
+
+.ms-compare{display:grid;gap:6px;margin-top:8px}
+.ms .ms-compare button{padding:8px 4px;min-width:0;line-height:1.4;font-variant-numeric:tabular-nums}
+.ms .ms-compare b{font-size:18px}
+.ms .ms-compare button[aria-pressed=true] small{color:inherit}
+.ms .ms-panels>.ms-section>.ms-actions:first-child button{padding:7px 9px}
+@media(min-width:911px) and (max-width:1080px){.ms .ms-panels>.ms-section>.ms-actions:first-child button{padding:6px;font-size:15px}}

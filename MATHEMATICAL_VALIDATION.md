@@ -1,5 +1,18 @@
 ﻿# Mathematical validation
 
+## 5.2 · Practice and model studio
+
+The 41 sets contain 129 distinct questions. The three settings per task produce 387 checks of reproducibility, initial and submitted state, hints and solution witnesses. Some retain a fixed counterexample. [Tests](backend/lab/test_challenges.py) exhaust the bounded answer spaces for time allocations, reconstructed totals, delay tails, two-point variance and reverse pricing. NumPy checks include broadcast support, transpose coordinates, gradient steps and marginalization. [The touch walkthrough](challenge_catalog_test.py) checks the first setting of every task. [A separate test](transfer_browser_test.py) uses a different solution from the supplied delay example.
+
+* One sensor uses prior fault probability 0.2, sensitivity 0.8 and false-positive rate 0.1. Alarm mass is 0.16 + 0.08 = 0.24. The posterior is 0.16 / 0.24 = 2/3.
+* Shared heat mixes two conditionally independent tables. The marginal failure rates are 0.15 and 0.20. Their product is 0.03. The joint probability is 0.8 × 0.05 × 0.1 + 0.2 × 0.55 × 0.6 = 0.07. Given heat, it becomes 0.55 × 0.6 = 0.33. Pairs compares every joint cell with its marginal product to absolute tolerance 1e−10 under current evidence.
+* Three pumps uses factors AB and BC. Observing C = 1 leaves totals 6 × 1 + 1 × 4 = 10 and 1 × 1 + 2 × 4 = 9. The chance A works is 10/19. At temperature one, energies are negative natural logs. Zero weight excludes a state. Conditional inference is unavailable if total compatible weight is zero.
+* [studio-test.mjs](frontend/studio-test.mjs) compares messages on forests to enumeration, including ternary and disconnected examples. A triangle shows a discrepancy after 12 rounds. An apparent fixed point on a cycle offers no accuracy guarantee. Tests verify the first 12 draw kernels directly and use a 0.05 absolute tolerance per occupancy over 5,000 seeded updates of a positive target. Gibbs can fail to traverse disconnected support.
+* Wire 0 is left. Rows use 00, 01, 10, 11. Right multiplication by a row-stochastic transition advances the probability row. From 00 with first-wire flip probability p then controlled flip probability q the exact output is [1 − p, 0, p(1 − q), pq]. Sixteen pairs are checked against the equivalent Bayesian distribution. General factors do not imply a Torx gate implementation.
+* [Django](backend/lab/test_studio.py) checks NumPy and native JAX against analytical results. Torx runs 1,024 samples. The fixed-seed tests allow 0.08 absolute deviation per state, above five worst-case binomial standard errors for an individual cell. The UI shows one standard error for context. [Snippet tests](studio_code_test.py) run 17 fixed examples locally. Django never evaluates submitted code.
+
+These checks verify mathematics and software behavior on CPU. They do not establish hardware performance or learner retention.
+
 ## 5.1 · Visual challenge validation
 
 The [bank](backend/challenge_bank.py) has 16 sets with 54 tasks. [test_challenges.py](backend/lab/test_challenges.py) checks all 162 version slots, including deterministic reproduction, allowed input types, unsuccessful initial configurations, successful witnesses, wrong selections and help progression. Three versions can share a conceptual example. The number of slots is not a count of distinct problems.
