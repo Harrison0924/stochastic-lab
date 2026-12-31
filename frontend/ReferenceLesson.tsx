@@ -60,7 +60,7 @@ function PlotView({p,r,index,active}:{p:Plot,r:Run,index:number,active:string}){
  const mark=bell&&['mu','sigma','bias','eps'].includes(active)
  const keys=Object.keys(p.series),data=p.x.map((x,i)=>({x,band:p.series.P05?[p.series.P05[i],p.series.P95[i]]:undefined,...Object.fromEntries(keys.map(k=>[k,p.series[k][i]]))}))
  return <section className={gate||pair||rain||mark?"related-plot":""}><h3>{p.title}</h3><AxisGuide r={r} index={index}/><ResponsiveContainer width="100%" height={272}><ComposedChart data={data} accessibilityLayer margin={{right:20,top:12}}
- onClick={trace?e=>{const j=e?.activeTooltipIndex;if(typeof j==='number'&&j>=0&&j<data.length)inspect(j)}:undefined}>
+ onClick={trace?e=>{const j=e?.activeTooltipIndex;if(j!=null&&Number.isInteger(+j)&&+j>=0&&+j<data.length)inspect(+j)}:undefined}>
  <CartesianGrid vertical={false} stroke="var(--line)" strokeDasharray="4 4"/><XAxis dataKey="x" tickFormatter={fmt} type={bell||p.kind==='scatter'?'number':'category'} domain={['auto','auto']} tickLine={false} minTickGap={24}/><YAxis width={54} tickFormatter={fmt} axisLine={false} tickLine={false}/><Tooltip formatter={fmt} labelFormatter={fmt} contentStyle={{background:'var(--paper)'}}/><Legend/>
  {bell&&<ReferenceArea x1={mean-sd} x2={mean+sd} fill="#5288bc" fillOpacity={(active==='sigma'||active==='eps') ? .34 : .09} className={active==='sigma'?'active-sigma':''}/>}
  {bell&&<ReferenceLine x={mean} stroke="#9967b2" strokeWidth={active==='mu'||active==='bias'?4:1.5} label="Mean" className={active==='mu'?'active-mean':''}/>}
@@ -141,7 +141,9 @@ export function Lesson({immersive=false,id,spec,torx,flags,update,saved,refresh,
   }catch(e){if(sequence.current===current)fail(String(e))}
   finally{if(sequence.current===current)wait(false)}
  }
- const needsRun=!immersive||(!board&&stage>0&&stage<4)
+ // Only experiments with an actual figure in the introduction run before Visualize.
+ const introFigure=['integration','station','diffusion','mixture','factors','maxcut','scan','rain','markov','mc','gibbs','metropolis','gaussian','ising','boltzmann','optimize','convergence'].includes(id)
+ const needsRun=!immersive||(!board&&(introFigure||stage>0&&stage<4))
  useEffect(()=>{if(needsRun&&!r&&!busy)run()},[needsRun])
  useEffect(()=>()=>{clearTimeout(pending.current);sequence.current++},[])
  useEffect(()=>{writeDraft('term/'+id,focus)},[focus])
@@ -171,21 +173,22 @@ export function Lesson({immersive=false,id,spec,torx,flags,update,saved,refresh,
  const live=r&&!dirty&&!busy&&!error
  const bookmark=<button onClick={()=>update(id,flags^2)}>{flags&2?'★ Saved':'☆ Bookmark'}</button>
  const complete=<button onClick={()=>update(id,flags^1)}>{flags&1?'✓ Completed':'Mark complete'}</button>
+ const currentChart=<div className="context-chart"> {live&&idx>=0&&<>{r.charts.length>1&&<select aria-label="Visualization" value={idx} onChange={e=>select(+e.target.value)}>{r.charts.map((p,i)=><option key={i} value={i}>{p.title}</option>)}</select>}
+ <PlotView key={idx} p={r.charts[idx]} index={idx} r={r} active={focus.key}/><small>{r.backend} · {r.ms} ms</small></>}
+ {live&&idx<0&&<Results r={r}/>}</div>
  if(immersive)return <Frame scope={id} title={title} section={spec.section} deck={practiceSets[id]||'compute'}
    tools={<>{bookmark}{stage===4&&complete}</>} reference={'/'+id+'?view=reference'} status={flags&1?'Lesson complete':undefined}>
  {board||<>
- {stage>0&&stage<4&&<>{busy&&<aside role="status">Computing · {spec.engineName}</aside>}{error&&<aside role="alert">{error}</aside>}
+ {needsRun&&<>{busy&&<aside role="status">Computing · {spec.engineName}</aside>}{error&&<aside role="alert">{error}</aside>}
  {dirty&&!busy&&<aside>Inputs changed. Run the experiment in Visualize to update the calculation.</aside>}</>}
  {stage===0&&<div className="s53-center s53-two"><div><small>Guiding question</small><h2>{goal}</h2><p>{spec.concept}</p>
  <details><summary>Explain another way</summary><p>{analogies[id]||spec.reading}</p></details></div>
- <div><small>Worked example</small><p>{spec.example}</p><p className="s53-note">{spec.takeaway}</p></div></div>}
+ <div>{introFigure&&currentChart}<details open={!introFigure}><summary>Worked example · separate inputs</summary><p>{spec.example}</p></details><p className="s53-note">{spec.takeaway}</p></div></div>}
  {stage===1&&<div className="s53-experiment"><div>
- {live&&idx>=0&&<>{r.charts.length>1&&<select aria-label="Visualization" value={idx} onChange={e=>select(+e.target.value)}>{r.charts.map((p,i)=><option key={i} value={i}>{p.title}</option>)}</select>}
- <PlotView key={idx} p={r.charts[idx]} index={idx} r={r} active={focus.key}/><small>{r.backend} · {r.ms} ms</small></>}
- {live&&idx<0&&<Results r={r}/>}</div>{controls}</div>}
+ {currentChart}</div>{controls}</div>}
  {stage===2&&(live?<div className="s53-two"><section><InteractiveEquation id={id} spec={spec} c={c} r={r} onSelect={(key,control,related=[])=>{if(key)highlight({key,control,related})}}/>
- <p>{spec.reading}</p></section><section><Walk steps={spec.new?trace(id,c,r):notation(id,c,r).steps}/><details><summary>Python · {r.backend}</summary><pre>{r.code}</pre></details></section></div>:!busy&&<Link to={'/'+id+'?stage=visualize'}>Check inputs in Visualize</Link>)}
- {stage===3&&<div className="s53-experiment"><div>{live&&comparison}</div>{controls}</div>}
+ <p>{spec.reading}</p></section><section><Walk steps={spec.new?trace(id,c,r):notation(id,c,r).steps}/><details><summary>Python · {r.backend}</summary><pre>{r.code}</pre></details>{currentChart}</section></div>:!busy&&<Link to={'/'+id+'?stage=visualize'}>Check inputs in Visualize</Link>)}
+ {stage===3&&<div className="s53-experiment"><div>{live&&<>{comparison}<div className="s53-columns">{old?.charts[idx]&&<div><strong>A · pinned</strong><PlotView p={old.charts[idx]} r={old} index={idx} active=""/></div>}<div style={old?{}:{gridColumn:'1 / -1'}}><strong>B · current</strong>{currentChart}</div></div></>}</div>{controls}</div>}
  {stage===4&&<div className="s53-center"><Practice spec={spec} id={id}/><LabEntry id={id}/></div>}
  </>}
  </Frame>
@@ -209,7 +212,7 @@ export function Lesson({immersive=false,id,spec,torx,flags,update,saved,refresh,
  <ArrayBench initial={id==='arrays'?0:1}/>
  <h2>Native JAX · another example</h2>
  <p>{id==='broadcast'?'This store example starts at zero and uses three rows and two columns. The two controls below belong to this table. Compare the row sums with the sensor exercise.':'Here the list starts at zero. Inspect a replacement while retaining the original array.'}</p></>}
- <p className="lead">{spec.concept}</p><Study spec={spec} id={id} c={c} r={dirty?null:r}/>
+ <p className="lead">{spec.concept}</p><Study chart={currentChart} spec={spec} id={id} c={c} r={dirty?null:r}/>
  {['space','atmosphere'].includes(id)&&<aside>Synthetic observations only · No validated forecasts or safety guidance.</aside>}
  <div className="layout"><article>
  <section className="lesson"><h3>Worked example</h3><p>{spec.example}</p>

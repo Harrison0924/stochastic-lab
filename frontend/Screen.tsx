@@ -1,3 +1,4 @@
+import {ReadingPlot,type PlotData} from './ReadingPlot'
 import {createContext,useContext,useLayoutEffect,useRef,useState,ReactNode} from 'react'
 import {Link,useLocation} from 'react-router-dom'
 import './screen.css'
@@ -77,16 +78,16 @@ export function Walk({steps}:{steps:string[]}){
 }
 
 type Entry=[string,string|number]
-type Snapshot={title:string,entries:Entry[],values:string[],columns:number}
+type Snapshot={plot?:PlotData,title:string,entries:Entry[],values:string[],columns:number}
 export type Case={question:string,choices:string[],answer:number,why:string,hint:string}
-export type Guide={title:string,intro:string,why:string,entries:Entry[],values:(string|number)[],columns?:number,steps:string[],task:Case,impact:string,example?:ReactNode,board?:ReactNode,edit?:ReactNode}
+export type Guide={plot?:PlotData,figure?:ReactNode,title:string,intro:string,why:string,entries:Entry[],values:(string|number)[],columns?:number,steps:string[],task:Case,impact:string,example?:ReactNode,board?:ReactNode,edit?:ReactNode}
 function Tile({data,other}:{data:Snapshot,other?:Snapshot}){
  return <div className="s53-tile">
- <div className="s53-sample" style={{gridTemplateColumns:'repeat('+data.columns+', minmax(0, 1fr))'}}>
- {data.values.map((x,i)=><b key={i} data-diff={other&&x!==other.values[i]}>{x}</b>)}</div>
+ {data.plot?<ReadingPlot model={data.plot}/>:<div className="s53-sample" style={{gridTemplateColumns:'repeat('+data.columns+', minmax(0, 1fr))'}}>
+ {data.values.map((x,i)=><b key={i} data-diff={other&&x!==other.values[i]}>{x}</b>)}</div>}
  {data.entries.map(([s,x],i)=><div key={s+i} className="s53-stat" data-diff={other&&(s!==other.entries[i]?.[0]||x!==other.entries[i]?.[1])}><span>{s}</span><strong>{x}</strong></div>)}</div>
 }
-export type Reading=Pick<Guide,'title'|'entries'|'values'|'columns'|'steps'|'impact'|'board'>
+export type Reading=Pick<Guide,'plot'|'title'|'entries'|'values'|'columns'|'steps'|'impact'|'board'>
 export function useReading(data:Reading){
  const stage=useStage(),scope=useScope()
  // Capture the first observation before editing a chapter in Visualize.
@@ -99,7 +100,7 @@ export function useReading(data:Reading){
  return <GuideScreens data={data}/>
 }
 function snapshotOf(d:Reading):Snapshot{
- return {title:d.title,entries:d.entries,values:d.values.map(String),columns:d.columns||Math.min(d.values.length,3)||1}
+ return {plot:d.plot,title:d.title,entries:d.entries,values:d.values.map(String),columns:d.columns||Math.min(d.values.length,3)||1}
 }
 export function GuideScreens({data:d}:{data:Reading & Partial<Guide>}){
  const stage=useStage(),url=useRouteSteps()
@@ -118,10 +119,10 @@ export function GuideScreens({data:d}:{data:Reading & Partial<Guide>}){
  if(stage===4&&task)return <div className="s53-center s53-two"><section><small>Use the model</small><h2>{task.question}</h2>
  {task.choices.map((s,k)=><button className="s53-choice" aria-pressed={picked===k} key={k} onClick={()=>answer({question:task.question,k})}>{s}</button>)}
  {picked>=0&&<p className="s53-note" role="status">{picked===task.answer?task.why:task.hint}</p>}</section>
- <div><small>Current example</small><Tile data={snapshot}/><Link to={url(2)}>Review calculation</Link></div></div>
- if(stage===2)return <div className="s53-center s53-two"><section className="vm"><h2>{d.title}</h2>{d.board||<Tile data={snapshot}/>}</section>
+ <div className="vm"><small>Current example</small>{d.figure||d.example||<Tile data={snapshot}/>}<Link to={url(2)}>Review calculation</Link></div></div>
+ if(stage===2)return <div className="s53-center s53-two"><section className="vm"><h2>{d.title}</h2>{d.figure}{d.board||(!d.figure&&<Tile data={snapshot}/>)}</section>
  <div><Walk key={d.title} steps={d.steps}/><p>{d.impact}</p><Link to={url(1)}>Edit inputs</Link></div></div>
  return <div className="s53-center s53-two"><div><small>Start here</small><h2>{d.title}</h2><p>{d.intro}</p><p className="s53-note">{d.why}</p>
  <details><summary>How does the calculation work?</summary>{d.steps.map((s,i)=><p key={i}>{s}</p>)}</details>{d.edit}</div>
- <section className="vm"><small>Live example</small>{d.example||<Tile data={snapshot}/>}</section></div>
+ <section className="vm"><small>Live example</small>{d.figure||d.example||<Tile data={snapshot}/>}</section></div>
 }

@@ -52,11 +52,21 @@ export function sample(c:Plan,size:number,method:number){
  })
  return {trace,cells}
 }
+// Biased sample ACF. The denominator uses the whole retained path for each lag.
+export function correlationByLag(values:number[],limit=12){
+ if(values.length<2||values.every(x=>x===values[0]))return []
+ const mean=values.reduce((s,x)=>s+x,0)/values.length
+ const d=values.map(x=>x-mean)
+ const norm=d.reduce((s,x)=>s+x*x,0)
+ return Array.from({length:Math.min(limit,values.length-1)},(_,i)=>{
+  let cross=0
+  for(let t=i+1;t<d.length;t++)cross+=d[t]*d[t-i-1]
+  return cross/norm
+ })
+}
 export function diagnostics(values:number[]){
  const mean=values.reduce((a,b)=>a+b,0)/values.length
- const centered=values.map(x=>x-mean)
- const denom=centered.reduce((a,b)=>a+b*b,0)
- const rho=denom?centered.slice(1).reduce((s,x,k)=>s+x*centered[k],0)/denom:null
+ const rho=correlationByLag(values,1)[0]??null
  return {mean,rho}
 }
 export function predict(c:Plan){

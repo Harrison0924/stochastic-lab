@@ -1,3 +1,4 @@
+import {LagPlot} from './LagPlot'
 import {useState,useMemo} from 'react'
 import {system,thermal,chain,occupancy,bits,sum,dot,calibratedForecast} from './equipment'
 import {diagnostics, pct} from './advanced'
@@ -74,6 +75,7 @@ export function Landscape({m,patch}:Props){
  const data=path.slice(m.burn).map(x=>Math.floor(x.current/size))
  const {mean,rho}=diagnostics(data)
  return <p key={k}>{k?'B':'A'} · start {name(path[0].from)} · mean {m.grid?'a':'A'} {(m.grid?(mean+1)/10:mean).toFixed(3)} · lag 1 {rho?.toFixed(2)??'undefined'}</p>})}
+ <LagPlot values={paths[which].slice(m.burn).map(x=>Math.floor(x.current/size))} label={'Chain '+(which?'B':'A')+' · first coordinate'}/>
  <p>Exact mean {m.grid?'a':'A'} = {sum(p.map((x,i)=>x*(m.grid?s.grid.cells[i].a:Math.floor(i/2)))).toFixed(3)}. Burn-in excludes the shaded prefix to reduce the effect of initialization. Lag 1 compares neighbors in the retained trace. High positive correlation means less fresh information per step.</p>
  {m.grid&&temp===1&&<p>Day {m.days} outage if we trust each chain · A {pc(calibratedForecast(s,occ[0]))} · B {pc(calibratedForecast(s,occ[1]))} · exact grid {pc(calibratedForecast(s,s.grid.mass))}. Average the four state probabilities over visited rate pairs, then apply today’s sensor and the repair transitions. These comparisons leave your population unchanged.</p>}
  <p>Total variation between visit shares · {pc(diff)}. Zero means identical histograms. Both chains can miss the same region. One short trace or a small lag cannot prove convergence.</p>

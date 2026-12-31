@@ -21,7 +21,7 @@ assert.ok(rate(1)<rate(5))
 console.log('Station model passed')
 
 const ext=await build({entryPoints:['advanced.ts'],bundle:true,write:false,format:'esm'})
-const {distribution,inference,sample,diagnostics,proposals,descent,coast}=await import('data:text/javascript;base64,'+Buffer.from(ext.outputFiles[0].text).toString('base64'))
+const {distribution,inference,sample,diagnostics,correlationByLag,proposals,descent,coast}=await import('data:text/javascript;base64,'+Buffer.from(ext.outputFiles[0].text).toString('base64'))
 for(const size of [2,9]){
  const cells=distribution(c,size)
  close(cells.reduce((s,v)=>s+v.w,0),1)
@@ -58,3 +58,11 @@ const voyage={signal:1,sail:1,trials:1000}
 close(coast(voyage).rough,.12/3+.7*2/3)
 assert.equal(coast({...voyage,strategy:0}).run(1),coast({...voyage,strategy:1}).run(1))
 console.log('Inference, optimization and capstone passed')
+
+// Alternating observations have opposite signs on odd lags.
+const alternating=correlationByLag([0,1,0,1])
+assert.deepEqual(alternating,[-.75,.5,-.25])
+close(diagnostics([0,1,0,1]).rho,alternating[0])
+assert.equal(diagnostics([.1,.1,.1]).rho,null)
+assert.deepEqual(correlationByLag([1]),[])
+assert.deepEqual(correlationByLag([4,3,2,1],2),[.25,-.3])

@@ -12,7 +12,7 @@ function Freight({complete}:ExerciseProps){
  const costs=rates.map(([f,u])=>f+u*q)
  const k=Math.max(0,row)
  const old=usePrior(q)
- const reading=useReading({title:'Which route fits the budget?',values:costs.map((v,i)=>routes[i]+' $'+v),entries:[['Load',q+' crates'],['Route',routes[k]],['Total','$'+costs[k]]],
+ const reading=useReading({title:'Which route fits the budget?',plot:{kind:'bars',label:'Shipping cost for '+q+' crates',unit:'dollars',x:'Route',values:costs,labels:routes,range:[0,Math.max(...costs,150)],note:'Compare each bill with the $100 limit. Each carrier charges its own fixed booking fee.'},values:costs.map((v,i)=>routes[i]+' $'+v),entries:[['Load',q+' crates'],['Route',routes[k]],['Total','$'+costs[k]]],
  steps:['One booking + '+q+' crates','Booking costs $'+rates[k][0],'Cargo costs '+q+' × $'+rates[k][1]+' = $'+q*rates[k][1],'Total $'+rates[k][0]+' + $'+q*rates[k][1]+' = $'+costs[k]],impact:'A new crate changes only the cargo part. The budget is $100.'})
  if(reading)return reading
  return <div className="bench"><section><h3>Rate card · synthetic dollars</h3>
@@ -36,7 +36,7 @@ function Tails({complete}:ExerciseProps){
  const late=values.filter(v=>v>deadline).length/4
  const prior=usePrior({values,deadline})
  const group=4+2*focus,count=values.filter(v=>v===group).length
- const reading=useReading({title:'How many trips miss the deadline?',values,columns:4,entries:[['Deadline',deadline+' h'],['Mean',mean+' h'],['Late',pct(late)]],
+ const reading=useReading({title:'How many trips miss the deadline?',plot:{kind:'bars',label:'Trip frequency',unit:'%',x:'Time',labels:['4 h','6 h','8 h'],values:[4,6,8].map(h=>25*values.filter(v=>v===h).length),range:[0,100],note:'Each trip contributes 25 percentage points. Beyond '+deadline+' h counts as late.'},values,columns:4,entries:[['Deadline',deadline+' h'],['Mean',mean+' h'],['Late',pct(late)]],
  steps:['Four observations · '+values.join(', '),'Mean = ('+values.join(' + ')+') / 4 = '+mean+' h','Strictly above '+deadline+' hours · '+(values.filter(v=>v>deadline).join(', ')||'none'),'Late share = '+late*4+' / 4 = '+pct(late)],impact:'Reaching the deadline exactly is on time. Moving it changes which trips count, leaving travel times fixed.'})
  if(reading)return reading
  return <div className="bench"><section><h3>Construct four observed trips</h3>
@@ -112,7 +112,7 @@ function Energy({complete}:ExerciseProps){
  const [penalty,set]=useDraft('Energy.penalty',0),[temp,heat]=useDraft('Energy.temp',1),[focus,pick]=useDraft('Energy.focus',0),[answer,choose]=useDraft('Energy.answer',-1)
  const costs=[0,penalty,penalty,0],p=weights(costs,temp)
  const previous=usePrior({penalty,temp,joint:p[3]})
- const reading=useReading({title:'Which pair is most likely?',values:p.map((v,i)=>bit(i)+' · '+pct(v)),columns:2,entries:[['Mismatch cost',penalty],['Temperature',temp],['Both fail',pct(p[3])]],
+ const reading=useReading({title:'Which pair is most likely?',plot:{kind:'bars',label:'Pair probabilities',unit:'%',x:'State',labels:p.map((_,i)=>bit(i)),values:p.map(v=>100*v),range:[0,100],note:'Each bit marks a failure. Compare mismatches 01 and 10 with the aligned states.'},values:p.map((v,i)=>bit(i)+' · '+pct(v)),columns:2,entries:[['Mismatch cost',penalty],['Temperature',temp],['Both fail',pct(p[3])]],
  steps:['Costs in order 00, 01, 10, 11 · '+costs.join(', '),'Each mismatch has weight exp(−'+penalty+' / '+temp+') ≈ '+Math.exp(-penalty/temp).toFixed(4),'Total weight = 2 + 2 × exp(−'+penalty+' / '+temp+')','P(11) = 1 / total ≈ '+pct(p[3])],impact:'Higher mismatch cost favors agreement. Both matching pairs have the same weight.'})
  if(reading)return reading
  return <div className="bench"><section><h3>Two systems · 1 means failed</h3>
@@ -142,7 +142,7 @@ function Reserve({complete}:ExerciseProps){
  const optimum=risk/(20+risk)
  const candidates=Array.from({length:11},(_,i)=>i/10)
  const minimum=Math.min(...candidates.map(loss))
- const reading=useReading({title:'How much reserve is enough?',values:['Spend $'+(20*x*x).toFixed(2),'Risk $'+(risk*(1-x)**2).toFixed(2)],entries:[['Reserve',x],['Risk price',risk],['Expected cost','$'+loss(x).toFixed(2)]],
+ const reading=useReading({title:'How much reserve is enough?',plot:{kind:'line',x:'Reserve (%)',label:'Expected cost',unit:'dollars',labels:candidates.map(v=>String(Math.round(v*100))),values:candidates.map(loss),range:[0,60],note:'The line joins feasible choices on the tenths grid. Read the cost vertically. A downward slope favors more reserve.'},values:['Spend $'+(20*x*x).toFixed(2),'Risk $'+(risk*(1-x)**2).toFixed(2)],entries:[['Reserve',x],['Risk price',risk],['Expected cost','$'+loss(x).toFixed(2)]],
  steps:['Cost = 20 × '+x+'² + '+risk+' × (1 − '+x+')² ≈ $'+loss(x).toFixed(2),'Slope = 40 × '+x+' − 2 × '+risk+' × (1 − '+x+') ≈ '+slope.toFixed(3),'Zero slope at '+risk+' / (20 + '+risk+') ≈ '+optimum.toFixed(3),'Best cost on the tenths grid = $'+minimum.toFixed(2)],impact:'The continuous minimum can fall between allowed choices. Compare feasible neighbors.'})
  if(reading)return reading
  return <div className="bench"><section><h3>Minimize expected loss in dollars</h3>

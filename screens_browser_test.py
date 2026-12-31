@@ -24,7 +24,8 @@ with sync_playwright() as pw:
              document.documentElement.scrollWidth<=innerWidth+1 && document.documentElement.scrollHeight<=innerHeight+1
         }"""), (name,p.viewport_size)
         if name!="visualize":
-            expect(p.locator(".s53-page .vm-edit")).to_have_count(0)
+            # Inline plots have their own editors. The full Visualize stage must unmount.
+            expect(p.locator(".s53-page > .vm, .s53-page .vm-split")).to_have_count(0)
 
     for w,h in [(1024,768),(768,1024),(1194,834),(1366,768),(1920,1080),(390,844)]:
         p.set_viewport_size(dict(width=w,height=h))

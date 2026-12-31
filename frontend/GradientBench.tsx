@@ -35,10 +35,33 @@ export function GradientBench({initial=0}:{initial?:number}={}){
  const old=usePrior({x,y,temp,nodes})
  const prev=old&&evaluate(old.x,old.y,old.nodes).at(-1)
  const previousPoint=old&&thermalBowl(old.x,old.y,old.temp)
+ const convert=(v:number)=>165+v*47
+ function pick(e:React.PointerEvent<SVGSVGElement>){
+  const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(e.currentTarget.getScreenCTM().inverse())
+  const snap=(v:number)=>Math.min(3,Math.max(-3,Math.round((v-165)/4.7)/10))
+  setX(snap(p.x));setY(-snap(p.y))
+ }
+ const contour=(<svg className="vm-plane" viewBox="0 0 330 330" role="img" aria-label="Equal-energy circles, selected location and direction of steepest increase" onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);pick(e)}} onPointerMove={e=>{if(e.currentTarget.hasPointerCapture(e.pointerId))pick(e)}}>
+ {indices(48).reverse().map(j=>{
+ const r=(j+1)/10
+ return <circle key={j} cx="165" cy="165" r={47*r} fill="none" stroke="var(--accent)" strokeWidth={view?4.8:j%5===4?1:0} strokeOpacity={view?Math.exp(-r*r/temp):.4}/>
+ })}
+ <path d="M0 165H330 M165 0V330" stroke="currentColor"/>
+ <text fill="currentColor" x="312" y="159">x</text><text fill="currentColor" x="173" y="14">y</text>
+ <circle cx="165" cy="165" r={47*radius(x,y)} fill="none" stroke="var(--gold)" strokeWidth={2}/>
+ <g transform={'translate('+convert(x)+' '+convert(-y)+') rotate('+(-Math.atan2(y,x)*180/Math.PI)+')'}>
+ {radius(x,y)>0&&<path d="M0 0H21 M15 -5L21 0L15 5" fill="none" stroke="currentColor" strokeWidth={3}/>}
+ <circle r={6} fill="var(--gold)" stroke="currentColor"/></g></svg>)
  const scope=useScope(),stage=useStage()
  if(scope&&stage!==1){
   const graph=view===2
-  return <GuideScreens data={{
+  const figure=<div className="s53-figure">
+   {graph?<div className="s53-graph">{values.map(({v},j)=><button key={j} aria-pressed={i===j} onClick={()=>focus(j)}>{j>1?formula(nodes[j-2])+' → ':''}{title(j)} = {display(v)}</button>)}</div>:contour}
+   <p>{graph?'Read each expression from its inputs to the value on the right.':('x = '+x+' across · y = '+y+' up. '+(radius(x,y)?'The arrow points uphill, perpendicular to the gold circle of equal loss.':'At the center both slopes are zero.'))}</p>
+   <NumberLine label="Horizontal miss x" min={-3} max={3} value={x} set={setX}/>
+   <NumberLine label="Vertical miss y" min={-3} max={3} value={y} set={setY}/>
+  </div>
+  return <GuideScreens data={{figure,
    title:graph?'How does each input affect the output?':'Which way does error grow fastest?',
    intro:'Vary one input at a time. The two local rates form a vector called the gradient.',
    why:'For a small enough move, stepping against a nonzero gradient reduces a smooth loss.',
@@ -53,27 +76,11 @@ export function GradientBench({initial=0}:{initial?:number}={}){
  function edit(index:number,node:Formula){
   store(nodes.map((v,k)=>k===index?node:v));focus(index+2)
  }
- const convert=(v:number)=>165+v*47
- function pick(e:React.PointerEvent<SVGSVGElement>){
-  const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(e.currentTarget.getScreenCTM().inverse())
-  const snap=(v:number)=>Math.min(3,Math.max(-3,Math.round((v-165)/4.7)/10))
-  setX(snap(p.x));setY(-snap(p.y))
- }
  return <section className="vm"><h3>What if two inputs can move?</h3>
  <p>A measuring head misses its target by x units horizontally and y vertically. Give large misses extra weight by squaring each distance. Which direction makes the error grow fastest?</p>
  <Options label="Two variables" items={['Contour map','Probability density','Edit calculation']} current={view} onPick={change}/>
  <div className="vm-split"><div>
- {view!==2?<svg className="vm-plane" viewBox="0 0 330 330" role="img" aria-label="Equal-energy circles, selected location and direction of steepest increase" onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);pick(e)}} onPointerMove={e=>{if(e.currentTarget.hasPointerCapture(e.pointerId))pick(e)}}>
- {indices(48).reverse().map(j=>{
- const r=(j+1)/10
- return <circle key={j} cx="165" cy="165" r={47*r} fill="none" stroke="var(--accent)" strokeWidth={view?4.8:j%5===4?1:0} strokeOpacity={view?Math.exp(-r*r/temp):.4}/>
- })}
- <path d="M0 165H330 M165 0V330" stroke="currentColor"/>
- <text fill="currentColor" x="312" y="159">x</text><text fill="currentColor" x="173" y="14">y</text>
- <circle cx="165" cy="165" r={47*radius(x,y)} fill="none" stroke="var(--gold)" strokeWidth={2}/>
- <g transform={'translate('+convert(x)+' '+convert(-y)+') rotate('+(-Math.atan2(y,x)*180/Math.PI)+')'}>
- {radius(x,y)>0&&<path d="M0 0H21 M15 -5L21 0L15 5" fill="none" stroke="currentColor" strokeWidth={3}/>}
- <circle r={6} fill="var(--gold)" stroke="currentColor"/></g></svg>:
+ {view!==2?contour:
  <>
  <p>Build a computation from earlier values. Each row consumes its inputs and produces one scalar, shape (). Edit a row or add a new operation.</p>
  <div className="vm-play">{values.map(({v},j)=><button key={j} aria-pressed={i===j} onClick={()=>focus(j)}>{title(j)} = {j>1?formula(nodes[j-2])+' = ':''}{display(v)}</button>)}</div>

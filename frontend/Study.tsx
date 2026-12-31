@@ -18,13 +18,13 @@ const prerequisites={
  gradient:['autodiff','Calculating slopes'],contrast:['ising','Spin energy'],maxcut:['ising','Signs and edges'],
  benchmark:['compiled','Setup versus repeated calls'],atmosphere:['markov','Weather transitions']
 }
-export function Study({spec,id,c,r}:any){
+export function Study({spec,id,c,r,chart}:any){
  const prior=prerequisites[id]
  const [mode,set]=useState('Everyday analogy')
  const [question,,solution]=spec.transfer
  const modes={
   'Everyday analogy':analogies[id]||spec.example,
-  'Visual explanation':<>{spec.task}<p>{r?.charts[0]?.guide||spec.takeaway}</p><a href={'#/'+id+'?stage=visualize'}>Explore the visual</a></>,
+  'Visual explanation':<>{spec.task}{mode==='Visual explanation'&&chart}<a href={'#/'+id+'?stage=visualize'}>Explore the visual</a></>,
   'Step-by-step arithmetic':<ol>{(mode!=='Step-by-step arithmetic'?[]:!r?['Waiting for valid inputs and the latest run.']:spec.new?trace(id,c,r):notation(id,c,r).steps).map((s,i)=><li key={i}>{s}</li>)}</ol>,
   'Mathematical explanation':spec.reading
  }

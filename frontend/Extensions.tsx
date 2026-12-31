@@ -1,3 +1,5 @@
+import {LagPlot} from './LagPlot'
+import {ReadingPlot} from './ReadingPlot'
 ﻿import {useEffect,useMemo,useState} from 'react'
 import {Plan,routes} from './stationModel'
 import {boats,bound,coast,describe,descent,diagnostics,engines,inference,methods,pct,predict,proposals,sample,sizes} from './advanced'
@@ -70,6 +72,8 @@ function Inference({c,save,busy}:Props){
  <p>Burn-in removes early draws influenced by the starting cell. It cannot guarantee convergence.</p>
  <Choices items={['Keep all','Discard 50','Discard 200']} value={[0,50,200].indexOf(burn)} choose={k=>discard([0,50,200][k])}/>
  <p>Mean uptime {pct(mean)} vs exact {pct(exact)}. Lag-one autocorrelation {rho?.toFixed(3)??'undefined'}.</p>
+ <ReadingPlot model={{kind:'line',label:'Retained uptime trace',unit:'%',x:'Draw',start:burn+1,values:kept.map(v=>100*cells[v.state].up),range:[0,100],reference:100*exact,referenceName:'Exact mean',note:'Read successive draws from left to right. Flat runs record the same uptime, including rejected proposals.'}}/>
+ <LagPlot values={kept.map(v=>cells[v.state].up)} label="Uptime"/>
  <p>Autocorrelation compares neighboring uptime values. Near +1 means neighbors convey similar information. Slow movement between plausible regions is poor mixing. Contrast the local walk with a full conditional update.</p>
  <details open><summary>Compare mixing at this burn-in</summary>
  {comparison.map((d,k)=><p key={k}>{methods[k]} · mean {pct(d.mean)} · lag 1 {d.rho?.toFixed(3)??'undefined'} · absolute error {pct(Math.abs(d.mean-exact))}</p>)}
@@ -119,6 +123,10 @@ function Timing({c,api,save,busy}:Props){
  return <button key={k} disabled={!v} className="dispatch" aria-pressed={engine===k} onClick={()=>choose(k)}><b>{name}</b> · {['row → row → row','[columns] → array ops','scalar rule → mapped rows','trace → compile → reuse'][k]}
  {v&&<><br/>First {v.first.toFixed(3)} · warm {v.warm.toFixed(3)} · projected {total(v,k).toFixed(3)} ms
  <progress value={total(v,k)} max={Math.max(...Object.entries(data.runs).map(([n,r])=>total(r,engines.indexOf(n))))||1}/></>}</button>})}
+ {result&&<ReadingPlot model={{kind:'bars',label:engines[engine]+' · projected time for '+(repeat?100:1)+' calls',unit:'ms',x:'Samples',labels:sizes.map(n=>n+' draws'),values:sizes.map(n=>{
+ const test=runs[n],v=test.runs[engines[engine]]
+ return v.first+(repeat?99*v.warm:0)+(engine===3?test.trace+test.compile:0)
+ }),note:'Compare the same engine at each batch size. These projections use measured CPU timings. A longer bar means more time, including setup for JIT.'}} onPick={k=>pick(sizes[k])} selected={sizes.indexOf(budget)}/>}
  <p>Python loops over rows. NumPy applies each operation to arrays. JAX vmap batches the scalar rule. JIT can fuse work but must recover its setup cost.</p>
  <Check busy={busy} error={error} submit={()=>save({...c,budget,engine,wins:result.count,firstUs:Math.round(result.first*1000),warmUs:Math.round(result.warm*1000),setupUs:engine===3?Math.round((data.trace+data.compile)*1000):0})}/>
  </section></div></>

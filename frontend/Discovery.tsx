@@ -1,3 +1,4 @@
+import {ReadingPlot,type PlotData} from './ReadingPlot'
 import {useDraft,useReading} from './Screen'
 import {useState} from 'react'
 import {batch,counts,model,Plan,posterior,initial,forecast} from './stationModel'
@@ -21,7 +22,7 @@ function Condition({complete}:ExerciseProps){
  const total=counts.reduce((sum,n,k)=>sum+(mask&1<<k?n:0),0)
  const previous=usePrior(mask)
  const changed=previous==null?-1:counts.findIndex((_,i)=>!!((mask^previous)&1<<i))
- const reading=useReading({title:'Which days belong in the fraction?',values:names.map((s,k)=>s+' · '+counts[k]+(mask&1<<k?' ✓':'')),columns:2,
+ const reading=useReading({title:'Which days belong in the fraction?',plot:{kind:'bars',label:'Historical days',unit:'days',x:'Event',labels:names.map((s,i)=>(mask&1<<i?'✓ ':'')+s),values:counts,range:[0,100],note:'✓ marks the groups you kept. Each bar counts days with both conditions.'},values:names.map((s,k)=>s+' · '+counts[k]+(mask&1<<k?' ✓':'')),columns:2,
  entries:[['Kept',total+' of 100'],['Numerator',num>=0&&(mask&1<<num)?names[num]:'Choose a kept group']],
  steps:['All days = '+counts.join(' + ')+' = 100',total?'Selected days = '+counts.filter((_,i)=>mask&1<<i).join(' + ')+' = '+total:'Select days matching the observation in Visualize.',num>=0&&(mask&1<<num)?counts[num]+' / '+total+' ≈ '+pct(counts[num]/total):'Pick the event inside the selected population.'],impact:'Filtering changes the denominator. Count only members of that group in the numerator.'})
  if(reading)return reading
@@ -55,7 +56,7 @@ function Bayes({complete}:ExerciseProps){
   action<0?'Which option costs less on average? The fee is certain, but damage only occurs in storms.':
   (action===0?30:exposure)>Math.min(30,exposure)+1e-9?
   'Use risk after the warning. Expected damage is $50 × '+pct(a.p)+' = $'+exposure.toFixed(2)+'. Compare that with the $30 fee.':''
- const reading=useReading({title:'What does a warning tell us?',values:['Storm & warning '+pct(a.storm),'Calm & warning '+pct(a.calm)],entries:[['Prior',pct(p)],['Hit / false alarm',pct(hit)+' / '+pct(falseAlarm)],['Posterior',pct(a.p)]],
+ const reading=useReading({title:'What does a warning tell us?',plot:{kind:'bars',label:'Storm and sensor',unit:'%',x:'Event',labels:['Prior storm','Hit | storm','Alarm | calm','Storm | alarm'],values:[p,hit,falseAlarm,a.p].map(v=>100*v),range:[0,100],note:'Read | as “among”. The two middle bars are reporting rates. The last bar is storm risk among reports.'},values:['Storm & warning '+pct(a.storm),'Calm & warning '+pct(a.calm)],entries:[['Prior',pct(p)],['Hit / false alarm',pct(hit)+' / '+pct(falseAlarm)],['Posterior',pct(a.p)]],
  steps:['Start with storm probability '+pct(p),'Storm and warning = '+pct(p)+' × '+hit+' ≈ '+pct(a.storm),'Calm and warning = '+pct(1-p)+' × '+falseAlarm+' ≈ '+pct(a.calm),'Storm given warning = storm weight / both weights ≈ '+pct(a.p),'Expected damage = $50 × storm probability ≈ $'+exposure.toFixed(2)],impact:'Compare expected damage with the $30 fee. A warning is useful only if its rates differ between states.'})
  if(reading)return reading
  return <div className="bench"><section><h3>Which source produced the signal?</h3>
@@ -92,7 +93,7 @@ function Weather({complete}:ExerciseProps){
  let storm=rand()<posterior
  const path=[storm]
  for(let i=0;i<day;i++){storm=rand()<(storm?b:a);path.push(storm)}
- const reading=useReading({title:'Where does storm probability come from?',values:a<0||b<0?['Choose both rates in Visualize']:flows.map((v,i)=>(i<2?'Calm':'Storm')+' → '+(i%2?'storm ':'calm ')+pct(v)),columns:2,
+ const reading=useReading({title:'Where does storm probability come from?',plot:a>=0&&b>=0?{kind:'line',x:'Day',start:0,label:'Storm risk',unit:'%',values:[...Array.from({length:day},(_,i)=>100*predictWeather(i)),100*(flows[1]+flows[3])],range:[0,100],note:'The curve joins forecast probabilities at whole days. Each new value adds the two flows into storm.'}:undefined,values:a<0||b<0?['Choose both rates in Visualize']:flows.map((v,i)=>(i<2?'Calm':'Storm')+' → '+(i%2?'storm ':'calm ')+pct(v)),columns:2,
  entries:[['Day',day],['Start storm',pct(p)],['Next storm',a<0||b<0?'Incomplete':pct(flows[1]+flows[3])]],
  steps:a<0||b<0?['Two paths can end in a storm.','Choose a storm probability for each starting state in Visualize.']:['From calm · '+pct(1-p)+' × '+a+' ≈ '+pct(flows[1]),'From storm · '+pct(p)+' × '+b+' ≈ '+pct(flows[3]),'Add the two incoming shares ≈ '+pct(flows[1]+flows[3])],impact:'A single path ends in one state. These flows account for every possible start.'})
  if(reading)return reading
@@ -124,7 +125,9 @@ function Future({complete,plans}:ExerciseProps){
  const wins=rows.filter(v=>v.ok).length
  const prev=usePrior({n,wins})
  const spread=(count:number)=>pct(Math.sqrt(m.success*(1-m.success)/count))
- const reading=useReading({title:'How often will delivery succeed?',values:[n+' trials',wins+' successes',n-wins+' misses'],entries:[['Exact model',pct(m.success)],['Estimate',n?pct(wins/n):'No batch'],['Standard error',n?spread(n):'—']],
+ let cumulative=0
+ const convergence:PlotData={kind:'line',x:'Trial',label:'Running success share',unit:'%',values:rows.map((r,i)=>100*(cumulative+=Number(r.ok))/(i+1)),range:[0,100],reference:100*m.success,referenceName:'Exact',note:'Each point divides all successes so far by trials so far. A longer run usually fluctuates less, but can move away from the dashed model probability.'}
+ const reading=useReading({title:'How often will delivery succeed?',plot:n?convergence:undefined,values:[n+' trials',wins+' successes',n-wins+' misses'],entries:[['Exact model',pct(m.success)],['Estimate',n?pct(wins/n):'No batch'],['Standard error',n?spread(n):'—']],
  steps:['Require on-time arrival, working equipment and sufficient cargo.',ready?'Your example '+(ok?'meets':'misses')+' the requirements.':'Build one future in Visualize.',n?'Success frequency = '+wins+' / '+n+' ≈ '+pct(wins/n):'Choose a batch in Visualize.',n?'Expected sampling error scale = √(p × (1 − p) / '+n+') ≈ '+spread(n):'A larger batch generally reduces sampling noise.'],impact:'Here p is the exact model probability. More trials cannot correct a faulty demand assumption.'})
  if(reading)return reading
  return <div className="bench"><section><h3>Assemble one possible future</h3>
@@ -141,7 +144,7 @@ function Future({complete,plans}:ExerciseProps){
  <p>Equal storm branches, independent {c.uptime}% uptime and 10% chance of needing five crates. The hand-built trip is excluded from random counts.</p>
  {[50,500,5000].map(v=><button key={v} disabled={prediction!==+ok} onClick={()=>run(v)}>{v} draws</button>)}
  {n>0&&<><p>Exact · {pct(m.onTime)} × {c.uptime/100} × {c.load===5?1:.9} = {pct(m.success)}</p>
- <p className="readout">Sample · {wins}/{n} = {pct(wins/n)}</p><progress max={1} value={wins/n}/>
+ <p className="readout">Sample · {wins}/{n} = {pct(wins/n)}</p><ReadingPlot model={convergence}/>
  <p>Independent SE ≤ {pct(.5/Math.sqrt(n))}. Larger runs reuse the same random prefix. The error can rise even as typical spread falls.</p></>}
  <details><summary>What if storms also cause breakdowns?</summary>
  <p>Keep the same overall uptime but place all breakdowns on storm days. The conditional failure rate becomes {pct((1-c.uptime/100)/m.p)}. Assume breakdowns are independent of speed within a storm.</p>

@@ -71,7 +71,10 @@ function Compute({complete,plans,api}:ExerciseProps){
  const numpy=['u = rng.random((3, 4))',edited?'v = u.copy(); v[0,2] = 0.99; equipment = v[:, 2]':'equipment = u[:, 2]',order?'avg = np.mean(equipment)':'ok = equipment < uptime',order?'test = avg < uptime':'total = np.sum(ok)']
  const effects=['Three trials by four draws. One row represents one future.','Take column 2 from every row. Fixing that column leaves three values.',order?'Averaging erases individual outcomes.':'Compare each draw with the same threshold '+uptime+'. A mask is a list of yes or no results.',order?'One yes or no about the average cannot count successes.':'Adding one for true and zero for false gives '+count+' working trips. The sum has no axes.']
  const guided=useScope()
- const reading=useReading({title:'Can one average count working trips?',values:gear.map((v,i)=>v+' · '+(mask[i]?'working':'failed')),entries:[['Key',key],['Uptime',pct(uptime)],['Operation',order?'Average first':'Compare first'],['Output',order?String(mean<uptime):count]],
+ const reading=useReading({title:'Can one average count working trips?',board:<div className="s53-graph">
+  {nodes.map((name,k)=><button key={k} aria-pressed={node===k} onClick={()=>inspect(k)}>{k?'↓ ':''}{name} · {[rows[trial].join(' / '),gear.join(' / '),order?mean.toFixed(4):mask.join(' / '),order?String(mean<uptime):count][k]}</button>)}
+  <p>{effects[node]}</p><code>{code[node]}</code>
+ </div>,values:gear.map((v,i)=>v+' · '+(mask[i]?'working':'failed')),entries:[['Key',key],['Uptime',pct(uptime)],['Operation',order?'Average first':'Compare first'],['Output',order?String(mean<uptime):count]],
  steps:['From three rows of four draws take column 2.',gear.join(', '),order?'Average = ('+gear.join(' + ')+') / 3 ≈ '+mean.toFixed(3):'Below '+uptime+'? '+mask.join(', '),order?'Mean below '+uptime+'? '+String(mean<uptime):'Add true values · '+mask.map(Number).join(' + ')+' = '+count],impact:effects[3]})
  if(reading)return reading
  return <>{!guided&&<><ArrayBench/><details><summary>From elementwise addition to matrix operations</summary>
@@ -123,7 +126,7 @@ function Circuits({complete,api}:ExerciseProps){
  ones+=bit
  }
  const guided=useScope()
- const reading=useReading({title:'What does each switch do?',values:[input,first,second].slice(0,step+1).map((v,i)=>'Step '+i+' · '+pct(v)),entries:[['Flip probability',pct(q)],['P(1)',pct(p)],['Browser sample',ones+' / 512']],
+ const reading=useReading({title:'What does each switch do?',plot:{kind:'bars',label:'Probability of bit 1',unit:'%',x:'Stage',values:[input,first,second].slice(0,step+1).map(v=>100*v),labels:['Start','1 gate','2 gates'],range:[0,100],note:'Each new bar keeps some of the previous ones and gains flipped zeros. These are theoretical probabilities.'},values:[input,first,second].slice(0,step+1).map((v,i)=>'Step '+i+' · '+pct(v)),entries:[['Flip probability',pct(q)],['P(1)',pct(p)],['Browser sample',ones+' / 512']],
  steps:['Start P(1) = '+pct(input),...[input,first].slice(0,step).map((v,i)=>'Step '+(i+1)+' · '+pct(v)+' × '+(1-q).toFixed(2)+' + '+pct(1-v)+' × '+q+' ≈ '+pct(i?second:first)),'Browser sample share = '+ones+' / 512 ≈ '+pct(ones/512)],impact:'Ones can persist or arrive from zero. A second flip can cancel the first. The seeded software sample can differ from the exact result.'})
  if(reading)return reading
  return <><div className="bench"><section><h3>From one bit to a circuit</h3>

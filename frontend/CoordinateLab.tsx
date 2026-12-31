@@ -39,7 +39,15 @@ export function Transform(){
  const change=(v:number)=>save([...history.slice(-19),replace(m,cell,v)])
  const old=history.at(-2)
  const scope=useScope(),stage=useStage()
- if(scope&&stage!==1)return <GuideScreens data={{
+ const drawing=(<Plane name="Original grid, mapped grid and images of unit vectors" pick={set}>
+ {indices(7).flatMap(k=>[0,1].map(axis=><polyline key={axis+7*k} points={poly((axis?[[k-3,-3],[k-3,3]]:[[-3,k-3],[3,k-3]]).map(x=>transform(x as Point)))} stroke="var(--accent)" opacity=".33" strokeWidth="1.4"/>))}
+ {columns.map((v,i)=><g key={i}><polyline points={poly([[0,0],v])} stroke={basis===i?'var(--gold)':'var(--accent)'} strokeWidth="4"/><Marker at={v} color={basis===i?'var(--gold)':'var(--accent)'} label={i?'v':'u'}/></g>)}
+ <Marker at={p} color="currentColor" label="P"/><Marker at={q} color="var(--accent)" label="MP"/>
+ </Plane>)
+ const figure=<div className="s53-figure">{drawing}<p>Move the original point P. The two colored steps u and v are the matrix columns. The image MP = {p[0]}u + {p[1]}v is ({q.join(', ')}). {q.some(v=>Math.abs(v)>6)&&'MP lies beyond this grid.'}</p>
+ <Edit label="Point x" value={p[0]} min={-2} max={2} change={v=>set(v,p[1])}/>
+ <Edit label="Point y" value={p[1]} min={-2} max={2} change={v=>set(p[0],v)}/></div>
+ if(scope&&stage!==1)return <GuideScreens data={{figure,
   title:'Where does a point land?',intro:'Each column gives the new direction of one unit step. Combine the steps to move the whole point.',
   why:'A single rule can transform every point of a drawing.',entries:[['Point',p.join(', ')],['Image',q.join(', ')]],values:m.data,columns:2,
   steps:['Input ('+p.join(', ')+')',...q.map((z,i)=>m.data[2*i]+' × '+p[0]+' + '+m.data[2*i+1]+' × '+p[1]+' = '+z),'Destination ('+q.join(', ')+')'],
@@ -49,11 +57,7 @@ export function Transform(){
  return <section className="vm"><h3>Where does a unit step land?</h3>
  <p>Move P across a map. The first column gives the new rightward step u. The second gives the new upward step v. Predict which step will change before editing a column.</p>
  <div className="vm-split"><div>
- <Plane name="Original grid, mapped grid and images of unit vectors" pick={set}>
- {indices(7).flatMap(k=>[0,1].map(axis=><polyline key={axis+7*k} points={poly((axis?[[k-3,-3],[k-3,3]]:[[-3,k-3],[3,k-3]]).map(x=>transform(x as Point)))} stroke="var(--accent)" opacity=".33" strokeWidth="1.4"/>))}
- {columns.map((v,i)=><g key={i}><polyline points={poly([[0,0],v])} stroke={basis===i?'var(--gold)':'var(--accent)'} strokeWidth="4"/><Marker at={v} color={basis===i?'var(--gold)':'var(--accent)'} label={i?'v':'u'}/></g>)}
- <Marker at={p} color="currentColor" label="P"/><Marker at={q} color="var(--accent)" label="MP"/>
- </Plane>
+ {drawing}
  <Edit label="Point x" value={p[0]} min={-2} max={2} change={x=>set(x,p[1])}/>
  <Edit label="Point y" value={p[1]} min={-2} max={2} change={y=>set(p[0],y)}/>
  </div><div className="vm-side">
@@ -86,14 +90,25 @@ export function Curve({initial=1}:{initial?:number}){
  const graph=(fun:(v:number)=>number)=>poly(indices(281).map(i=>[i/20-7,fun(i/20-7)]))
  const expr=['g × x + 1','x²','2ˣ'][type]
  const scope=useScope(),stage=useStage()
- if(scope&&stage!==1)return <GuideScreens data={{
+ const drawing=(<Plane name="Function with tangent and two nearby measurements" pick={set}>
+ <polyline fill="none" stroke="var(--accent)" strokeWidth={term===0?4:2} points={graph(fn)}/>
+ <polyline fill="none" stroke="var(--gold)" strokeWidth={term===1?4:2} strokeDasharray={type===0?'8 6':undefined} points={graph(z=>y+rate*(z-x))}/>
+ {term===2&&<polyline fill="none" stroke="currentColor" strokeWidth="4" points={poly([[x,y],[x+h,fn(x+h)]])}/>}
+ <polyline fill="none" stroke="currentColor" strokeWidth="2" strokeDasharray="4 3" points={poly([[x,y],[x+h,y],[x+h,fn(x+h)],[x,y]])}/>
+ <Marker at={[x+h,fn(x+h)]} color="currentColor" label="Q"/>
+ <Marker at={[x,y]} color="var(--accent)" label="P"/>
+ </Plane>)
+ const figure=<div className="s53-figure">{drawing}<p className="s53-rule">{type===0?'y = '+g+'x + 1':expr} · f({x}) ≈ {f(y)} · slope ≈ {f(rate)}</p>
+ <NumberLine label="Input x" value={x} min={-2} max={2} set={set}/>
+ {type===0&&<Edit label="Multiplier g" min={-2} max={2} value={g} change={v=>{gain(v);inspect(1)}}/>}</div>
+ if(scope&&stage!==1)return <GuideScreens data={{figure,
   title:'Height or rate of change?',intro:'Height tells you where you are. Slope tells you how fast the height changes when you move right.',
-  why:'A tank can be nearly full while its level is falling. The level and its rate answer different questions.',
+  why:type===0?'The curve and tangent overlap. Each step right changes y by '+g+'. The line crosses the y-axis at 1.':'The horizontal position is the input. Read the teal curve’s height vertically and the amber tangent’s tilt for its rate of change.',
   entries:[['Rule',expr],['Input',x],['Height',f(y)],['Secant slope',f(sec)],['Local slope',f(rate)]],
   values:[x,x+h].flatMap(z=>['x = '+f(z),'y = '+f(fn(z))]),columns:2,
   board:<><div className="vm-equation">{['Height','Slope'].map((s,i)=><button key={i} aria-pressed={term===i} onClick={()=>inspect(i)}>{s}</button>)}</div>
-  <h2>{term?'f′':'f'}({x}) ≈ {f(term?rate:y)}</h2><p>Rule · {expr}</p><p>Neighbor ({f(x+h)}, {f(fn(x+h))})</p></>,
-  steps:['At x = '+x+', '+expr+' gives '+f(y)+'.','Move by '+h+'. The height becomes '+f(fn(x+h))+'.',
+  <h2>{term===2?'Average slope ≈ '+f(sec):<> {term?'f′':'f'}({x}) ≈ {f(term?rate:y)}</>}</h2><p>Neighbor ({f(x+h)}, {f(fn(x+h))})</p></>,
+  steps:[type===0?'f('+x+') = '+g+' × ('+x+') + 1 = '+f(y):'At x = '+x+', '+expr+' gives '+f(y)+'.','Move by '+h+'. The height becomes '+f(fn(x+h))+'.',
    'Average slope ≈ ('+f(fn(x+h))+' − '+f(y)+') / '+h+' ≈ '+f(sec),
    'As the step approaches zero, the derivative is '+['g','2 × '+x,'ln(2) × '+f(y)][type]+' ≈ '+f(rate)+'.'],
   impact:'Changing the step changes the neighboring point. It leaves the tangent at x fixed.',
@@ -103,19 +118,13 @@ export function Curve({initial=1}:{initial?:number}){
  <Options label="Rule" items={functions} current={type} onPick={i=>{model(i);predict(-1)}}/>
  <p>Drag the dot along the teal curve. Does the amber tangent keep the same tilt?</p>
  <div className="vm-split"><div>
- <Plane name="Function with tangent and two nearby measurements" pick={set}>
- <polyline fill="none" stroke="var(--accent)" strokeWidth={term===0?4:2} points={graph(fn)}/>
- <polyline fill="none" stroke="var(--gold)" strokeWidth={term===1?4:2} strokeDasharray={type===0?'8 6':undefined} points={graph(z=>y+rate*(z-x))}/>
- {term===2&&<polyline fill="none" stroke="currentColor" strokeWidth="4" points={poly([[x,y],[x+h,fn(x+h)]])}/>}
- <polyline fill="none" stroke="currentColor" strokeWidth="2" strokeDasharray="4 3" points={poly([[x,y],[x+h,y],[x+h,fn(x+h)],[x,y]])}/>
- <Marker at={[x+h,fn(x+h)]} color="currentColor" label="Q"/>
- <Marker at={[x,y]} color="var(--accent)" label="P"/>
- </Plane>
+ {drawing}
  <NumberLine label="Input x" value={x} min={-2} max={2} set={set}/>
  <Options label="Step length" items={['h = 0.5','h = 0.1','h = 0.01']} current={[.5,.1,.01].indexOf(h)} onPick={i=>{span([.5,.1,.01][i]);inspect(2)}}/>
  </div><div className="vm-side">
  <h3>From a step to a slope</h3>
- <p>A variable is a name for a value that can change. A function is a rule that gives one output for each allowed input. Operators tell us what to do with those values.</p>
+ <div className="vm-result s53-rule" aria-live="polite">{type===0?<><b>y = {g}x + 1</b> · y = {g} × ({x}) + 1 = {f(y)}</>:<>f(x) = {expr} · f({x}) ≈ {f(y)}</>}</div>
+ <p>{type===0?'Each step right changes y by '+g+'. The intercept stays at (0, 1). A fixed fee of 1 plus a rate per unit follows this rule.':'Read x across and y up. The tangent at P has slope '+f(rate)+'. Q is '+h+' input units to its right.'}</p>
  {type===0&&<Edit label="Multiplier g" min={-2} max={2} value={g} change={v=>{gain(v);inspect(1)}}/>}
  <ChangeNote value={old&&curveChange(old,inputs)}/>
  <Options label="Inspect curve" items={['Height f(x)','Slope f′(x)','Step P to Q']} current={term} onPick={inspect}/>
@@ -124,7 +133,7 @@ export function Curve({initial=1}:{initial?:number}){
  </Lens>
  <div className="compare-math"><div><strong>At x = {x}</strong>Height {f(y)} · slope {f(rate)}</div>
  <div><strong>At x = {-x}</strong>Height {f(fn(-x))} · slope {f(curvePoint({...inputs,x:-x}).rate)}</div></div>
- <div className="vm-result">f(x) = {expr} · f({x}) = {f(y)}</div>
+
  <p>{['Multiply by g, then add the fixed starting value 1. Every step of one input unit adds g to the output.','Squaring means multiplying the input by itself. Opposite inputs give equal heights but opposite slopes.','Each extra input unit doubles the output. The base-two logarithm reverses this rule. log₂('+f(y)+') ≈ '+x+'. A positive output is required.'][type]}</p>
  <p>From P to Q, divide the rise by the horizontal step h. The average slope is ({f(fn(x+h))} − {f(y)}) / {h} ≈ {f(sec)}.</p>
  <p>Shrink h toward zero. The limiting slope is the derivative, the local change in output per unit of input.</p>
