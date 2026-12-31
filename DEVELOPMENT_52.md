@@ -20,3 +20,7 @@ The clean starting revision is c1d6702. Keep the existing visual51 keys, includi
 
 ### A · tutoring checkpoint
 Added evidence on visual51 records, transparent due dates, six practice filters and guided pauses. The 5.1 bank and IDs stay unchanged. Build, nine original challenge tests, pathway-test.mjs and the two-context WebKit adaptive_browser_test.py passed. The browser caught a missing accessible name on the path selector, now fixed. Additional guided-pause API regression added for the next run. Next register and check the transfer sets.
+
+
+### B–C · transfer checkpoint
+Moved the question primitives to challenge_types.py. transfer_bank.py adds 39 foundation tasks and 27 probability through energy tasks. All 120 first settings completed in touch WebKit at 390 px including the native comparisons. Server tests passed all three settings for each problem. Some settings only rotate choices or retain a fixed example. Added extra NumPy and exhaustive construction checks. Next build the common model studio, maintaining a strict boundary between probability tables, factor weights and circuits.

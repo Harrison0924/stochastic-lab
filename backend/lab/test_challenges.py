@@ -250,3 +250,26 @@ class GuidedPause(TestCase):
         again=send("again",4).json()
         self.assertFalse(again["coached"])
         self.assertEqual(again["coachedTotal"],1)
+
+
+class TransferMath(SimpleTestCase):
+    def test_new_constructions(self):
+        for v in range(3):
+            for name,slot,condition in [
+                ("vectors",2,lambda a:min(a)>0 and np.dot([2,1],a)==4+v),
+                ("reverse",0,lambda a:max(a)==4 and sum(a)==6+v),
+                ("weights",1,lambda a:a[0]*a[2]>0 and sum(a)==4+2*v and np.dot([0,1,2],a)==sum(a)),
+                ("spread",1,lambda a:a[0]<a[1] and np.mean(a)==3+v and np.var(a)==4),
+                ("products",2,lambda a:np.array_equal(np.matmul([[1,1],[2,1]],a),[3+v,4+v])),
+            ]:
+                q=deck(name,v)[slot]
+                for a in product(range(q.board["min"],q.board["max"]+1),repeat=len(q.solution)):
+                    self.assertEqual(not q.check(list(a)),condition(a),(name,v,a))
+            a=np.arange(6).reshape(2,3)
+            self.assertEqual(chosen(deck('index',v)[2]),[a.T[[1,2,0][v],1]])
+            self.assertEqual(chosen(deck('calibrate',v)[1]),np.flatnonzero((a+[[2],[-1]]+[0,1,-2])==a).tolist())
+            correction=np.zeros((2,1,3))
+            correction[1,0,1]=1
+            self.assertEqual(chosen(deck("expand",v)[2]),np.flatnonzero(np.broadcast_to(correction,(2,2,3))).tolist())
+            self.assertEqual(chosen(deck('gradients',v)[2]),[i for i,r in enumerate([0,.25,.5,1,1.5,2]) if (2-4*r)**2<4])
+            self.assertTrue(np.array_equal(np.array([1,3,2,4]).reshape(2,2).sum(1),deck("potentials",v)[1].solution))

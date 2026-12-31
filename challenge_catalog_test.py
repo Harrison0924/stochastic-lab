@@ -49,7 +49,7 @@ with sync_playwright() as pw:
     expect(stage).to_be_visible()
     assert "chains" not in p.url
     count=0
-    for key in DECKS:
+    for key in [k for k in DECKS if k!="capstone"]+["capstone"]:
         p.goto(url+"#/challenge?set="+key)
         questions=deck(key,0)
         for i,q in enumerate(questions):
