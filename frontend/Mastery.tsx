@@ -36,7 +36,7 @@ export function CheckCase({unit,status,proof,remember}:{unit:Chapter,status:stri
  }
  return <section className="independent">
  <h3>Independent practice · {status}</h3>
- <p>Make a prediction and justify it. Each case requires both parts. After you check an answer, the next attempt uses different numbers.</p>
+ <p>Enter a whole number and pick the reason that explains it. Each new try uses different numbers.</p>
  <div className="vm-play">{[0,1].map(k=><button key={k} aria-pressed={!!q&&k===part} disabled={busy} onClick={()=>open(k)}>{'Case '+(k+1)}{passed(k)?' · solved':''}</button>)}</div>
  {q&&<fieldset key={q.attempt+'-'+part} disabled={busy||!!result}>
  <legend>{q.prompt}</legend>

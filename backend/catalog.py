@@ -56,10 +56,15 @@ transfer = {**tutor_rows("transfer"), **tutor_rows("transfer_more")}
 stories = tutor_rows("stories")
 practice = tutor_rows("practice")
 reading = tutor_rows("reading")
+guidance = tutor_rows("guidance")
 for key, row in {**lessons, **archive}.items():
-    row["transfer"] = transfer[key]
+    *exercises, first_hint, next_hint = transfer[key]
+    row["transfer"] = exercises
+    row["transferHints"] = [first_hint, next_hint]
     concept, example, hint, takeaway = stories[key]
     question, answer, solution = practice[key]
     row["reading"], row["task"] = reading[key]
+    row["question"], row["codeGuide"], rule, start = guidance[key]
+    row["hints"] = [hint, rule, start]
     row.update(concept=concept, example=example, takeaway=takeaway, solution=solution)
     row["text"] = [*row["text"][:3], question, hint, float(answer), row["text"][6]]

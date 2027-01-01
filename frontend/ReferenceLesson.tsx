@@ -181,13 +181,13 @@ export function Lesson({immersive=false,id,spec,torx,flags,update,saved,refresh,
  {board||<>
  {needsRun&&<>{busy&&<aside role="status">Computing · {spec.engineName}</aside>}{error&&<aside role="alert">{error}</aside>}
  {dirty&&!busy&&<aside>Inputs changed. Run the experiment in Visualize to update the calculation.</aside>}</>}
- {stage===0&&<div className="s53-center s53-two"><div><small>Guiding question</small><h2>{goal}</h2><p>{spec.concept}</p>
+ {stage===0&&<div className="s53-center s53-two"><div><small>Guiding question</small><h2>{spec.question||goal}</h2><p>{spec.concept}</p>
  <details><summary>Explain another way</summary><p>{analogies[id]||spec.reading}</p></details></div>
  <div>{introFigure&&currentChart}<details open={!introFigure}><summary>Worked example · separate inputs</summary><p>{spec.example}</p></details><p className="s53-note">{spec.takeaway}</p></div></div>}
  {stage===1&&<div className="s53-experiment"><div>
- {currentChart}</div>{controls}</div>}
+ {currentChart}<p className="s53-note"><strong>Try it　</strong>{spec.task}</p></div>{controls}</div>}
  {stage===2&&(live?<div className="s53-two"><section><InteractiveEquation id={id} spec={spec} c={c} r={r} onSelect={(key,control,related=[])=>{if(key)highlight({key,control,related})}}/>
- <Walk steps={spec.new?trace(id,c,r):notation(id,c,r).steps}/><p>{spec.reading}</p><details><summary>Python · {r.backend}</summary><pre>{r.code}</pre></details></section><section>{currentChart}</section></div>:!busy&&<Link to={'/'+id+'?stage=visualize'}>Check inputs in Visualize</Link>)}
+ <Walk steps={spec.new?trace(id,c,r):notation(id,c,r).steps}/><p>{spec.reading}</p><details><summary>Python · {r.backend}</summary><p>{spec.codeGuide}</p><pre>{r.code}</pre></details></section><section>{currentChart}</section></div>:!busy&&<Link to={'/'+id+'?stage=visualize'}>Check inputs in Visualize</Link>)}
  {stage===3&&<div className="s53-experiment"><div>{live&&<>{comparison}<div className="s53-columns">{old?.charts[idx]&&<div><strong>A · pinned</strong><PlotView p={old.charts[idx]} r={old} index={idx} active=""/></div>}<div style={old?{}:{gridColumn:'1 / -1'}}><strong>B · current</strong>{currentChart}</div></div></>}</div>{controls}</div>}
  {stage===4&&<div className="s53-center"><Practice spec={spec} id={id}/><LabEntry id={id}/></div>}
  </>}
@@ -212,7 +212,7 @@ export function Lesson({immersive=false,id,spec,torx,flags,update,saved,refresh,
  <ArrayBench initial={id==='arrays'?0:1}/>
  <h2>Native JAX · another example</h2>
  <p>{id==='broadcast'?'This store example starts at zero and uses three rows and two columns. The two controls below belong to this table. Compare the row sums with the sensor exercise.':'Here the list starts at zero. Inspect a replacement while retaining the original array.'}</p></>}
- <p className="lead">{spec.concept}</p><Study chart={currentChart} spec={spec} id={id} c={c} r={dirty?null:r}/>
+ <h2>{spec.question}</h2><p className="lead">{spec.concept}</p><Study chart={currentChart} spec={spec} id={id} c={c} r={dirty?null:r}/>
  {['space','atmosphere'].includes(id)&&<aside>Synthetic observations only · No validated forecasts or safety guidance.</aside>}
  <div className="layout"><article>
  <section className="lesson"><h3>Worked example</h3><p>{spec.example}</p>
@@ -232,7 +232,7 @@ export function Lesson({immersive=false,id,spec,torx,flags,update,saved,refresh,
  {id==='gates_lab'&&<Circuit key={JSON.stringify(r.config)} r={r}/>}{spec.new&&<AcademyVisual r={r}/>}<Diagram r={r} active={focus.key}/><div className={(old?'paired ':'')+(focus.control||focus.related.length?'linked-plots':'')}>{old&&<div><h3>A</h3><Results r={old}/></div>}<div>{old&&<h3>B</h3>}<Results r={r} active={focus.key}/></div></div>
  {comparison}<button onClick={()=>download(r)}>JSON</button><button onClick={()=>download(r,true)}>CSV</button>
  {old&&<details><summary>Pinned run</summary><p>{JSON.stringify(old.config)}</p></details>}
- <details><summary>Python · reproduce this run</summary><button onClick={()=>navigator.clipboard.writeText(r.code).then(()=>copy(true))}>{copied?'Copied':'Copy Python'}</button><pre>{r.code.split(/(#.*|\b(?:def|return|for|if|else|from|import|in|try|except)\b)/g).map((x,i)=>i%2?<em key={i}>{x}</em>:x)}</pre></details></>}
+ <details><summary>Python · reproduce this run</summary><p>{spec.codeGuide}</p><button onClick={()=>navigator.clipboard.writeText(r.code).then(()=>copy(true))}>{copied?'Copied':'Copy Python'}</button><pre>{r.code.split(/(#.*|\b(?:def|return|for|if|else|from|import|in|try|except)\b)/g).map((x,i)=>i%2?<em key={i}>{x}</em>:x)}</pre></details></>}
  <div id="apply"/><Link to="/">Return to applied learning &rarr;</Link><details><summary>Optional foundational exercises</summary><Practice spec={spec} id={id}/><MorePractice spec={spec}/></details><section><h3>Recap</h3>{spec.takeaway}<details><summary>References</summary><p>{Object.entries(spec.refs||{}).map(([name,url])=><a key={name} href={String(url)}>{name} · </a>)}</p></details>
  {id==='space'&&<a href="#/atmosphere">Back to the atmospheric capstone</a>}
 

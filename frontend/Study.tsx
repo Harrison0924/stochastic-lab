@@ -41,8 +41,8 @@ export function MorePractice({spec}:any){
  const [open,toggle]=useState(false)
  const [q,a,s,t,b,h]=spec.transfer
  return <details onToggle={e=>toggle(e.currentTarget.open)}><summary>Apply · two more challenges</summary>
- {open&&[[q,a,s,spec.reading],[t,b,h,s]].map(([question,answer,solution,hint],i)=><Practice key={i} spec={{text:[,,,question,hint,Number(answer.replace('−','-'))],solution}}/>)}
- <h3>Watch for this distinction</h3>{s} {spec.takeaway}</details>
+ {open&&[[q,a,s,spec.transferHints[0]],[t,b,h,spec.transferHints[1]]].map(([question,answer,solution,hint],i)=><Practice key={i} spec={{part:i+1,text:[,,,question,hint,Number(answer.replace('−','-'))],solution}}/>)}
+ <h3>What to remember</h3>{spec.takeaway}</details>
 }
 export const presets={
  gaussian:['Same center, different spread','noise',0.2,1],

@@ -16,14 +16,17 @@ const pitfalls={
 }
 export function Practice({spec,id}:any){
  const [, , ,question,hint,answer]=spec.text
- const [input,edit]=useDraft('practice.input','')
- const [attempts,count]=useDraft('practice.attempts',0)
- const [status,set]=useDraft('practice.status','')
+ const key=spec.part?'transfer.'+spec.part:'practice'
+ const [input,edit]=useDraft(key+'.input','')
+ const [attempts,count]=useDraft(key+'.attempts',0)
+ const [status,set]=useDraft(key+'.status','')
+ const [level,help]=useDraft(key+'.help',1)
  const correct=status==='correct'
  return <section className="practice">
   <h3>Check your understanding</h3>
-  <small>Predict before checking · separate practice problem</small>
+  <small>Predict before checking · use the numbers in this question</small>
   <p>{question}</p>
+  <small>Enter a number. For a probability, use a decimal between 0 and 1. If needed, round to three decimal places.</small>
   <form onSubmit={e=>{
     e.preventDefault()
     const value=Number(input.trim().replace('−','-'))
@@ -35,11 +38,15 @@ export function Practice({spec,id}:any){
    <button>Check</button>
   </form>
   <div role="status">
-   {status==='invalid'&&'Enter a number. Use a decimal for a fraction.'}
+   {status==='invalid'&&'Use digits and a decimal point. For example, enter 0.25 for one quarter.'}
    {correct&&<p>Correct. {spec.solution}</p>}
-   {['low','high'].includes(status)&&<p>That is too {status}. {pitfalls[id]} {hint} Try again.</p>}
+   {['low','high'].includes(status)&&<>
+    <p>Your result is too {status}. {hint} {attempts>1&&pitfalls[id]}</p>
+    {spec.hints?.slice(1,level).map((line:string)=><p key={line}>{line}</p>)}
+    {spec.hints?.length>level&&<button onClick={()=>help(n=>n+1)}>{level===1?'Show the rule':'Start the calculation'}</button>}
+   </>}
   </div>
-  {attempts>0&&!correct&&<details><summary>Show the full solution</summary>{spec.solution}</details>}
+  {attempts>0&&!correct&&<details><summary>Show the full solution</summary><p>{spec.solution}</p></details>}
  </section>
 }
 
