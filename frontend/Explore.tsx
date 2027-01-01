@@ -1,3 +1,4 @@
+import {useElementary} from './Elementary'
 import {useState} from 'react'
 import {Link,useLocation} from 'react-router-dom'
 import {ArrayBench} from './ArrayBench'
@@ -109,6 +110,7 @@ const modes=[['Objects and operations','Rearrange four axes'],['Map a point','Mu
 export default function Explore(){
  const t=Math.max(0,tools.indexOf(new URLSearchParams(useLocation().search).get('tool')||'arrays'))
  const [tabs,set]=useState(tools.map(()=>0)),j=tabs[t]
+ useElementary([['arrays','arrays'],['transform','matrices','vectors','transform'],['tangent','direction'],['distributions','uniform'],['network'],['simulation'],['autodiff']][t][j])
  const panel=[
  [<ArrayBench/>,<Rearrange/>],[<MatrixLab/>,<ProductsBench/>,<ProductsBench dot/>,<Transform/>],
  [<Curve/>,<GradientBench/>],[<DistributionBench/>,<DistributionBench density/>],[<NetworkBench/>],[<Sampling/>],[<GradientBench initial={2}/>]

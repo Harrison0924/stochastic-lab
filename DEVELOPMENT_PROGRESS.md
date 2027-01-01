@@ -1,5 +1,19 @@
 # Development progress · Stochastic Lab
 
+## 5.4 · elementary explanation preview
+
+The lesson header, prerequisite dialogs, model studio and challenge screen offer **Explain it like I'm 7**. Each topic starts with an everyday situation. Change a small example and switch between Simple, Beginner, Worked, Math and Code. The Python snippets are for reading. No learner code goes to the server. Return to work or Escape dismisses the dialog.
+
+Try the [marble boxes](docs/elementary/boxes.png) after changing b[1] from 20 to 25. Compare the separate example with the live result of 27. In [Bayes](docs/elementary/bell.png), keep only the four bell days. The two filled circles give 50% in the toy example. The station still uses its own evidence and reports 66.67% at the defaults. In [factor graphs](docs/elementary/tickets.png), double the weight of pairs starting with 1 and count 8 of 12 tickets.
+
+The 27 example families cover routes by related ideas. Some are prerequisites for a more advanced lesson. The array workbench and chapter warning model pass live context. Other models generally use fixed examples. A challenge records assistance through the existing coached flag before opening help. The example receives no question data, solution or learner answer. A learner can try the existing smaller problem after repeated errors and start another version from results. This does not implement a new personalized recommendation algorithm. Chapter transfer and informal reference practice retain their existing progress rules.
+
+Local validation included 70 Django tests, production TypeScript and Vite build, adaptive and screen regression scripts, and a WebKit journey covering a live array edit, levels, warning, factor weights and challenge state. The elementary script checked mapping for 69 lesson IDs and 12 chapters and ran 27 authored snippets. Route coverage does not establish comprehension. The next review should check each specialized topic and assessment for the best matching example and possible clues, add more live contexts and test with a learner on physical iPad and VoiceOver.
+
+## Deployment tooling
+
+Windows publication and Ubuntu release scripts are documented in [the operator guide](DEPLOYMENT_GUIDE.md). Use the reviewed 5.3 pin to keep the 5.4 preview separate. Local checks covered clean and dirty PowerShell previews, .env and wrong-branch rejection, Bash parsing, a disposable SQLite snapshot and valid and missing bundles. No push, live rollout or Ubuntu service rehearsal was performed. Test locking, service privileges, dependency versions, migration handling and recovery on a private Ubuntu staging copy before live use. Dependency drift needs operator review. No schema or package changes are required by the preview.
+
 ## 5.3 · plain-language learning and feedback
 
 Revised the opening questions, examples or actions across twelve chapters, 69 reference lessons, 36 lab guides and nine station or clinic briefs. Rewrote 372 practice prompts across the challenge, independent case, transfer and reference banks. The separate adaptive drills now name a concrete step to try. The reference tutor recognizes common intermediate answers in 35 lessons and lets the learner ask for the rule, a starting calculation or a full solution. See the [audit, screenshots and limits](docs/INSTRUCTIONAL_AUDIT.md) and [authoring guide](docs/INSTRUCTIONAL_STYLE_GUIDE.md).

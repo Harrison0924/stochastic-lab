@@ -1,3 +1,4 @@
+import {Elementary} from './Elementary'
 import {useEffect,useState,useRef} from 'react'
 import {Link,useLocation} from 'react-router-dom'
 import {api} from './client'
@@ -66,13 +67,14 @@ function Session({book,deck,queue,update}:{book:Catalog,deck?:SetInfo,queue:Entr
   show(next);update(next,{set:current.set,slot:current.slot})
   if(!keep){set(next.answer||next.board.initial);remember([])}
  }
- async function act(action:'coach'|'again'|'check'|'hint',revision=q.revision){
+ async function act(action:'explain'|'coach'|'again'|'check'|'hint',revision=q.revision){
   wait(true);warn('')
   try{
    const value:Problem=await api('challenges',{set:current.set,slot:current.slot,revision,action,answer:action==='check'?a:null})
    apply(value,action!=='again')
    if(action==='coach')coach(true)
-  }catch(e){warn(String(e))}
+   return true
+  }catch(e){warn(String(e));return false}
   finally{wait(false)}
  }
  useEffect(()=>{
@@ -110,6 +112,7 @@ function Session({book,deck,queue,update}:{book:Catalog,deck?:SetInfo,queue:Entr
  {!q.solved&&<div className="cq-row cq-actions"><div>
  <button disabled={busy||!past.length} onClick={()=>{set(past.at(-1));remember(past.slice(0,-1))}}>Undo</button>
  <button disabled={busy||same(a,q.board.initial)} onClick={()=>edit(q.board.initial)}>Reset</button>
+ {q.tries>=2&&!q.coached&&<small>Start with a simpler example.</small>}<Elementary topic={['reduce','reverse','summaries'].includes(info.id)?'reduce':info.lesson} disabled={busy} assist={async()=>q.coached||!!(await act('explain'))}/><small>Counts as help</small>
  {q.hints<4&&<button disabled={busy} onClick={()=>act('hint')}>{q.hints===3?'Show worked solution':'Hint '+(q.hints+1)+'/3'}</button>}
  </div><button className="cq-main" disabled={busy||!ready||checked} onClick={()=>act('check')}>Check answer</button></div>}
  {!q.solved&&(q.tries>=2||q.hints>=2)&&<p><button disabled={busy} onClick={()=>q.coached?coach(true):act('coach')}>Try a smaller problem</button> · This counts as help. Your work will be here when you return.</p>}

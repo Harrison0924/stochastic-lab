@@ -1,3 +1,4 @@
+import {useElementary} from './Elementary'
 import {ReadingPlot,successPlot} from './ReadingPlot'
 import {chapters} from './curriculum'
 import {standing} from './Mastery'
@@ -157,6 +158,7 @@ export default function Station({api,sandbox}){
  const [plans,store]=useState<Plan[]>([]),[revision,version]=useState(-1)
  const [savedAlternate,archive]=useState<Plan[]>([])
  const [fork,branch]=useState<Plan[]>(),[i,open]=useState(0),[busy,lock]=useState(false)
+ useElementary(['vectors','distributions','bayes','markov','mc','chains','compute','decisions','capstone'][i])
  const [error,fail]=useState(''),[done,finish]=useState(false)
  useEffect(()=>{api('station').then(x=>{archive(x.alternate||[]);store(x.plans);version(x.revision);const targeted=Number.isInteger(requested)&&requested>=0&&requested<=8
  open(Math.min(targeted?requested:8,x.plans.length));finish(targeted?requested<x.plans.length:x.plans.length===9)

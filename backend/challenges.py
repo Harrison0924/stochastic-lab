@@ -71,7 +71,7 @@ def challenges(request):
     if not reading:
         require(set(body) == {"set","slot","revision","action","answer"})
         action, a, rev = body["action"],body["answer"],body["revision"]
-        require(type(rev) is int and action in ("check","hint","again","coach"))
+        require(type(rev) is int and action in ("check","hint","again","coach","explain"))
         if rev != d["revision"]:
             return conflict
         if action=="again":
@@ -81,8 +81,8 @@ def challenges(request):
             q = deck(key,d["round"] % VARIANTS)[slot]
         else:
             require(not d["solved"])
-            if action=="coach":
-                require(a is None and not d.get("coached") and (d["tries"]>=2 or d["hints"]>=2))
+            if action in ("coach","explain"):
+                require(a is None and not d.get("coached") and (action=="explain" or d["tries"]>=2 or d["hints"]>=2))
                 d["coached"]=True
                 d["coachedTotal"]=d.get("coachedTotal",0)+1
             elif action=="hint":

@@ -1,3 +1,4 @@
+import {Elementary} from './Elementary'
 import {Dashboard} from './Dashboard'
 import {createContext,useContext,useEffect,useRef,useState,type ReactNode} from 'react'
 import {Link,useLocation} from 'react-router-dom'
@@ -151,6 +152,7 @@ export function Navigation({immersive=false,data,id,progress,theme,children,defi
    <button ref={menu} aria-label="Toggle curriculum" aria-controls="curriculum" aria-expanded={mobile?opened:!hidden} onClick={()=>mobile?open():collapse(!hidden)}>☰</button>
    <strong><Link to="/" aria-label="Learning dashboard"><span>∿</span>Stochastic Lab</Link></strong>
    {!immersive&&<button aria-pressed={focus} onClick={()=>{concentrate(!focus);collapse(!focus)}}>{focus?'Exit focus':'Focus'}</button>}
+   <Elementary topic={new URLSearchParams(route.search).get("chapter")||id}/>
    <button onClick={()=>glossary.current?.showModal()}>Glossary</button>
    <button aria-label="Dark mode" aria-pressed={!!progress.dark} onClick={theme}>{progress.dark?'☀':'☾'}</button>
   </header>

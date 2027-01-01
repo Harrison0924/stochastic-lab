@@ -1,3 +1,4 @@
+import {Elementary} from './Elementary'
 import {ReactNode,useRef,useState} from 'react'
 import {tensor,indices,coords,shapeText} from './arrayModel'
 import {Grid,Edit,Options,slot,fmtCell as f} from './VisualMath'
@@ -50,7 +51,7 @@ export function Help({start}:{start:Concept}){
  {term&&<><div className="lens-head"><select aria-label="Explore another term" value={term} onChange={e=>choose(e.target.value as Concept)}>
  {concepts.map(x=><option key={x}>{x}</option>)}</select><button onClick={()=>ref.current.close()}>Return to work</button></div>
  <div className="lens-body vm" key={term}><small>Independent example · your inputs stay in place</small>
- <h2>{term}</h2><p>{dictionary[term][0]}</p>
+ <Elementary topic={term}/><h2>{term}</h2><p>{dictionary[term][0]}</p>
  <Mini term={term}/><p className="lens-use">{dictionary[term][1]}</p></div></>}
  </dialog></>
 }

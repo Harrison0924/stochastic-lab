@@ -1,3 +1,4 @@
+import {useElementary} from './Elementary'
 import {Frame,useStage,useDraft,useReading} from './Screen'
 import {computing} from './Computing'
 import {practice} from './PracticePath'
@@ -79,6 +80,7 @@ export default function Learn({api,data,immersive=false}){
  return ()=>{live=false;window.removeEventListener('focus',load)}
  },[])
  const unit=chapters.find(u=>u.id===(target||resume))||chapters[0]
+ useElementary(unit.id)
  const Exercise={...core,...practice,...computing}[unit.id]
  const index=chapters.indexOf(unit),next=chapters[index+1]
  const has=(u:Chapter,event:Event)=>history.includes(u.id+'/'+event)

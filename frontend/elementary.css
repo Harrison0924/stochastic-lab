@@ -1,0 +1,24 @@
+.tiny-open, .tiny-dialog button,.tiny-dialog select{min-height:44px}
+header .tiny-open{font-size:14px;line-height:1.2;white-space:normal}
+.tiny-dialog[open]{display:block;position:fixed;inset:0;margin:auto;width:min(540px,94vw);max-height:90dvh;overflow:auto;padding:18px;background:var(--paper);color:var(--text);border:1px solid var(--line);border-radius:18px;line-height:1.5;text-align:left;overscroll-behavior:contain}
+.tiny-dialog::backdrop{background:#06151bc4}
+.tiny-dialog select{width:100%;max-width:100%;margin-top:8px}
+.tiny-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.tiny-dialog p,.tiny-dialog h2{margin:10px 0;overflow-wrap:anywhere}
+.tiny-dialog button{margin:2px;padding:6px 10px}
+.tiny-dialog [aria-pressed=true],.tiny-dialog [data-on=true]{background:var(--accent);color:var(--paper)}
+.tiny-demo:not(:empty),.tiny-live{padding:12px;background:var(--wash);border-radius:10px}
+.tiny-demo{text-align:center;font-variant-numeric:tabular-nums}
+.tiny-demo table{width:100%;table-layout:fixed;white-space:normal}
+.tiny-demo td{white-space:normal;padding:6px 1px;text-align:center}
+.tiny-strip{display:flex;justify-content:center;gap:5px;margin:12px auto}
+.tiny-strip i{width:8%;max-width:28px;aspect-ratio:1;border:2px solid var(--accent);border-radius:100%}
+.tiny-dialog output{display:block;padding-top:8px}
+.tiny-dialog pre{white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:650px){header .tiny-open{max-width:90px;padding:2px}header:has(.tiny-open){flex-wrap:nowrap;gap:2px}header:has(.tiny-open)>strong{display:none}}
+@media(max-width:365px){header .tiny-open{font-size:13px;max-width:74px}header:has(.tiny-open)>button{padding-inline:2px}}
+
+header .tiny-dialog button,header .tiny-dialog button:first-child,header .tiny-dialog button:last-child{font-size:14px;padding:6px 9px;white-space:normal}
+header .tiny-dialog strong{display:inline;font-size:16px}
+.tiny-dialog .tiny-top{position:sticky;top:0;background:var(--paper);z-index:2}
+.tiny-dialog .tiny-demo button{font-size:14px}

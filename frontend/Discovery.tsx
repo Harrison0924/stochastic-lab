@@ -1,3 +1,4 @@
+import {useElementary} from './Elementary'
 import {ReadingPlot,successPlot} from './ReadingPlot'
 import {useDraft,useReading} from './Screen'
 import {useState} from 'react'
@@ -49,6 +50,7 @@ function Bayes({complete}:ExerciseProps){
  const p=twice?posterior:.2
  const a=update(p,hit,falseAlarm)
  const prev=usePrior({p,hit,falseAlarm,posterior:a.p})
+ useElementary('inference','Before the reading '+pct(p)+'. Of all days, '+pct(a.storm)+' have storms and warnings and '+pct(a.calm)+' have calm weather and warnings. Divide the storm part by both parts together. The updated chance is '+pct(a.p)+'.')
  const direction=hit>falseAlarm?0:hit===falseAlarm?1:2
  const exposure=50*a.p
  const reason=focus<0?'Inspect either branch of the warning population.':

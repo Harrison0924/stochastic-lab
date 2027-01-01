@@ -1,3 +1,4 @@
+import {Elementary} from './Elementary'
 import {useEffect,useMemo,useState} from 'react'
 import {Link} from 'react-router-dom'
 import {api} from './client'
@@ -350,7 +351,7 @@ export default function ModelStudio(){
  <p role="status">{status}</p>
  {saved.map(s=><button key={s.title} disabled={saving} onClick={()=>open(s.model,s.title)}>Open {s.title}{s.parent&&' · from '+s.parent}</button>)}
  </details>
- <div className="ms-header"><b>{m.kind==='circuit'?'Switches · seeded trials':'Discrete variables · exact enumeration'}</b>
+ <div className="ms-header"><Elementary topic={m.kind==='bayes'?'network':m.kind}/><b>{m.kind==='circuit'?'Switches · seeded trials':'Discrete variables · exact enumeration'}</b>
  <button onClick={()=>change({...m,seed:(m.seed+1)%1000000},'Only the seed changed. A different pseudorandom sequence leaves exact probabilities fixed.')}>New seed · {m.seed}</button></div>
  {why&&<div role="status" className="ms-change">{why}{undo&&<small>Before · {keyResult(undo)}<br/>Now · {keyResult(m)}</small>}</div>}
  {m.kind==='circuit'?<CircuitLab key={epoch} m={m} change={change} compare={other?.model}/>:<Network key={epoch} m={m} change={change} compare={other?.model}/>}

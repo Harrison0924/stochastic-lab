@@ -1,3 +1,4 @@
+import {Elementary} from './Elementary'
 import {useState} from 'react'
 
 type Drill=[string,string[],number[],string,string]
@@ -48,7 +49,7 @@ export function Repair({skill,task,reason,finish}:{skill:string,task:string,reas
  const [prompt,labels,answer,hint,why]=steps[k]
  const ok=answer.length===picked.length&&answer.every(i=>picked.includes(i))
  return <section className="cq-repair"><small>Guided pause · {k+1} / {steps.length}</small>
- <p>Let’s check {reason||'a simpler example'}. Your original board is waiting.</p><h2>{prompt}</h2>
+ <p>Let’s check {reason||'a simpler example'}. Your original board is waiting.</p><Elementary topic={task.split('-')[0]}/><h2>{prompt}</h2>
  <div className="cq-cells" style={{gridTemplateColumns:'repeat('+(labels.length===6?3:2)+',1fr)'}}>
  {labels.map((s,i)=><button key={i} aria-pressed={picked.includes(i)} onClick={()=>{check(false);pick(picked.includes(i)?picked.filter(j=>j!==i):[...picked,i])}}>{s}</button>)}</div>
  {checked&&<p role="status">{ok?why:hint}</p>}

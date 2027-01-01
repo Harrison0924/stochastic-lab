@@ -255,6 +255,20 @@ class GuidedPause(TestCase):
             self.assertTrue(q.valid(a) and q.check(a))
             self.assertEqual(pattern(key,slot,q,a),code)
 
+    def test_elementary_assistance(self):
+        def send(action,rev,answer=None):
+            return self.client.post("/api/v1/challenges",dict(set="conditioning",slot=0,answer=answer,
+                                    action=action,revision=rev),content_type="application/json")
+        first=send("explain",0).json()
+        self.assertTrue(first["coached"])
+        self.assertEqual(first["tries"],0)
+        self.assertEqual(send("explain",0).status_code,409)
+        self.assertEqual(send("explain",1).status_code,400)
+        result=send("check",1,deck("conditioning",0)[0].solution).json()
+        self.assertTrue(result["assisted"])
+        self.assertFalse(result["independent"])
+        self.assertEqual(result["clean"],0)
+
     def test_revision_and_help(self):
         def send(action,rev,a=None):
             return self.client.post("/api/v1/challenges",dict(set="conditioning",slot=0,answer=a,

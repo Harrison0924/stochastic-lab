@@ -26,12 +26,12 @@ if check("Frontend",["npm.cmd" if os.name=="nt" else "npm","run","build"],"front
     optional("playwright","Browser","browser_test.py")
     if "--preview" in sys.argv:
         os.environ["PYTHON"]=sys.executable
-        for name in ("array","curriculum","station","equipment","trials","forecast","pathway","studio","instruction"):
+        for name in ("array","curriculum","station","equipment","trials","forecast","pathway","studio","instruction","elementary"):
             check(name,["node",name+"-test.mjs"],"frontend")
         for script in ("release_test","hosted_preview_test","academy_test","preview_review","journey_browser_test",
                        "equipment_browser_test","station_browser_test","mastery_browser_test",
                        "challenge_browser_test","challenge_catalog_test","adaptive_browser_test","transfer_browser_test","studio_browser_test",
-                       "foundations_browser_test","reference_feedback_test","instruction_browser_test","quality_browser_test",
+                       "foundations_browser_test","reference_feedback_test","instruction_browser_test","elementary_browser_test","quality_browser_test",
                        "compute_browser_test","workshop_reason_test","explore_browser_test","weather_browser_test"):
             optional("playwright",script,script+".py")
         optional("torx","Studio code examples","studio_code_test.py")

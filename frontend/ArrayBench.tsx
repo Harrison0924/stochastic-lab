@@ -1,3 +1,4 @@
+import {useElementary} from './Elementary'
 import {SetPractice,useDraft,useScope,useStage,GuideScreens} from './Screen'
 import {useContext,useLayoutEffect} from 'react'
 import {Tensor,Op,aggregate,alignment,axisNames,broadcast,coords,indices,nested,offset,operations,reduce,replace,sensor,shapeText,size,slice,tensor} from './arrayModel'
@@ -115,6 +116,7 @@ export function ArrayBench({initial=0}:{initial?:number}){
  }
  const focus=source==='b'?touched:calc?.pairs.flatMap(([l],i)=>l===ai?[i]:[])??[]
  const old=prev&&note?broadcast(prev.a,prev.b)?.out:undefined
+ useElementary(['arrays','broadcast','reduce','broadcast'][page],page===3?undefined:page===0?'Shape '+shapeText(a.shape)+'. '+name+' holds '+a.data[k]+'.':!y?'These sizes do not fit. Match from the right.':page===2?'Highlighted group · '+operation+(op==='mean'?' then divide by '+parts.length:'')+' → '+final+'. Output shape '+shapeText(red.out.shape):[note?.what,note?.where,note?.fixed,'Selected box · '+line(cell)].join(' '))
  const scope=useScope(),stage=useStage(),setDeck=useContext(SetPractice)
  useLayoutEffect(()=>{if(scope)setDeck(['arrays','broadcast','reduce'][page])},[scope,page,setDeck])
  if(scope&&stage!==1){
