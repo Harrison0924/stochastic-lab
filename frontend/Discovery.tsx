@@ -36,8 +36,8 @@ function Condition({complete}:ExerciseProps){
  </Lens>
  </section><section><h3>Which kept group is a storm?</h3>
  {names.map((name,k)=><button disabled={!(mask&1<<k)} aria-pressed={num===k&&!!(mask&1<<k)} key={k} onClick={()=>choose(k)}>{name}</button>)}
- <p>Selected overlap / kept population</p>
- {num>=0&&!!(mask&1<<num)?<p className="readout">{counts[num]} / {total} = {pct(counts[num]/total)}</p>:<p>Choose the numerator above.</p>}
+ <p>Days in both groups ÷ days you kept</p>
+ {num>=0&&!!(mask&1<<num)?<p className="readout">{counts[num]} / {total} = {pct(counts[num]/total)}</p>:<p>Pick the days to put on top of the fraction. This count is the numerator.</p>}
  <details><summary>Explain the four groups</summary>Think of a warning as a positive test. A storm warning is a true positive. A calm warning is a false positive. Silence during a storm is a false negative. Calm silence is a true negative.</details>
  <Verify note="Warning population 16 true + 8 false. Storm share 16/24." key={mask+'-'+num} complete={complete} why={conditionalMessage(mask)||(num!==0?'The numerator needs both the event and the condition. Which group satisfies both?':'')}/>
  </section></div>
@@ -66,23 +66,23 @@ function Bayes({complete}:ExerciseProps){
  steps:['Start with storm probability '+pct(p),'Storm and warning = '+pct(p)+' × '+hit+' ≈ '+pct(a.storm),'Calm and warning = '+pct(1-p)+' × '+falseAlarm+' ≈ '+pct(a.calm),'Storm given warning = storm weight / both weights ≈ '+pct(a.p),'Expected damage = $50 × storm probability ≈ $'+exposure.toFixed(2)],impact:'Compare expected damage with the $30 fee. A warning is useful only if its rates differ between states.'})
  if(reading)return reading
  return <div className="bench"><section><h3>Which source produced the signal?</h3>
- <p>Observed base rate 20/100. Only the first sensor uses the station log. Alternatives are hypotheses.</p>
+ <p>Storms occurred on 20 of 100 days. That starting share is the base rate. Only the station sensor uses the log. The other two let you try different assumptions.</p>
  {['Station sensor','Uninformative','Inverted signal'].map((s,k)=><button key={s} aria-pressed={kind===k} onClick={()=>{change(k);choose(-1);select(-1);decide(-1)}}>{s}</button>)}
  <button aria-pressed={twice} onClick={()=>{again(!twice);choose(-1);decide(-1);select(-1)}}>Start after one station warning</button>
- <p>{twice?'Assume a fresh test independent of the first given the weather.':'Use the historical population.'} Starting storm risk {pct(p)}.</p>
+ <p>{twice?'Suppose a second sensor takes a fresh reading. In the same weather, knowing the first reading tells us nothing extra about the second.':'Start with all 100 days in the log.'} Starting storm risk {pct(p)}.</p>
  <Bars values={[a.storm,a.calm]} labels={['Storm & warning','Calm & warning']} focus={focus} pick={select}/>
  </section><section><h3>Trace a warning branch</h3>
  <button aria-pressed={focus===0} onClick={()=>select(0)}>{pct(p)} × {hit} = {pct(a.storm)}</button>
  <button aria-pressed={focus===1} onClick={()=>select(1)}>{pct(1-p)} × {falseAlarm} = {pct(a.calm)}</button>
  <Lens label={focus===0?'True warning':focus===1?'False warning':'Warnings'} value={pct(focus===0?a.storm:focus===1?a.calm:a.total)} help="Likelihood">
- {focus===0?'The hit rate multiplies the storm share. This branch belongs in both the numerator and denominator.':focus===1?'False positives contribute to all warnings, even though they add no storms.':'Tap a branch to see why it counts.'}
+ {focus===0?'Multiply the storm share by the chance of a warning during a storm. These days count on top of the fraction and in the total below.':focus===1?'These are false alarms. Count them in all warnings below the line. They add no storms above it.':'Tap a branch to see why it counts.'}
  {prev&&<p>{prev.p!==p?'Starting risk '+pct(prev.p)+' → '+pct(p)+'. The same test now weights a different population.':'Hit rate '+pct(prev.hit)+' → '+pct(hit)+', false alarm rate '+pct(prev.falseAlarm)+' → '+pct(falseAlarm)+'. Starting risk stays fixed.'}
  {answer>=0&&' After the report, risk '+pct(prev.posterior)+' → '+pct(a.p)+'. Compare expected storm damage with the fee.'}</p>}
  </Lens>
  <p>All warnings · {pct(a.total)} of days. Does this signal raise storm risk?</p>
  {['Raises','Unchanged','Lowers'].map((s,k)=><button key={s} aria-pressed={answer===k} onClick={()=>choose(k)}>{s}</button>)}
  {answer>=0&&<p className="readout">{pct(a.storm)} / {pct(a.total)} = {pct(a.p)}</p>}
- <p>A storm today damages $50 of exposed freight. A cover prevents the entire loss for $30 in any weather. After this warning, minimize expected cost.</p>
+ <p>A storm today damages $50 of exposed freight. A cover prevents the entire loss for $30 in any weather. Which choice costs less on average after this warning?</p>
  {['Pay for cover','Accept exposure'].map((label,k)=><button key={label} aria-pressed={action===k} onClick={()=>decide(k)}>{label}</button>)}
  <Verify note={'Sensor comparison. Starting risk '+pct(p)+', hit '+pct(hit)+', false alarm '+pct(falseAlarm)+', posterior '+pct(a.p)+'. Expected loss $'+exposure.toFixed(2)+(action===0?' justifies $30 cover.':' is below $30 cover.')} key={[kind,answer,focus,twice,action].join()} complete={complete} why={reason}/>
  {!reason&&<p>Expected damage ${exposure.toFixed(2)}. The break-even risk is 30 / 50 = 60%. A warning can raise risk and still leave protection too expensive. Tomorrow’s decision needs a forecast.</p>}
@@ -104,21 +104,21 @@ function Weather({complete}:ExerciseProps){
  steps:a<0||b<0?['Two paths can end in a storm.','Choose a storm probability for each starting state in Visualize.']:['From calm · '+pct(1-p)+' × '+a+' ≈ '+pct(flows[1]),'From storm · '+pct(p)+' × '+b+' ≈ '+pct(flows[3]),'Add the two incoming shares ≈ '+pct(flows[1]+flows[3])],impact:'A single path ends in one state. These flows account for every possible start.'})
  if(reading)return reading
  return <div className="bench"><section><h3>Build the kernel</h3>
- <p>Of 100 calm days, 10 lead to storms. Of 100 storm days, 60 lead to storms. Fill the storm column. The remaining mass must go to calm.</p>
+ <p>Of 100 calm days, 10 lead to storms. Of 100 storm days, 60 lead to storms. Fill the storm column. The rest of each row gives the chance of calm weather.</p>
  {[0,1].map(k=><div key={k}><b>{k?'Storm':'Calm'} → storm </b>{[.1,.4,.6,.9].map(v=><button key={v} aria-pressed={(k?b:a)===v} onClick={()=>{(k?persist:onset)(v);advance(1);trace(-1)}}>{v}</button>)}</div>)}
  {a>=0&&b>=0&&<div className="pairs">{flows.map((v,k)=><button key={k} aria-pressed={cell===k} onClick={()=>trace(k)}>{k<2?'Calm':'Storm'} → {k%2?'storm':'calm'}<br/>{factors[k].toFixed(1)}<progress max={1} value={v}/></button>)}</div>}
  </section><section><h3>Day {day} · forecast and path</h3>
  {a>=0&&b>=0?<><p>Start {pct(p)} storm. Each bar shows joint mass, the share that takes that path.</p>
  <Lens label={'Day '+day+' storm risk'} value={pct(flows[1]+flows[3])} help="Matrix">
  {cell>=0&&<mark>{pct(start[cell])} × {factors[cell].toFixed(1)} = {pct(flows[cell])} arriving {cell%2?'stormy':'calm'}</mark>}
- <p>Combine the two routes into a storm. The other column takes the remaining probability, so no mass disappears.</p>
+ <p>Add both paths into a storm. Tomorrow must be either stormy or calm, so the two totals must add to 100%.</p>
  {prior&&prior.a>=0&&prior.b>=0&&<p>Storm forecast {pct(prior.risk)} → {pct(flows[1]+flows[3])}. {prior.day!==day&&prior.a===a&&prior.b===b?'Only the horizon changed. Reuse each day’s forecast to start the next.':'Compare onset and persistence separately. Each rate multiplies only its own starting group on the first day.'}</p>}
  </Lens>
  <p className="readout">{pct(flows[1])} + {pct(flows[3])} ≈ {pct(flows[1]+flows[3])} storm</p>
  <p>One simulated sequence · {path.map(v=>v?'Storm':'Calm').join(' → ')}</p>
  {ready&&<><label>Days ahead<input type="range" min="1" max="8" value={day} disabled={cell<0} onChange={e=>advance(+e.target.value)}/></label>
- <p>In the long run p = 0.1 + 0.5p, so p = 20%. Each day halves the gap to equilibrium. One path can still stay stormy.</p></>}</>:<p>Choose one probability per starting state. Today starts at 16/24 after a warning.</p>}
- <Verify note={'Day '+day+' storm mass '+pct(flows[1]+flows[3])+' from onset 10% and persistence 60%.'} key={[cell,a,b,day].join()} complete={complete} why={!ready?'Use each starting group as its own denominator. The storm row asks about persistence.':cell<0?'Trace one of the four transitions.':day===1?'Advance a day to compare the individual path with the mass forecast.':''}/>
+ <p>If the storm chance p stops changing, then p = 0.1(1−p) + 0.6p. Collect the p terms to get 0.5p = 0.1, so p = 20%. Each day halves the gap to that steady chance. A single path can still stay stormy.</p></>}</>:<p>Choose one probability per starting state. Today starts at 16/24 after a warning.</p>}
+ <Verify note={'Day '+day+' storm mass '+pct(flows[1]+flows[3])+' from onset 10% and persistence 60%.'} key={[cell,a,b,day].join()} complete={complete} why={!ready?'Divide by the days in the starting group. In the storm row, ask how many storm days stay stormy.':cell<0?'Trace one of the four transitions.':day===1?'Advance a day to compare the individual path with the mass forecast.':''}/>
  </section></div>
 }
 function Future({complete,plans}:ExerciseProps){
@@ -150,7 +150,7 @@ function Future({complete,plans}:ExerciseProps){
  {[50,500,5000].map(v=><button key={v} disabled={prediction!==+ok} onClick={()=>run(v)}>{v} draws</button>)}
  {n>0&&<><p>Exact · {pct(m.onTime)} × {c.uptime/100} × {c.load===5?1:.9} = {pct(m.success)}</p>
  <p className="readout">Sample · {wins}/{n} = {pct(wins/n)}</p><ReadingPlot model={convergence}/>
- <p>Independent SE ≤ {pct(.5/Math.sqrt(n))}. Larger runs reuse the same random prefix. The error can rise even as typical spread falls.</p></>}
+ <p>For independent trips, the standard error is at most {pct(.5/Math.sqrt(n))}. Larger runs keep the earlier draws and add fresh ones. The estimate can still move farther from the exact answer on this run.</p></>}
  <details><summary>What if storms also cause breakdowns?</summary>
  <p>Keep the same overall uptime but place all breakdowns on storm days. The conditional failure rate becomes {pct((1-c.uptime/100)/m.p)}. Assume breakdowns are independent of speed within a storm.</p>
  <p>Full success becomes {pct((m.onTime-(1-c.uptime/100)*m.hours.slice(1).filter(t=>t<=c.deadline).length/2)*(c.load===5?1:.9))}. A breakdown during an already late trip cannot cause a second lost delivery. The saved station model retains independence.</p></details>

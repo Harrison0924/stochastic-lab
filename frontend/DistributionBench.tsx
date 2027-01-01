@@ -109,7 +109,7 @@ export function NetworkBench(){
    <button key={j} aria-pressed={index===j} onClick={()=>pick(j)} data-keep={v.keep}>{v.state.join('')} · {pct(v.p)}{v.keep?' ✓':''}</button>)}</div>
    <p>✓ Matches evidence · {observations}</p></>
   return <GuideScreens data={{
-   title:'Can an alarm on A tell us about B?',intro:'Each button is one possible history. Keep the histories that match the observation. Among those, count how much probability belongs to failures of B.',
+   title:'Can an alarm on A tell us about B?',intro:'Two pumps may share a problem. Each button shows one way the day could go. Keep the cases that match what you saw. Within that group, how likely is pump B to fail?',
    why:'An alarm can change the risk estimate for another pump when the two failures are related. It does not prove that one caused the other.',
    entries:[['Evidence',observations],['B before',pct(prior[1])],['Matching share',pct(denominator)],['B given evidence',denominator?pct(posterior[1]):'Undefined']],
    values:rows.map(v=>v.state.join('')+' · '+pct(v.p)+(v.keep?' ✓':'')),columns:2,board:<>{table}<p>Failure risk for B · {pct(prior[1])} before → {denominator?pct(posterior[1]):'undefined'} after</p></>,example:table,
@@ -118,9 +118,9 @@ export function NetworkBench(){
    row.keep?'Keep this history in the denominator.'+(row.state[1]?' B failed, so include it in the numerator too.':' B worked, so exclude it from the numerator.'):'Exclude this history from both totals.',
    'P(evidence) = sum of '+matching.length+' matching weights ≈ '+pct(denominator),
    'P(B and evidence) = sum of '+bothDown.length+' matching B failures ≈ '+pct(total(bothDown)),
-   denominator?'P(B | evidence) ≈ '+pct(total(bothDown))+' / '+pct(denominator)+' ≈ '+pct(posterior[1]):'Zero matching mass. There is no conditional distribution.'],
-   impact:denominator?'Risk for B goes from '+pct(prior[1])+' to '+pct(posterior[1])+'. Conditioning selects histories and rescales their weights. The original model stays fixed.':'Change the observation or check the probability table.',
-   task:{question:'An alarm sounds. Which histories should a technician use as the denominator to estimate failure risk?',choices:['Only alarms with a failure','Every history','All alarms, including false alarms'],answer:2,why:'All alarms define the observed population. Only the failures within it count on top.',hint:'First filter by what the technician observed. The actual failure is still unknown.'}
+   denominator?'P(B | evidence) ≈ '+pct(total(bothDown))+' / '+pct(denominator)+' ≈ '+pct(posterior[1]):'The model gives what you saw zero chance. We cannot divide by zero to update the risk.'],
+   impact:denominator?'Risk for B goes from '+pct(prior[1])+' to '+pct(posterior[1])+'. Divide each matching chance by the total chance of what you saw. This gives the updated shares. The original model stays fixed.':'Change the observation or check the probability table.',
+   task:{question:'An alarm sounds. Which histories should a technician use as the denominator to estimate failure risk?',choices:['Only alarms with a failure','Every history','All alarms, including false alarms'],answer:2,why:'Divide by all alarms, including false alarms. Put only the alarms with a failure on top.',hint:'The denominator is the group you divide by. You know an alarm sounded. Do you know yet whether a pump failed?'}
   }}/>
  }
  return <section className="vm"><h3>Can an A alarm tell us about B?</h3>

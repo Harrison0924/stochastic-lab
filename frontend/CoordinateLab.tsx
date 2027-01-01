@@ -48,11 +48,11 @@ export function Transform(){
  <Edit label="Point x" value={p[0]} min={-2} max={2} change={v=>set(v,p[1])}/>
  <Edit label="Point y" value={p[1]} min={-2} max={2} change={v=>set(p[0],v)}/></div>
  if(scope&&stage!==1)return <GuideScreens data={{figure,
-  title:'Where does a point land?',intro:'Each column gives the new direction of one unit step. Combine the steps to move the whole point.',
-  why:'A single rule can transform every point of a drawing.',entries:[['Point',p.join(', ')],['Image',q.join(', ')]],values:m.data,columns:2,
+  title:'Where does a point land?',intro:'Take one step right on the original grid. The first column shows where that step lands. The second does the same for a step up. Combine the two to move any point.',
+  why:'A matrix is this table of steps. Applying the same table to every corner can stretch or turn a drawing.',entries:[['Point',p.join(', ')],['Image',q.join(', ')]],values:m.data,columns:2,
   steps:['Input ('+p.join(', ')+')',...q.map((z,i)=>m.data[2*i]+' × '+p[0]+' + '+m.data[2*i+1]+' × '+p[1]+' = '+z),'Destination ('+q.join(', ')+')'],
   impact:'Each row controls one output coordinate. The other coordinate is unaffected by that row.',
-  task:{question:'Which input isolates the second column of the map?',choices:['(1, 0)','(0, 1)','(1, 1)'],answer:1,why:'Zero times the first column plus one times the second gives the second.',hint:'Choose weights that ignore the first column.'}
+  task:{question:'Which input isolates the second column of the map?',choices:['(1, 0)','(0, 1)','(1, 1)'],answer:1,why:'Zero times the first column plus one times the second gives the second.',hint:'Here “isolate” means to use just one column. The first input multiplies the first column. What would make its contribution zero?'}
  }}/>
  return <section className="vm"><h3>Where does a unit step land?</h3>
  <p>Move P across a map. The first column gives the new rightward step u. The second gives the new upward step v. Predict which step will change before editing a column.</p>
@@ -112,7 +112,7 @@ export function Curve({initial=1}:{initial?:number}){
    'Average slope ≈ ('+f(fn(x+h))+' − '+f(y)+') / '+h+' ≈ '+f(sec),
    'As the step approaches zero, the derivative is '+['g','2 × '+x,'ln(2) × '+f(y)][type]+' ≈ '+f(rate)+'.'],
   impact:type===0?'Read x horizontally and height y vertically. From P to Q each unit right changes height by g = '+g+'. The slope changes with g, but the line still crosses the vertical axis at 1.':'P marks the height above input x. The amber tangent gives the rate there. Q is '+h+' units to the right. Moving Q alone leaves the tangent at P fixed.',
-  task:{question:'Which measurement tells whether this curve rises immediately to the right at a point with nonzero slope?',choices:['The sign of the height','The sign of the derivative'],answer:1,why:'A positive derivative signals local increase even below zero.',hint:'A curve can have positive height while falling.'}
+  task:{question:'Which measurement tells whether this curve rises immediately to the right at a point with nonzero slope?',choices:['The sign of the height','The sign of the derivative'],answer:1,why:'The derivative gives the slope. If it is positive, moving a little to the right raises the height, even below zero.',hint:'A curve can have positive height while falling.'}
  }}/>
  return <section className="vm"><h3>How fast is the output changing?</h3>
  <Options label="Rule" items={functions} current={type} onPick={i=>{model(i);predict(-1)}}/>

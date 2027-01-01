@@ -27,7 +27,7 @@ const common:Terms={
  J:input('J','J · coupling','Strength of the link between spins. Positive values favor matching flags.','J'),
  risk:input('r','Risk multiplier','How costly a shortfall is when demand spikes.','risk'),
  fault:input('p','Demand probability','Chance of high demand before making a scheduling decision.','p'),
- N:input('N','Sample count','Number of independent simulated worlds. Each contributes one terminal outcome.','n')
+ N:input('N','Sample count','Number of independent paths. Count one final reading from each path.','n')
 }
 export const fmt=(x:number)=>Number.isFinite(x)?(x!==0&&Math.abs(x)<.00001?x.toExponential(2):String(+x.toFixed(5))):'—'
 const pct=(x:number)=>fmt(100*x)+'%'
@@ -59,16 +59,17 @@ export function notation(id:string,c:any,r:any):Model{
  const yes=prior*a**k,no=(1-prior)*b**k,post=yes/(yes+no)
  return model('@P(@event @given @reading) @eq \\frac{@p @a}{@p @a @plus (@one @minus @p)@b}',{
  P:term('P','Conditional probability','Among matching readings, find the fraction with a '+event+'.',space?'Estimate':'Theory'),
- event:random(space?'D':'S',space?'D · disturbance event':'S · fault','The event we want to infer from the sensor.'),
- reading:term('R','R · observed evidence',k+' matching '+(c.alert?'alert':'quiet')+' report(s). More independent matching evidence can strengthen the update.','Observation','alert'),
- p:space?term('p','P · simulated prior','Fraction of synthetic final TEC anomalies above the threshold, before using the sensor.','Estimate','threshold'):input('p','P · prior fault chance','Chance of a fault before seeing the sensor.','p'),
- a:term('a','A · likelihood with event','Probability of the selected readings given a '+event+'. Use the hit rate for alerts and its complement for silence.','Derived input','hit'),
- b:term('b','B · likelihood without event','Probability of these readings without a '+event+'. Use the false alarm rate for alerts.','Derived input','false')
+ event:random(space?'D':'S',space?'D · disturbance event':'S · fault',space?'The final signal is above the limit. A high value earlier in the path alone does not count.':'The device has a fault. An alert is a clue and can be a false alarm.'),
+ reading:term('R','R · observed evidence',k+' '+(c.alert?'alert':'quiet')+(k===1?' reading.':' readings.')+' Count each separate reading once. A duplicate is still the same observation.','Observation','alert'),
+ p:space?term('p','p · simulated prior','Fraction of synthetic final TEC anomalies above the threshold, before using the sensor.','Estimate','threshold'):input('p','p · prior fault chance','Chance of a fault before seeing the sensor.','p'),
+ a:term('a','a · likelihood with event','Chance of seeing these readings if there is a '+event+'. Each '+(c.alert?'alert uses the hit rate.':'quiet reading uses 1 minus the hit rate.')+' This gives a = '+fmt(a**k)+'.','Derived input','hit'),
+ b:term('b','b · likelihood without event','Chance of seeing these readings without a '+event+'. Each '+(c.alert?'alert uses the false alarm rate.':'quiet reading uses 1 minus the false alarm rate.')+' This gives b = '+fmt(b**k)+'.','Derived input','false')
  },prior==null?'Waiting for the simulated prior…':fmt(yes)+' ÷ ('+fmt(yes)+' + '+fmt(no)+') = '+pct(post),[
- 'Use prior '+(prior==null?'from the new simulation':pct(prior))+'. The two branches represent event and no event.',
- 'Assuming independent readings given the state, a = '+fmt(a)+'^'+k+' and b = '+fmt(b)+'^'+k+'.',
- 'Multiply each branch by its likelihood. Add both contributions to count all matching readings.',
- 'Divide the event contribution by that total. '+(space?'This update uses synthetic data only.':'Reusing a duplicate alert would overstate the evidence.')],space?'Estimated posterior':'Posterior probability')
+ 'Start before the reading. The chance of a '+event+' is '+(prior==null?'still being estimated':pct(prior))+'. This is the prior.',
+ (k>1?'Assume each reading gives a fresh clue for the same state. Multiply the chances of the '+k+' readings. ':'For this reading, ')+
+ 'a = '+(k>1?fmt(a)+'^'+k+' ≈ ':'')+fmt(a**k)+' with the event. b = '+(k>1?fmt(b)+'^'+k+' ≈ ':'')+fmt(b**k)+' without it.',
+ prior==null?'The simulation supplies the starting share.':'With the event, '+fmt(prior)+' × '+fmt(a**k)+' ≈ '+fmt(yes)+'. Without it, '+fmt(1-prior)+' × '+fmt(b**k)+' ≈ '+fmt(no)+'. Together these give '+fmt(yes+no)+'.',
+ (prior==null?'':'Divide the part with the event by that total. The updated chance is '+pct(post)+'. ')+(space?'This update uses synthetic data only.':'Reusing a duplicate alert would overstate the evidence.')],space?'Estimated posterior':'Posterior probability')
  }
  case 'station':{
  const a=c.alpha+c.hits,b=c.beta+c.misses
@@ -106,12 +107,12 @@ export function notation(id:string,c:any,r:any):Model{
  const col=c.matrix.map(row=>row[start]),sum=col.reduce((a,b)=>a+b,0)
  return model("@next @eq @M @v",{
  next:theory("\\mathbf v'","V prime · the next step","Updated A, B and C probabilities."),
- M:input('\\mathbf M','M · transition matrix','A grid of chances. Each starting column splits probability among the next step’s rows.','matrix'),
+ M:input('\\mathbf M','M · transition matrix','Choose a starting column. Read down it to see the chances of ending in A, B and C. The weather chapter uses the same idea with starting states across rows.','matrix'),
  v:input('\\mathbf v','V · current state vector','An ordered list of A, B and C probabilities.','start')
  },sum?'Day 1 = '+vec(col.map(x=>x/sum)):'Add positive weight to this column.',[
- 'Start with all mass in state '+start+' (0 A, 1 B, 2 C).',
+ 'Everyone starts in '+['A','B','C'][start]+'. Read down its column.',
  'Divide the selected column '+vec(col)+' by its sum '+fmt(sum)+' so the probabilities add to one.',
- 'Multiply each column by its current state probability and add. Only the starting column contributes today. Periodic forcing begins at zero.'])
+ 'Multiply each column by the share starting there, then add the columns. On day one only the chosen column counts. The seasonal change starts at zero.'])
  }
  case 'gates_lab':{
  const [gate,q]=c.gates[0],t=Math.log(q/(1-q)),e=Math.exp(-t)
@@ -150,16 +151,16 @@ export function notation(id:string,c:any,r:any):Model{
  case 'mc':{
  const q=stats?.['Final exceedance']
  return model('@se @eq \\sqrt{\\frac{@p(@one @minus @p)}{@N}}',{
- se:term('\\mathrm{SE}','Standard error','Typical spread of the event fraction across repeated independent batches.','Estimate'),
- p:term('p','P · estimated exceedance','Fraction of final values above the threshold. It is estimated from the current paths.','Estimate','threshold')
- },q==null?'Waiting for final events across '+c.n+' paths…':'SE = √('+q+' × '+fmt(1-q)+' ÷ '+c.n+') ≈ '+fmt(Math.sqrt(q*(1-q)/c.n)),['Count paths above '+c.threshold+' units on day '+days+' and divide by '+c.n+'.','Multiply this fraction by its complement to estimate variance of one yes/no result.','Divide by the path count and take the square root. Zero observed events can give zero estimated error even though risk remains uncertain. See the Wilson interval.'],'Empirical estimate')
+ se:term('\\mathrm{SE}','Standard error','Run the same number of trips many times. This measures how much the estimated share typically varies across those runs.','Estimate'),
+ p:term('p','p · estimated exceedance','Fraction of final values above the threshold. It is estimated from the current paths.','Estimate','threshold')
+ },q==null?'Waiting for final events across '+c.n+' paths…':'SE = √('+fmt(q)+' × '+fmt(1-q)+' ÷ '+c.n+') ≈ '+fmt(Math.sqrt(q*(1-q)/c.n)),['Count paths above '+c.threshold+' units on day '+days+' and divide by '+c.n+'.','A path ends above the limit or it does not. Multiply the share above by the share left over (1 − p). This estimates the variance of a single 1 or 0.','Divide by the path count and take the square root. If no path passes the limit, this formula gives zero. The true chance may still be positive. Check the range marked Wilson for uncertainty near zero.'],'Empirical estimate')
  }
  case 'gibbs':return model('@P(@up @given @b) @eq \\frac{@one}{@one @plus @exp(@neg @two @J @b)}',{
  P:theory('P','P · conditional chance','Probability that the refreshed spin becomes positive.'),
- up:term('+','Positive spin','The event that the refreshed flag takes value +1.','State'),
+ up:term('+','Positive spin','We are asking how often the new sign is +1.','State'),
  b:term('b','B · neighboring spin','The neighbor is held fixed during this update. The example conditions on +1.','State'),
  two:term('2','Two','A flip from −1 to +1 spans two units.','Constant')
- },'P(+ | +) = 1 ÷ (1 + exp('+fmt(-2*J)+')) = '+pct(1/(1+Math.exp(-2*J))),['Fix the neighbor at +1. The two possible energies differ by '+fmt(2*J)+'.','Exponentiate the negative difference to find the relative weight of the other outcome.','Normalize the two weights. Repeat with the updated neighbor for the other spin.'])
+ },'P(+ | +) = 1 ÷ (1 + exp('+fmt(-2*J)+')) = '+pct(1/(1+Math.exp(-2*J))),['Fix the neighbor at +1. Subtract the energy of plus from the energy of minus. The gap is '+fmt(2*J)+'.','Use 1 share for plus. The weight of minus relative to plus is exp('+fmt(-2*J)+') ≈ '+fmt(Math.exp(-2*J))+'.','Divide the plus weight 1 by the total '+fmt(1+Math.exp(-2*J))+'. That gives '+pct(1/(1+Math.exp(-2*J)))+' for plus. Now use the new sign as the neighbor when you draw the other one.'])
  case 'optimize':return model('@L @eq (@one @minus @fault)@x^{@square} @plus @risk @fault(@one @minus @x)^{@square}',{
  L:theory('L','L · expected loss','Average penalty of the schedule before the demand is known.'),
  x:input('x','X · reserved fraction','The controllable share of the day in reserve. Start sets the first decision.','start')

@@ -43,7 +43,7 @@ export function ProductsBench({dot=false}:{dot?:boolean}){
    impact:'An extra unit of item '+k+' adds $'+price+' to this quote. Other quantities stay fixed.',
    task:{question:dot?'Buy one more of item '+k+'. How does the bill change?':'Order '+col+' needs one more unit of item '+k+'. What is the change for supplier '+row+'?',
     choices:['Add the matching price ($'+price+')','Add the entire quote again','Change every item price'],answer:0,
-    why:'Only this quantity changes. Its price multiplies the one-unit difference.',hint:'Keep all the other pairs fixed. Which multiplier is attached to this quantity?'}
+    why:'One extra item adds one times its price. All other counts stay the same.',hint:'Keep the other counts fixed. Which price sits across from the count you changed?'}
   }}/>
  }
  return <section className="vm"><div className="vm-top">{scope&&<b>{dot?'Pick a component to trace its cost.':'A row of prices × a column of quantities → one quote.'}</b>}<strong>{dot?'One basket · matching components':'Two suppliers · two orders'}</strong>
