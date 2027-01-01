@@ -27,9 +27,9 @@ with sync_playwright() as pw:
     tap('Check prediction')
     expect(panel).to_contain_text('Understood')
     tap('Case 2')
-    value=re.search(r'probability (\d+)%',panel.locator('legend').inner_text())[1]
+    value=re.search(r'probability of (\d+)%',panel.locator('legend').inner_text())[1]
     panel.get_by_label('Prediction').fill(value)
-    tap('Both explanations receive the same likelihood.')
+    tap('The light is equally likely with and without a fault.')
     tap('Check prediction')
     expect(panel).to_contain_text('Both cases are solved')
     expect(panel).not_to_contain_text('Mastered')
