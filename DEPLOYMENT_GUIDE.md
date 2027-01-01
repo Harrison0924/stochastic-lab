@@ -1,4 +1,4 @@
-# Stochastic Lab 5.3 development preview · operator guide
+# Stochastic Lab 5.4 development preview · operator guide
 
 **Hold for staging and owner approval.** No commands in this guide were run on Lightsail. Use a private staging copy first. Keep NOVA, Nginx, the service unit and existing environment unchanged.
 
@@ -8,7 +8,7 @@ On Windows review all changes, including untracked files. The script stages **al
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\publish.ps1 -DryRun
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\publish.ps1 -Message "Stochastic Lab 5.3"
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\publish.ps1 -Message "Stochastic Lab 5.4"
 # For already tested commits only
 .\scripts\publish.ps1 -Fast
 ```
@@ -23,18 +23,24 @@ One-time bootstrap from the reviewed published revision. Verify the printed SHA 
 cd /srv/stochastic-lab/app
 sudo install -d -m 700 -o "$(id -un)" /srv/stochastic-lab/releases
 git fetch origin main
-git rev-parse FETCH_HEAD
+export LAB_RELEASE_SHA=$(git rev-parse FETCH_HEAD)
+echo "$LAB_RELEASE_SHA"
+# Stop if this differs from the full published SHA.
 BOOT=$(mktemp -d /srv/stochastic-lab/releases/bootstrap.XXXXXXXX)
-git archive FETCH_HEAD scripts | tar -x -C "$BOOT"
-# First deployment of 5.3 only, using the latest reviewed bootstrap tools
-export LAB_RELEASE_SHA=$(git rev-parse --verify 'ff565a0^{commit}')
+git archive "$LAB_RELEASE_SHA" scripts | tar -x -C "$BOOT"
 bash "$BOOT/scripts/deploy.sh" --dry-run
 # after reviewing the plan
 bash "$BOOT/scripts/deploy.sh"
 unset LAB_RELEASE_SHA
 ```
 
-The pin must be on fetched main and at or ahead of the server revision. Use the latest bootstrap scripts for pins. Without the pin, the next deployment would install the latest published main, including the elementary preview. Later, run these from the app directory. Deployment uses a detached checkout of the fetched main tip. Never pull or edit the server checkout. Each command fetches again, so keep main stable during review.
+The pin must be on fetched main and at or ahead of the server revision. Use the latest bootstrap scripts for pins. Without the pin, the next deployment would install the latest published main, including the elementary preview. Later, run these from the app directory. Deployment uses a detached checkout of the fetched main tip. Never pull or edit the server checkout. For later releases pin LAB_RELEASE_SHA to the reviewed full commit before both deploy commands. Rollback uses local history without fetching.
+
+## Additional 5.4 checks
+
+The script reads the live systemd MainPID before and after the switch. Its command must start with an absolute Python interpreter in /srv/stochastic-lab/venv-phase2/bin. If a wrapper or process-title rewrite obscures the path, stop and inspect the unit privately. A standalone import does not establish which Python serves requests. The staging dry run exercises NumPy, JAX JIT with a derivative, and a 512-draw Torx circuit under the deployment account. A real switch repeats those checks as the service account with the captured environment before migrations. Schedule preflight when memory is available. Do not run other native workloads concurrently.
+
+The staged HTML, entry JavaScript and version record are fingerprinted together. Check the version field (5.4-preview) and full commit in the signed-in browser too. A protected Django loopback comparison cannot detect every external proxy problem. Keep the bootstrap path available for rollback. Use bash "$BOOT/scripts/rollback.sh" --dry-run followed by the same command without --dry-run and type ROLLBACK only after checking the predecessor. If the existing service fails preflight or a migration boundary has been crossed, inspect the private log and use the reviewed manual recovery instructions below. Never replace learner data as part of a code rollback.
 
 ```bash
 bash scripts/deploy.sh --dry-run

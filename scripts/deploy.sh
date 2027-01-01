@@ -24,6 +24,10 @@ os.execve(sys.argv[1],sys.argv[1:],env)' "$py" "$@" < "$backup/environment"
 }
 check_live(){
     sudo systemctl is-active --quiet "$unit"
+    local main
+    main=$(systemctl show -p MainPID --value "$unit")
+    [[ $main =~ ^[1-9][0-9]*$ ]] || return 1
+    sudo cat "/proc/$main/cmdline" | "$py" -c "$helper" runtime "$py"
     service -c "$helper" verify "$dist"
     sudo nginx -t
 }
@@ -86,8 +90,11 @@ run_release(){
     origin=$(git remote get-url origin)
     [[ $origin =~ ^(git@github.com:|https://github.com/)Harrison0924/stochastic-lab(\.git)?$ ]] || die 'Unexpected Git origin'
     old=$(git rev-parse HEAD)
-    git fetch origin main
-    target=$(git rev-parse FETCH_HEAD)
+    target=$old
+    if [[ $mode == deploy ]]; then
+        git fetch origin main
+        target=$(git rev-parse FETCH_HEAD)
+    fi
     if [[ $mode == deploy && -n ${LAB_RELEASE_SHA:-} ]]; then
         [[ $LAB_RELEASE_SHA =~ ^[0-9a-f]{7,40}$ ]] || die "Supply a Git SHA"
         pinned=$(git rev-parse --verify "$LAB_RELEASE_SHA^{commit}")
@@ -117,6 +124,10 @@ run_release(){
     cd "$app"
     if [[ $mode == deploy && $target == "$old" && -f $store/current && $(cat "$store/current") == "$target" ]]; then
         cmp "$store/index" "$dist/index.html"
+        if [[ -f $store/fingerprint ]]; then
+            [[ $(cat "$store/fingerprint") == "$("$py" -c "$helper" fingerprint "$dist")" ]] || die 'Published asset drift'
+        fi
+        (cd "$app/backend"; service -c "$helper" native)
         echo 'Already deployed'; return 0
     fi
     phase=stage
@@ -145,7 +156,11 @@ PY
     fi
     built=$(date -u +%FT%TZ)
     "$py" -c "$helper" bundle "$stage/frontend/dist" >/dev/null
-    if ((dry)); then echo 'Preflight build passed. No switch.'; return 0; fi
+    if ((dry)); then
+        (cd "$stage/backend"; "$py" -c "$helper" native)
+        echo 'Preflight build passed. No switch.'
+        return 0
+    fi
     phase=backup
     backup=$store/backup-$stamp
     mkdir "$backup"
@@ -172,6 +187,8 @@ PY
     cd backend
     service -c "$helper" db "$db"
     service manage.py check
+    phase=native
+    service -c "$helper" native
     phase=migrations
     if [[ $mode == deploy ]]; then
         service manage.py migrate --plan
@@ -187,16 +204,19 @@ PY
         if [[ -f $stage/frontend/Elementary.tsx ]]; then version=5.4-preview; fi
         "$py" -c "$helper" version "$stage/frontend/dist" "$target" "$built" "$version"
     fi
+    expected=$("$py" -c "$helper" fingerprint "$stage/frontend/dist")
     chmod -R a+rX "$stage/frontend/dist"
     mv "$dist" "$stage/outgoing"
     mv "$stage/frontend/dist" "$dist"
     phase=restart
     sudo systemctl restart "$unit"
     check_live
+    [[ $expected == "$("$py" -c "$helper" fingerprint "$dist")" ]] || die 'Published assets differ from stage'
     code=$(curl -sS --max-time 10 --resolve lab.leventhal.cloud:443:127.0.0.1 -o /dev/null -w '%{http_code}' https://lab.leventhal.cloud/)
     [[ $code =~ ^(401|403|302|303)$ ]] || die 'Unexpected anonymous Nginx response'
     touch "$backup/complete"
     cp "$dist/index.html" "$store/index"
+    echo "$expected" > "$store/fingerprint"
     echo "$backup" > "$store/previous"
     echo "$target" > "$store/current"
     stopped=0

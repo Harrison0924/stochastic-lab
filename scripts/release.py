@@ -25,6 +25,30 @@ def bundle(root):
             raise ValueError("Empty asset")
     return index,path,(root/path[1:]).read_bytes()
 
+def fingerprint(root):
+    index,path,entry=bundle(root)
+    version=Path(root)/'assets/version.json'
+    return hashlib.sha256(index + b'\0' + entry + b'\0' +
+                          (version.read_bytes() if version.exists() else b'')).hexdigest()
+
+def runtime(python, raw):
+    # Compare bin directories before resolving any interpreter symlinks.
+    exe=Path(os.fsdecode(raw.split(b'\0',1)[0]))
+    if (not exe.is_absolute() or not re.fullmatch(r'python(?:3(?:\.\d+)?)?',exe.name)
+            or not exe.parent.samefile(Path(python).parent) or not exe.samefile(python)):
+        raise SystemExit("Cannot confirm phase2 interpreter from service MainPID")
+
+def native():
+    os.environ.setdefault("DJANGO_SETTINGS_MODULE","settings")
+    import django
+    django.setup()
+    import readiness
+    for name in readiness.names:
+        result=readiness.exercise(name,lambda _:None)
+        if name=='Torx' and not 0 < result['ones'] < result['draws']:
+            raise ArithmeticError("Degenerate Torx draws")
+        print(name,"execution passed")
+
 class NoRedirect(HTTPRedirectHandler):
     def redirect_request(self,*args):
         return None
@@ -38,9 +62,12 @@ def verify(root):
             h.update({'X-Lab-Token':os.environ['LAB_PROXY_TOKEN'],'X-Lab-User':os.environ['LAB_OWNER']})
         with client.open(Request('http://127.0.0.1:8000'+route,headers=h),timeout=4) as resp:
             return resp.read()
+    version=Path(root)/'assets/version.json'
     for _ in range(20):
         try:
             if json.loads(read('/api/v1/health'))['pid'] and read('/')==index and read(path)==js:
+                if version.exists() and read('/assets/version.json')!=version.read_bytes():
+                    raise SystemExit("Served build record differs from disk")
                 try:
                     read('/',False)
                 except HTTPError as e:
@@ -55,7 +82,13 @@ def verify(root):
 
 if __name__=='__main__':
     action,*args=sys.argv[1:]
-    if action=='db':
+    if action=='runtime':
+        runtime(args[0],sys.stdin.buffer.read())
+    elif action=='native':
+        native()
+    elif action=='fingerprint':
+        print(fingerprint(*args))
+    elif action=='db':
         sys.path.insert(0,os.getcwd())
         import settings
         if not os.path.samefile(settings.DATABASES['default']['NAME'],args[0]):
@@ -63,7 +96,7 @@ if __name__=='__main__':
     elif action=='version':
         root,rev,built,version=args
         bundle(root)
-        record=dict(version="5.3",commit=rev,built=built,deployed=time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime()))
+        record=dict(version=version,commit=rev,built=built,deployed=time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime()))
         (Path(root)/'assets/version.json').write_text(json.dumps(record))
     else:
         {'snapshot':snapshot,'verify':verify,'bundle':bundle}[action](*args)
