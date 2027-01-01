@@ -33,12 +33,15 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
             page.set_default_timeout(20000)
             return page
         desktop = device()
-        desktop.goto(url+"#/functions")
+        desktop.goto(url+"#/functions?view=reference")
         desktop.locator("#compare").wait_for()
         desktop.evaluate("localStorage.setItem('lab-goal:vector-activity-0','1')")
         desktop.get_by_role("button", name="Focus",exact=True).click()
         for label,selector in [("Understand","#understand"),("Visualize",".recharts-wrapper, .function-plot, article svg"),("Calculate",".interactive-math"),("Compare","#compare"),("Apply",".practice")]:
+            # The reference links now open separate screens. Check both the link and its reference material.
             desktop.locator(".stages a").filter(has_text=label).click()
+            expect(desktop.get_by_role("region",name=label+" ·",exact=False)).to_be_visible()
+            desktop.get_by_role("link",name="Full reference",exact=True).click()
             if label=="Apply": desktop.get_by_text("Optional foundational exercises",exact=True).click()
             expect(desktop.locator(selector).first).to_be_visible()
         desktop.get_by_role("button", name="Exit focus",exact=True).click()
@@ -69,12 +72,12 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
         for width,height in [(390,844),(768,1024),(1180,820),(1440,900)]:
             tablet.set_viewport_size(dict(width=width,height=height))
             assert tablet.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
-        tablet.goto(url+"#/functions")
+        tablet.goto(url+"#/functions?view=reference")
         tablet.get_by_text("Open Rate change").click()
         expect(tablet.locator("#compare mark")).to_have_text("gain")
         assert tablet.request.get(url+"assets/academy.webmanifest").json()["display"]=="standalone"
         for key,field in [("gaussian","noise"),("moments","rho"),("conditional","hit"),("bayes","hit"),("landscape","x"),("mc","n"),("pnot","p")]:
-            tablet.goto(url+"#/"+key)
+            tablet.goto(url+"#/"+key+"?view=reference")
             tablet.locator('.chapter a[aria-current][href="#/'+key+'"]').wait_for(state='attached')
             tablet.locator("#compare > button").nth(1).click()
             expect(tablet.locator("#compare mark")).to_have_text(field,timeout=30000)

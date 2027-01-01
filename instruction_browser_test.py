@@ -60,6 +60,18 @@ with sync_playwright() as pw:
         check(page, "autodiff", dict(width=390, height=844))
         check(page, "mc", dict(width=1180, height=820))
         check(page, "integration", dict(width=1440, height=900))
+        for key, example in [
+            ("moments", "Multiply the two differences within that pair"),
+            ("pbit", "A single trial gives a 0 or a 1"),
+            ("jump", "Only the column for 10 can split"),
+            ("station", "Compare 4 hits and 1 miss with 16 hits and 4 misses"),
+        ]:
+            page.goto(url + "#/" + key + "?view=reference")
+            page.get_by_text("Why this matters · further reading", exact=True).tap()
+            if key == "station":
+                page.get_by_text("Try a variation", exact=True).tap()
+            expect(page.get_by_text(example, exact=False).first).to_be_visible()
+            print("Checked optional example", key)
         assert not errors, errors
     finally:
         browser.close()

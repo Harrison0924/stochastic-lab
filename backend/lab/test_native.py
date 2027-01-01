@@ -11,6 +11,30 @@ import models_math as math
 
 @skipUnless(find_spec("torx"),"Torx unavailable")
 class NativeContracts(SimpleTestCase):
+    def test_worked_gate_columns(self):
+        """All input states for the worked p = 0.3 examples, left bit first."""
+        from academy import GATES, GATE_EXAMPLES
+        from torx import psc
+        import jax.numpy as jnp
+
+        active = {
+            "pbit": [1, 0], "pnot": [1, 0], "reset": [0, 0],
+            "pswap": [0, 2, 1, 3], "pcnot": [0, 1, 3, 2],
+            "copy": [0, 0, 3, 3], "jump": [0, 1, 1, 3],
+        }
+        self.assertEqual(GATES.keys(), active.keys())
+        self.assertEqual(len(active), len(set(GATE_EXAMPLES.values())))
+        for key, destinations in active.items():
+            with self.subTest(lesson=key):
+                self.assertEqual(lessons[key]["simple"], GATE_EXAMPLES[key])
+                self.assertIn("0.3", GATE_EXAMPLES[key])
+                self.assertEqual(lessons[key]["fields"]["initial"][2], len(destinations)-1)
+                gate = getattr(psc, GATES[key][0])(0 if len(destinations)==2 else [0, 1])
+                result = np.asarray(gate.get_matrix(jnp.array([np.log(.3/.7)])))
+                identity = np.eye(len(destinations))
+                expected = .7*identity + .3*identity[:, destinations]
+                np.testing.assert_allclose(result, expected, atol=2e-6)
+
     def test_pnot(self):
         for bit in [0,1]:
             x=np.asarray(engines.torx_samples([("PNOT",.3)],10000,42,initial=[bit]))

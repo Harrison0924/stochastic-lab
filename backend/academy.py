@@ -31,6 +31,16 @@ GATES={
  "reset":("PReset","PReset","Erase a stored flag. Both possible inputs map to zero in the active branch. The first column is fixed and the second puts mass p on zero. Erasure loses information about the input.","Starting at one with p = 0.4 what is the chance of remaining one?",.6,"The idle branch alone preserves a one."),
  "copy":("PCopy","PCopy","Overwrite the second wire with the first. The active destinations for 00, 01, 10, 11 are 00, 00, 11, 11. Matching inputs therefore stay fixed.","From 01 with p = 0.6 what is the chance of 00?",.6,"The first bit is zero and the copy branch overwrites the second."),
  "jump":("PJUMP","PJUMP","Transfer one occupied site into an empty neighbor. Only column 10 sends mass p to 01. The reverse transition is absent so this is not a swap.","From 01 with p = 0.8 what is the chance of 10?",0,"This jump moves in the other direction only.")}
+# A fixed example for each rule. The live column in the chart uses the learner's own p.
+GATE_EXAMPLES={
+ "pbit":"A single trial gives a 0 or a 1. Start at 0 and set the flip chance p to 0.3. In 100 trials expect about 30 ones. Adding the bits counts those ones, so their average estimates the chance of a 1. Starting at 1 changes that chance to 1 − p.",
+ "pnot":"Choose the column for the starting bit. If it starts at 1 and p = 0.3, the row for 0 gets 0.3 and the row for 1 gets 1 − 0.3 = 0.7. Change the start to 0 and the flip now ends at 1. Each input column adds to 1.",
+ "pswap":"The two bits are written left to right. Input number 2 means 10. With p = 0.3, the chance of 01 is 0.3 and the chance of 10 is 0.7. Now start with 11. Swapping equal bits gives 11 again. Both ways of getting 11 count, so its chance is 0.3 + 0.7 = 1.",
+ "pcnot":"The left bit gives permission to flip the right bit. With p = 0.3 and input 10, the chance of 11 is 0.3. With input 00, the left bit blocks the flip. Even if the gate activates, the output stays 00. The chance of a change depends on the input.",
+ "reset":"A reset writes 0. With p = 0.3, a starting 1 has a 0.3 chance to become 0. A starting 0 stays 0 whether the gate activates or stays idle. Seeing a final 0 alone cannot tell you which bit the circuit started with.",
+ "copy":"Read the source bit on the left and the destination on the right. With p = 0.3 and input 10, copying produces 11 with chance 0.3. The other 0.7 stays at 10. Starting with 11 gives 11 either way. Copying leaves the source in place.",
+ "jump":"Read 10 as one token on the left and an empty place on the right. With p = 0.3, the token moves right to make 01 with chance 0.3. Start in 01 and there is no move to the left. In 11 the destination is already full. Only the column for 10 can split."
+}
 UNITS={
  "w2":[1,-4,4,.1],"p":[.3,.01,.99,.01],"x":[1,-3,3,.1],"y":[2,-3,3,.1],"gain":[2,-4,4,.1],"bias":[1,-4,4,.1],
  "a":[1,-3,3,.1],"b":[.5,-3,3,.1],"c":[0,-3,3,.1],"d":[1,-3,3,.1],
@@ -59,8 +69,8 @@ def build(legacy):
         key,title,why,plain,formula,terms,task,question,answer,reason=line.split("|")
         records[key]=(title,why,plain,formula,terms,task,question,float(answer.replace("−","-")),reason)
     for key,(gate,title,why,question,answer,reason) in GATES.items():
-        records[key]=(title,why,"For each input column, put 1 − p on its unchanged row and p on the branch destination. Add both if they coincide. The gate takes one logit. Initial state uses binary order, with 2 encoding 10 and 3 encoding 11.",
-         "G=(1-p)I+pB","G:transition matrix of "+gate+",p:sigmoid of the gate logit,I:idle identity matrix,B:active branch matrix of "+gate,
+        records[key]=(title,why,GATE_EXAMPLES[key],
+         "G=(1-p)I+pB","G:transition matrix of "+gate+",p:chance the gate activates. A sigmoid turns its logit score into this chance,I:identity matrix that keeps the input unchanged,B:matrix showing the result of activating "+gate,
          "Predict the nonzero rows before running. Change the input, then compare sampled counts with the selected column.",question,answer,reason)
     result={}
     for section,ids in SECTIONS.items():
