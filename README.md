@@ -1,5 +1,7 @@
 # Stochastic Lab 5.3 · development preview
 
+Start with [the instructional walkthrough](docs/INSTRUCTIONAL_AUDIT.md) or try `#/mc?stage=apply`. Enter 0.2 for the share of late trips, then ask for the rule to see how the share and its uncertainty differ. For lesson and question edits, follow the [instructional style guide](docs/INSTRUCTIONAL_STYLE_GUIDE.md).
+
 Learn and individual lessons now open one stage at a time. Try `#/broadcast?stage=visualize`. Select **b[1]**, change 20 to 25 and open **Calculate**. The selected output should be 27. Use **Compare** to pin a run and explore another offset. **Practice** opens an independent assessment. **Full reference** keeps the reading, native experiments and saved runs available.
 
 Try [the visual walkthrough](VISUAL_CONTEXT_REVIEW.md). At `#/functions?stage=calculate`, set the multiplier to −1 and compare the line and the substitution. In **Bayesian inference → Calculate**, tap the alarm among calm days. Its contribution helps explain why the posterior differs from the hit rate.
@@ -48,7 +50,7 @@ The lab uses one SQLite database at backend/lab.sqlite3. Keep the single-user se
 
 ## Interactive academy
 
-Use **Understand**, **Visualize**, **Calculate**, **Compare** and **Apply** to move through a lesson. **Focus** hides the curriculum and shows one stage at a time. Open **Explain another way** for an example, visual instructions, arithmetic or the mathematical rule. The second example doubles as a practice problem, followed by a further challenge. Lab progress is earned by solving a challenge and saving the verified result.
+Use **Understand**, **Visualize**, **Calculate**, **Compare** and **Apply** to move through a lesson. The main lesson shows one stage at a time. In **Full reference**, **Focus** hides the curriculum. Open **Explain another way** for an example, visual instructions, arithmetic or the mathematical rule. The second example doubles as a practice problem, followed by a further challenge. Lab progress is earned by solving a challenge and saving the verified result.
 
 Pin the current run as A. Edit a control for B, keep a shared seed for replay or resample to change the stream. **Run both** refreshes both sets of results. Named comparisons reopen from the original lesson or activity. They store settings and recompute outputs, so elapsed times may differ. The six comparison topics are available in the Gaussian, moments/conditional, Bayes, Monte Carlo, landscape and gate lessons. The browser circuit builder supports exact probability endpoints for demonstrations.
 

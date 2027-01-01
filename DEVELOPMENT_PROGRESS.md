@@ -1,5 +1,13 @@
 # Development progress · Stochastic Lab
 
+## 5.3 · plain-language learning and feedback
+
+Revised the opening questions, examples or actions across twelve chapters, 69 reference lessons, 36 lab guides and nine station or clinic briefs. Rewrote 372 practice prompts across the challenge, independent case, transfer and reference banks. The separate adaptive drills now name a concrete step to try. The reference tutor recognizes common intermediate answers in 35 lessons and lets the learner ask for the rule, a starting calculation or a full solution. See the [audit, screenshots and limits](docs/INSTRUCTIONAL_AUDIT.md) and [authoring guide](docs/INSTRUCTIONAL_STYLE_GUIDE.md).
+
+Local checkpoints include `8c8c2de` for challenge prompts, `13df215` for reference exercises, `383e6b7` for chapters, labs, missions and adaptive help, `b16e41b` for reference guidance, `57007ed` for worked steps, engine labels and feedback, and `7d06a20` for extended examples and native gate checks.
+
+The production build, 69 Django tests, nine numerical and curriculum suites and the 69-lesson render passed. WebKit exercised the 129 first challenge versions and 207 reference questions. Scoring keys and IDs remain stable. Use matching frontend and backend artifacts. No new dependency or database migration. Staging and learner evaluation remain open. Next, check older technical summaries and more complex code paths with someone encountering the terms for the first time.
+
 ## 5.3 · visual context and theme refinement
 
 Recovered the stage-based preview at `7b5c374` with its lesson URLs, per-tab drafts, synced records and independent challenge engine. The next review found missing chart context in the new screens, a white inspector in dark labs, subdued chart colors, and a calculation layout that put a Markov legend below the visible workspace. See the [review and capture pairs](VISUAL_CONTEXT_REVIEW.md).

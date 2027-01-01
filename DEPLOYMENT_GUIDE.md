@@ -2,6 +2,12 @@
 
 **Hold for staging and owner approval.** No commands in this guide were run on Lightsail. Use a private staging copy first. Keep NOVA, Nginx, the service unit and existing environment unchanged.
 
+## Instructional update
+
+This revision adds no migration, package change, secret or service setting. Ship the matching frontend build and backend in one release. Include the revised catalog, practice and challenge modules and all text files. In particular, `backend/guidance.txt` is required when the server starts. The two transfer files now carry hints used by the frontend. Roll back the backend and frontend together.
+
+After the normal service restart, open a fresh authenticated session and reload an existing installed app. Confirm that existing records are visible. In a disposable staging profile open `#/mc?stage=apply`, enter 0.2 and request the rule. It should distinguish the share of late trips from its standard error. Confirm that 0.04 is accepted. In Full reference, check that each follow-up gives its own hint. Open Chapter 4 and confirm that the original single warning gives 66.67% with default inputs. Use the [audit](docs/INSTRUCTIONAL_AUDIT.md) to compare. Keep these write tests on staging.
+
 ## Confirm the installation privately
 
 The owner supplied the following locations. backend/manage.py confirms that the serve command uses Waitress on loopback port 8000. backend/api.py serves frontend/dist. The unit, environment file, credential store and vhost are outside this checkout. Run as an operator with the appropriate service account privileges.
@@ -63,6 +69,9 @@ umask 077
 : "${STAGE:?Supply reviewed staging directory}"
 test -s "$STAGE/frontend/dist/index.html"
 test -s "$STAGE/backend/weather.py"
+for file in academy guidance stories reading practice transfer transfer_more; do
+    test -s "$STAGE/backend/$file.txt"
+done
 BACKUP=$(mktemp -d /var/lib/stochastic-lab/pre-release.XXXXXXXX)
 cd "$APP"
 rsync -ani --exclude='*.sqlite3*' --exclude='.env*' --exclude='__pycache__' "$STAGE/backend/" backend/
