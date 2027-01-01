@@ -1,5 +1,25 @@
 # Stochastic Lab release readiness
 
+## 5.4 · staging candidate, production hold
+
+Local checks passed on Windows during this development pass. Keep the label **5.4-preview** pending an Ubuntu rehearsal and owner acceptance. No migration, dependency change, credential change or production action in this pass. Use the [operator guide](DEPLOYMENT_GUIDE.md) for publication and rollback. New UI checks use a disposable server. The project venv used the local .packages/drf-test overlay and cached Playwright browsers.
+
+| Check | Evidence |
+| --- | --- |
+| Backend | 70 Django lab tests passed. These include assistance, auth, isolation and persistence. |
+| Mathematics | Frontend Node fixtures passed. elementary-test.mjs mapped 81 routes and executed all 27 authored examples. Native readiness executed NumPy, JAX JIT with gradient and Torx circuit draws locally. |
+| Build | TypeScript and Vite production build passed. Router directive warnings and a 560 kB minified reference chunk remain. |
+| WebKit learning | chapter_screens_test.py opened all 12 chapters across stages and inspected live calculation help. tutor_check.py opened 69 full references with live help, symbol inspection and answers. render_local.py also passed. |
+| Help | walkthrough_test.py traversed all 27 sequences on tablet and dark phone. elementary_browser_test.py checked tap interaction, selection colors, 20 → 25, live posterior, return state and guided assessment help. Viewports included 768×1024, 820×1180, 1024×768, 1180×820, 1366×768, 1920×1080 and 390×844 at different steps. |
+| Integration | screens_browser_test.py, adaptive_browser_test.py, studio_browser_test.py and challenge_catalog_test.py passed, including 129 first variants and repeat availability. hosted_preview_test.py passed owner, progress, origin, weather and JIT assertions but logged a Windows socket error (10038) during shutdown. Investigate before relying on that harness for clean teardown. |
+| Deployment | Local publish dry run, Git Bash syntax, native helper and three offline release tests passed. Fixtures cover WAL backup integrity, preservation of later writes, interpreter mismatch, missing content and stale served JS/version. |
+
+### Remaining acceptance checks
+
+1. Rehearse on a private Ubuntu clone with matching systemd, service user and proxy. Local WSL only lists Docker Desktop. No complete deployment, Git revision pin, lock contention, failed switch recovery, real service environment or rollback was exercised. Try a stale bundle and wrong interpreter, confirm preflight refusal, then check a known good release. Record a test note after switching and verify rollback preserves it. Inspect the authenticated external bundle and version independently.
+2. On a physical iPad, change b[1] to 25 and follow the seven steps. Rotate on step six, verify only the middle column changes, close, then move to Calculate. Test VoiceOver, zoom and Pencil. Compare the small bell example with the live warning. Explain why 50% and 66.67% can both be right.
+3. In disposable practice omit a repeated state. Try help and a fresh related set. Check that only unaided performance is independent across devices. Check saved notebook models, CPU diagnostics, login and logout. No physical device or human learning evaluation has been performed.
+
 ## 5.3 · local evaluation only
 
 Use the frontend bundle and backend together. Backend changes cover validation of a study cursor with a named stage in `backend/api.py` and a presentation hint for the cubic counterexample in `backend/transfer_bank.py`. Existing cursor forms remain valid. No schema migration, dependency upgrade, new service, credential or environment change is required. Deployment is on hold. No production access was used.

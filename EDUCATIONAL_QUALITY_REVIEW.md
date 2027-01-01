@@ -1,5 +1,26 @@
 # Educational quality review
 
+## 5.4 guided help review
+
+This is an editorial walkthrough and automated interaction review. No learner study was conducted. Chapter tests open the lesson, use its independent stages and inspect the calculation dialog. A passing route cannot tell us if a learner can explain the answer. Use the last column as an oral transfer check without the screen.
+
+| Chapter | Problem, visible relationship and remaining gap | Ask the learner |
+| --- | --- | --- |
+| 1 Foundations | Crate count changes the quote. The example separates the fixed fee and rate. Bridge from this one rule to a price row still takes practice. | Which part changes for one more crate? |
+| 2 Distributions | Four trip times show how an equal average can hide delays. Four observations give little evidence about rare events. | What can you count that a mean hides? |
+| 3 Conditioning | Select groups of days. The log stays fixed as the group shrinks. The red cards show a special case of independence. | Could a different set of cards change the chance? |
+| 4 Inference | The bell picture and current sensor use different populations. The two live products separate genuine and false alarms. | Why can a sensitive alarm still be wrong? |
+| 5 Processes | Two incoming storm shares explain the next forecast. The walkers illustrate one step only. | Which starting group did your answer leave out? |
+| 6 Simulation | Delivery successes accumulate. Error scales concern repeated batches. The simple trips are illustrative. | Can more trips fix an unrealistic failure rate? |
+| 7 Chains | Contrast a redraw with a rejected proposal. The visit record preserves repeats. A short trace cannot establish good mixing. | Which room loses time if you drop repeated visits? |
+| 8 Energy | Match costs become weights and then chances. Temperature changes the spread. | Can a sample include an expensive pair? |
+| 9 Computing | The order of averaging and testing changes the question. Compare three decisions with one decision about a mean. | Which intermediate shape lets you count successes? |
+| 10 Circuits | Each gate splits probability. Browser frequencies vary. Copying into an empty target is a special case. | Can two flips cancel? |
+| 11 Decisions | The bowl connects height and slope to smaller steps. The reserve decision also needs constraints. | Could a larger downhill step make things worse? |
+| 12 Capstone | The buoy clue leads to a forecast, a price and a service goal. The simple bell covers only the evidence step. | Which uncertainty could reverse your choice? |
+
+Reference checks exercise the live panel, notation and practice. Some family examples teach a prerequisite only. Examples and code use fixed small inputs. A change in the illustration never changes a stored experiment. The coach can target 15 recognized patterns and otherwise uses the existing lesson. Review specialist mappings and coincidental overlap with scored questions before extending help. The check inside the dialog is self-review.
+
 ## Method
 
 I reviewed the chapter definitions, learner controls, explanations, incorrect-answer paths and representative rendered transitions twice, before and after integration. The test cases probe arithmetic, visible consequences and feedback. The ratings below are editorial judgements about the tasks. They are neither learner test scores nor evidence of long-term learning.

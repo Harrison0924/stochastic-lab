@@ -1,6 +1,14 @@
 # Development progress · Stochastic Lab
 
-## 5.4 · elementary explanation preview
+## 5.4 · guided help and release review
+
+Starting at d2debbe, 65183d0 connected workbenches and run calculations. 5064727 added walkthroughs, feedback and related practice. 3bfbb28 added offline deployment checks and native preflight. 569fa7e added selected calculations for arrays, products, warnings, transitions, Gibbs and Metropolis steps, energy, computation, messages and gates. Live help reads the state at opening. Reopen it after an edit. Independent challenge help uses a separate example and records assistance before display.
+
+[Try a column](docs/elementary/walk-2.png) → [read the equation](docs/elementary/walk-4.png) → [apply it to your own data](docs/elementary/walk-live.png). In the small example the middle offset is 20. In the edited model it is 25. The same two places change. A phone screenshot exposed a logo selector coloring every cell. The revised test checks the computed colors in addition to the selected attributes.
+
+See [release checks](RELEASE_READINESS.md) and the [chapter review](EDUCATIONAL_QUALITY_REVIEW.md). Remaining work includes observing a learner on iPad, checking specialist comparisons and rehearsing the whole deployment on an isolated Ubuntu clone.
+
+## 5.4 · original elementary explanation preview at d2debbe
 
 The lesson header, prerequisite dialogs, model studio and challenge screen offer **Explain it like I'm 7**. Each topic starts with an everyday situation. Change a small example and switch between Simple, Beginner, Worked, Math and Code. The Python snippets are for reading. No learner code goes to the server. Return to work or Escape dismisses the dialog.
 

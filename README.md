@@ -1,6 +1,6 @@
 # Stochastic Lab 5.4 · development preview
 
-Choose **Explain it like I'm 7** for a small example. Use the level buttons to see how the same idea becomes a calculation, a rule and a short program. Return to work keeps your inputs. In a challenge, opening help counts as guided practice. See [examples and limits](DEVELOPMENT_PROGRESS.md) and the [separate 5.3 deployment procedure](DEPLOYMENT_GUIDE.md).
+Choose **Explain it like I'm 7** for a small example. Select **Walk me through** for seven short steps. Try changing a highlighted group, read the rule, then compare it with your current work. The final question checks the small example and carries no grade. Use the level buttons to see how the same idea becomes a calculation, a rule and a short program. Return to work keeps your inputs. In a challenge, opening help counts as guided practice. See [examples and limits](DEVELOPMENT_PROGRESS.md) and the [5.4 staging and deployment procedure](DEPLOYMENT_GUIDE.md).
 
 Start with [the instructional walkthrough](docs/INSTRUCTIONAL_AUDIT.md) or try `#/mc?stage=apply`. Enter 0.2 for the share of late trips, then ask for the rule to see how the share and its uncertainty differ. For lesson and question edits, follow the [instructional style guide](docs/INSTRUCTIONAL_STYLE_GUIDE.md).
 
