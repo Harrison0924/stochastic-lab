@@ -24,6 +24,13 @@ with sync_playwright() as play:
                 expect(p.locator(".s53-line")).to_contain_text("5 crates")
             if key=="calculate":
                 expect(p.locator(".s53-line")).to_be_visible()
+                p.get_by_role("button",name="Explain it like I'm 7",exact=True).first.tap()
+                dialog=p.get_by_role("dialog",name="Simple example")
+                expect(dialog.locator(".tiny-live")).to_be_visible(timeout=5000)
+                assert dialog.locator(".tiny-live").inner_text().strip()!="Your model ·"
+                assert dialog.evaluate("d=>d.scrollWidth<=d.clientWidth+1"),topic
+                dialog.get_by_role("button",name="Return to work").tap()
+                expect(dialog).not_to_be_visible()
             if key=="compare":
                 expect(p.locator(".s53-columns")).to_be_visible()
             if key=="apply":

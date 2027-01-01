@@ -25,6 +25,13 @@ with sync_playwright() as pw:
         expect(page.get_by_text("Read the numbers", exact=True)).to_be_visible()
         expect(page.locator(".katex-error")).to_have_count(0)
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), key
+        page.locator("header .tiny-open").first.tap()
+        dialog=page.get_by_role("dialog",name="Simple example")
+        expect(dialog.locator(".tiny-live")).to_be_visible(timeout=5000)
+        assert dialog.evaluate("e=>e.scrollWidth<=e.clientWidth+1"),key
+        assert not any(v in dialog.locator(".tiny-live").inner_text() for v in ("[object Object]", "NaN")),key
+        dialog.get_by_role("button",name="Return to work").tap()
+        expect(dialog).not_to_be_visible()
         expect(page.locator(".control")).to_have_count(len(spec["fields"]))
         symbols = page.locator(".expression").first.locator("[data-symbol]")
         expect(symbols.first).to_have_attribute("tabindex", "0")

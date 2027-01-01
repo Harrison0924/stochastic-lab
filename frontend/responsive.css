@@ -63,7 +63,7 @@ html {scroll-padding-top:72px}
 }
 @media(max-width:380px){
  header strong {font-size:14px}
- header span {font-size:18px;padding:2px 4px;margin-right:3px}
+ header>strong a span {font-size:18px;padding:2px 4px;margin-right:3px}
  header button {padding:4px}
  .shell section {padding:10px}
  .vl .lab-fields {grid-template-columns:100%}

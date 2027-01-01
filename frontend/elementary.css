@@ -28,3 +28,8 @@ header .tiny-dialog strong{display:inline;font-size:16px}
 .tiny-dialog summary{cursor:pointer;min-height:44px;padding:10px 0}
 .tiny-dialog[open]{box-sizing:border-box;text-wrap:pretty;white-space:normal}
 .tiny-demo td button{min-width:44px}
+
+.tiny-cells{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(124px,100%),1fr));gap:4px;margin:8px 0;max-height:24dvh;overflow:auto}
+.tiny-cells span{font-size:14px;font-variant-numeric:tabular-nums;border:1px solid var(--line);border-radius:6px;text-align:center;padding:5px;overflow-wrap:anywhere}
+.tiny-live{overflow-wrap:anywhere}
+.tiny-live meter{display:block;width:100%;height:20px;accent-color:var(--accent)}

@@ -46,6 +46,11 @@ with sync_playwright() as pw:
         expect(d).to_contain_text("same three instructions")
         tap("Back")
         expect(d.locator(".tiny-live")).to_contain_text("25")
+        expect(d.locator('.tiny-live [data-on=true]')).to_have_count(2)
+        expect(d.locator('.tiny-live')).to_contain_text("2 + 25 = 27")
+        assert d.locator(".tiny-live .tiny-cells span").evaluate_all(
+            "cells=>new Set(cells.map(c=>getComputedStyle(c).backgroundColor)).size===2")
+        p.screenshot(path=shots/"walk-live.png")
         tap("All levels")
         p.set_viewport_size(dict(width=1180,height=820))
         p.screenshot(path=shots/"boxes.png")

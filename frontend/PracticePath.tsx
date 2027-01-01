@@ -1,3 +1,4 @@
+import {useElementary} from './Elementary'
 import {ReadingPlot,type PlotData} from './ReadingPlot'
 import {useDraft,useReading} from './Screen'
 import {useState} from 'react'
@@ -86,6 +87,13 @@ function Walk({complete}:ExerciseProps){
  const [choice,pick]=useDraft('Walk.choice',-1)
  const previous=usePrior({state,method,draw,probability})
  const [last,save]=useDraft('Walk.last','')
+ useElementary(method?'gibbs':'chains',<>
+  Keep the left bit. {method?'Pick the right bit using both weights.':'Try flipping the right bit. Compare its weight to the current one.'}
+  <div className="tiny-cells"><span>Start {bit(state)}<br/>weight {b}</span><span>Other {bit(to)}<br/>weight {a}</span><span data-on>Record {bit(next)}</span></div>
+  Switch chance {method?a+' / ('+a+' + '+b+')':'min(1, '+a+' / '+b+')'} ≈ {pct(probability)}.
+  Draw {draw} {next===state?'keeps us here. Count this turn too, or the visit totals can mislead.':'moves us to the other pair.'}
+  {!!visits.length&&<p>Recorded so far · {visits.slice(-10).map(bit).join(' → ')}</p>}
+ </>)
  const reading=useReading({title:'Will the right bit change?',
  plot:{kind:'bars',label:'One update from '+bit(state),unit:'%',x:'Next state',
  labels:['Switch to '+bit(to),'Stay at '+bit(state)],range:[0,100],values:[100*probability,100*(1-probability)],
@@ -120,6 +128,12 @@ function Energy({complete}:ExerciseProps){
  const [penalty,set]=useDraft('Energy.penalty',0),[temp,heat]=useDraft('Energy.temp',1),[focus,pick]=useDraft('Energy.focus',0),[answer,choose]=useDraft('Energy.answer',-1)
  const costs=[0,penalty,penalty,0],p=weights(costs,temp)
  const previous=usePrior({penalty,temp,joint:p[3]})
+ useElementary('energy',<>
+  Mismatches cost {penalty}. At temperature {temp}, give each pair tickets worth exp(−cost / {temp}). Divide by all tickets to turn them into chances.
+  <div className="tiny-cells">{p.map((v,i)=><span data-on={i===focus} key={i}>{bit(i)} · cost {costs[i]}<br/>{pct(v)}</span>)}</div>
+  {previous&&<>Chance of 11 changed from {pct(previous.joint)} to {pct(p[3])}. </>}
+  The two matching pairs still tie. Sampling allows a costly pair too. Minimizing picks only a cheapest pair.
+ </>)
  const reading=useReading({title:'Which pair is most likely?',plot:{kind:'bars',label:'Pair probabilities',unit:'%',x:'State',labels:p.map((_,i)=>bit(i)),values:p.map(v=>100*v),range:[0,100],note:'Each bit marks a failure. Compare mismatches 01 and 10 with the aligned states.'},values:p.map((v,i)=>bit(i)+' · '+pct(v)),columns:2,entries:[['Mismatch cost',penalty],['Temperature',temp],['Both fail',pct(p[3])]],
  steps:['Costs in order 00, 01, 10, 11 · '+costs.join(', '),'Each mismatch has weight exp(−'+penalty+' / '+temp+') ≈ '+Math.exp(-penalty/temp).toFixed(4),'Total weight = 2 + 2 × exp(−'+penalty+' / '+temp+')','P(11) = 1 / total ≈ '+pct(p[3])],impact:'Higher mismatch cost favors agreement. Both matching pairs have the same weight.'})
  if(reading)return reading

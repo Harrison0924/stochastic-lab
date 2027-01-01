@@ -51,7 +51,13 @@ function Bayes({complete}:ExerciseProps){
  const p=twice?posterior:.2
  const a=update(p,hit,falseAlarm)
  const prev=usePrior({p,hit,falseAlarm,posterior:a.p})
- useElementary('inference','Before the reading '+pct(p)+'. Of all days, '+pct(a.storm)+' have storms and warnings and '+pct(a.calm)+' have calm weather and warnings. Divide the storm part by both parts together. The updated chance is '+pct(a.p)+'.')
+ useElementary('inference',<>
+  {prev&&<>Last estimate {pct(prev.posterior)}. </>}A warning sounds on {pct(hit)} of storm days and {pct(falseAlarm)} of calm days. These are the chances of hearing the clue.
+  <div className="tiny-cells"><span>Storm and bell<br/>{pct(p)} × {pct(hit)} ≈ {pct(a.storm)}</span><span>Calm and bell<br/>{pct(1-p)} × {pct(falseAlarm)} ≈ {pct(a.calm)}</span></div>
+  Before the reading {pct(p)}<meter aria-label="Prior" value={p}/>
+  After the reading {pct(a.p)}<meter aria-label="Posterior" value={a.p}/>
+  Keep only bell days. Divide the storm part by both parts together. {hit===falseAlarm?'Both groups ring equally often. The bell tells us nothing here.':hit>falseAlarm?'The bell favors a storm.':'A bell favors calm weather.'} The day itself has not changed.
+ </>)
  const direction=hit>falseAlarm?0:hit===falseAlarm?1:2
  const exposure=50*a.p
  const reason=focus<0?'Inspect either branch of the warning population.':
@@ -99,7 +105,7 @@ function Weather({complete}:ExerciseProps){
  const flows=factors.map((v,k)=>v*start[k])
  const prior=usePrior({a,b,day,risk:flows[1]+flows[3]})
  useElementary('processes',a<0||b<0?'Choose both rates. Tomorrow’s storms can start on either a calm day or a storm day.':
-  'Day '+day+'. From calm, '+pct(1-p)+' × '+pct(a)+' ≈ '+pct(flows[1])+'. From storm, '+pct(p)+' × '+pct(b)+' ≈ '+pct(flows[3])+'. Add these separate ways to end in storm. Risk '+(prior&&prior.a>=0&&prior.b>=0?pct(prior.risk)+' → ':'')+pct(flows[1]+flows[3])+'. The rest ends calm.')
+  <><div className="tiny-cells"><span>Calm → storm<br/>{pct(flows[1])}</span><span>Storm → storm<br/>{pct(flows[3])}</span></div>{'Day '+day+'. From calm, '+pct(1-p)+' × '+pct(a)+' ≈ '+pct(flows[1])+'. From storm, '+pct(p)+' × '+pct(b)+' ≈ '+pct(flows[3])+'. Add these separate ways to end in storm. Risk '+(prior&&prior.a>=0&&prior.b>=0?pct(prior.risk)+' → ':'')+pct(flows[1]+flows[3])+'. The rest ends calm.'}</>)
  const rand=randomStream(237)
  let storm=rand()<posterior
  const path=[storm]

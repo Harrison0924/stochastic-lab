@@ -32,7 +32,7 @@ export const ideas:Idea[]=[
 export const findIdea=(key:string)=>ideas.findIndex(row=>row[0].split(' ').includes(key))
 
 export const rules:Record<string,string>={
- foundations:'f(x) = mx + b. Multiply the input x by the unit price m and add the one-time fee b.',
+ foundations:'f(x) = mx + b. Multiply the bag count x by the unit price m and add the one-time fee b.',
  arrays:'A[i,j,k] gives a box address. Count from zero along each direction (axis). i chooses the shelf, j the row and k the place. d, r and c count shelves, rows and places. For shape (d,r,c), 0 ≤ i < d, 0 ≤ j < r and 0 ≤ k < c.',
  broadcast:'Y[i,j] = A[i,j] + b[j]. A holds the old counts and Y the new ones. The extra amount b uses only column j, so it stays the same when row i changes.',
  reduce:'y[j] = Σᵢ A[i,j]. Add over every row i while holding column j fixed.',
@@ -48,16 +48,16 @@ export const rules:Record<string,string>={
  covariance:'Cov(X,Y) = E[(X − E[X])(Y − E[Y])]. E means average. Divide by both nonzero standard deviations for correlation.',
  conditioning:'P(A given B) = P(A and B) / P(B), with P(B) > 0. Independence means this equals P(A).',
  inference:'P(S given B) = P(B given S)P(S) / P(B). S means storm. B means bell. Count all bells below the line.',
- processes:'p′ⱼ = Σᵢ pᵢ Tᵢⱼ. Multiply each starting share by its chance of going to j and add the flows.',
+ processes:'p′ⱼ = Σᵢ pᵢ Tᵢⱼ. i is the starting place, j the destination. Multiply the share pᵢ at i by the chance Tᵢⱼ of going to j. Add the flows to find the new share p′ⱼ. A distribution that stays the same after a step is stationary.',
  simulation:'Estimated share = successes / N. Standard error = √(p(1 − p)/N) for N independent yes-or-no draws with chance p.',
  chains:'Acceptance = min(1, w(new)/w(old)) for symmetric proposals and a positive starting weight. Unequal proposals require a correction.',
  gibbs:'Draw A from P(A given B), then B from P(B given the new A). Each step holds the other value fixed.',
- mixing:'ρ(k) = Corr(Xₜ, Xₜ₊ₖ) for a stationary chain with finite positive variance. The lag k counts steps apart.',
- energy:'P(x) = exp(−E(x)/T) / Z. E is cost, T is positive temperature and Z sums the weights.',
- compute:'yᵢ = f(xᵢ). Mapping f across a list keeps each result paired with its input.',
- autodiff:'For y = g(f(x)), dy/dx = g′(f(x)) f′(x). Multiply the two local slopes.',
+ mixing:'ρ(k) = Corr(Xₜ, Xₜ₊ₖ) for a stationary chain with finite positive variance. Xₜ is the value on turn t. The lag k counts turns apart. Corr compares how the two values rise and fall together. Stationary means the distribution stays the same from turn to turn.',
+ energy:'P(x) = exp(−E(x)/T) / Z. Each arrangement x has cost E(x). With positive temperature T, exp turns the scaled negative cost into a weight. Divide by the sum Z of all weights to get a chance.',
+ compute:'yᵢ = f(xᵢ). At position i the rule f turns score xᵢ into result yᵢ. Doing this for a batch is vectorization. Compilation prepares the operations for reuse with compatible inputs.',
+ autodiff:'For y = g(f(x)), dy/dx = g′(f(x)) f′(x). The first rule f changes x, then g changes the result to give y. Multiply their slopes to find the overall rate of change dy/dx. Finding these slopes is differentiation. A table of rates for several inputs and outputs is called a Jacobian.',
  network:'P(A,B) = P(A)P(B given A). A is the leak, B the wet floor.',
- factors:'P(a,b) = f(a,b)g(a) / Z. Sum all products to find Z. The message to b sums over the possible a values.',
+ factors:'P(a,b) = f(a,b)g(a) / Z. f scores the pair of lights a,b and g scores a alone. Divide by the sum Z of all products (normalization). For each b, add over both settings of a (marginalization).',
  circuits:'P(output j) = Σᵢ P(input i)P(j given i). A gate moves each input share according to its own rule.'
 }
 

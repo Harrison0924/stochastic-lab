@@ -2,8 +2,8 @@ import React,{useEffect,useRef,useState} from 'react'
 import {ideas,findIdea,rules,walks} from './elementaryLibrary'
 import './elementary.css'
 
-type Example={key:string,live?:string,reading?:string}
-export function useElementary(key:string,live?:string,reading?:string){
+type Example={key:string,live?:React.ReactNode,reading?:string}
+export function useElementary(key:string,live?:React.ReactNode,reading?:string){
  useEffect(()=>{
   const send=(e:Event)=>{const ctx=(e as CustomEvent).detail;if(reading)ctx.reading=reading;else if(!ctx.live&&key)Object.assign(ctx,{key,live})}
   window.addEventListener('elementary-context',send)
@@ -80,7 +80,13 @@ function Toy({topic}:{topic:string}){
  if(topic==='processes')return <>{button('Start',0)}{button('One step',1)}{strip(i*3,10)}<output>Expected across · {i*3}　Here · {10-i*3}</output></>
  if(topic==='decisions'||topic==='tangent'){
  const x=[3,1.5,.75][i]
- return <>{[3,1.5,.75].map((v,k)=>button('x = '+v,k))}<output>Height {x*x}　Slope {2*x}</output><progress value={x*x} max="9" aria-label="Height"/></>
+ return <><svg viewBox="0 0 250 110" width="100%" style={{maxHeight:135}} role="img" aria-label={'Height '+x*x+' above the bottom at zero. Slope '+2*x}>
+ <path d="M12 94H238 M125 94V6" fill="none" stroke="currentColor"/>
+ <path d="M20 13 Q125 175 230 13" fill="none" stroke="var(--accent)" strokeWidth="3"/>
+ <circle cx={125+35*x} cy={94-9*x*x} r="6" fill="currentColor"/>
+ <text x="117" y="108" fill="currentColor">0</text><text x="229" y="108" fill="currentColor">x</text>
+ <text x="69" y="14" fill="currentColor">height</text>
+ </svg><br/>{[3,1.5,.75].map((v,k)=>button('x = '+v,k))}<output>Height {x*x}　Slope {2*x}</output><progress value={x*x} max="9" aria-label="Height"/></>
  }
  return null
 }
@@ -107,18 +113,18 @@ export function Elementary({topic,assist,disabled=false}:{topic:string,assist?:(
  const active=findIdea(origin.key)===idx
  const key=routes.split(' ')[0],formal=rules[key]
  const [tryIt,check,answer]=walks[key]
- const caption=[idea,scene,tryIt,why,formal,math,check][step]
+ const caption=[idea,scene,tryIt,why,formal,step===5&&active&&origin.live?'Now follow the same idea in your work.':math,check][step]
  const next=(n:number)=>{walk(n);ref.current?.scrollTo(0,0)}
  return <><button type="button" className="tiny-open" disabled={disabled} onClick={open}>Explain it like I'm 7</button>
  <dialog className="tiny-dialog" aria-label="Simple example" ref={ref} onClose={()=>setShown(false)}>{shown&&<>
- <div className="tiny-top"><strong>Separate example</strong><button onClick={()=>ref.current.close()}>Return to work</button></div>
+ <div className="tiny-top"><strong>{step===5&&active&&origin.live?'Back to your values':'Separate example'}</strong><button onClick={()=>ref.current.close()}>Return to work</button></div>
  {!assist&&<select aria-label="Choose an idea" value={idx} onChange={e=>{choose(+e.target.value);go(0);next(-1)}}>{ideas.map((row,n)=><option key={n} value={n}>{row[1]}</option>)}</select>}
  <h2>{title}</h2>
  {step<0?<><p>{idea}</p><p>{scene}</p></>:<section aria-live="polite">
- <b>{step+1} / 7 · {['The idea','Picture it','Try it','What this tells us','Read the rule','Work it out','Quick check'][step]}</b>
+ <b>{step+1} / 7 · {['The idea','Picture it','Try it','Why it matters','Read the rule','Work it out','Quick check'][step]}</b>
  <p>{caption}</p></section>}
- <div className="tiny-demo" hidden={step===0}><Toy key={idx} topic={routes.split(' ')[0]}/></div>
- {(step<0||step===5)&&active&&origin.live&&<p className="tiny-live"><b>Your model</b> · {origin.live}</p>}
+ <div className="tiny-demo" hidden={step===0||step===5&&active&&!!origin.live}><Toy key={idx} topic={routes.split(' ')[0]}/></div>
+ {(step<0||step===5)&&active&&origin.live&&<div className="tiny-live"><b>Your model</b> · {origin.live}</div>}
  {step>=0?<>{step===6&&<details><summary>Check my thinking</summary><p>{answer}</p></details>}
  <div className="tiny-nav"><button onClick={()=>next(step-1)}>Back</button>
  <button onClick={()=>next(-1)}>All levels</button>

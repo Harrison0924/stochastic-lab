@@ -116,7 +116,16 @@ export function ArrayBench({initial=0}:{initial?:number}){
  }
  const focus=source==='b'?touched:calc?.pairs.flatMap(([l],i)=>l===ai?[i]:[])??[]
  const old=prev&&note?broadcast(prev.a,prev.b)?.out:undefined
- useElementary(['arrays','broadcast','reduce','broadcast'][page],page===3?undefined:page===0?'Shape '+shapeText(a.shape)+'. '+name+' holds '+a.data[k]+'.':!y?'These sizes do not fit. Match from the right.':page===2?'Highlighted group · '+operation+(op==='mean'?' then divide by '+parts.length:'')+' → '+final+'. Output shape '+shapeText(red.out.shape):[note?.what,note?.where,note?.fixed,'Selected box · '+line(cell)].join(' '))
+ useElementary(['arrays','broadcast','reduce','broadcast'][page],page===3?undefined:<>
+  {note&&<p>{note.what} {note.where} {note.why} {note.fixed}</p>}
+  {page===0?<>Shape {shapeText(a.shape)}. {name} holds {a.data[k]}. {rank>0?'Read the address from left to right, starting at zero for each direction.':'A single value needs no address.'}</>:
+   !y?'These sizes do not fit. Match from the right. Each pair must agree or include a one.':
+   page===2?<>{dim===null?'Gather every cell.':'Gather cells along the '+names[dim]+' direction. Hold the other positions still.'}
+    <div className="tiny-cells">{members.map(m=><span key={m} data-on={m===cell}>Y{slot(y,m)} = {y.data[m]}</span>)}</div>
+    {op} · {operation}{op==='mean'?' then divide by '+parts.length:''} → {final}. Shape {shape} → {shapeText(red.out.shape)}. {keep?'Keep each combined direction at size one.':'One result per group replaces the combined directions.'}</>:
+   <>{source==='b'?'Each lit box uses '+name+'. Changing that instruction reaches every lit box.':'Each lit answer uses '+name+'.'} Unlit answers use other entries.
+    <div className="tiny-cells" style={sensorTable?{gridTemplateColumns:"repeat(3,minmax(0,1fr))"}:undefined}>{calc.pairs.map((_,m)=><span key={m} data-on={focus.includes(m)}>Y{slot(y,m)}<br/>{line(m)}</span>)}</div></>}
+ </>)
  const scope=useScope(),stage=useStage(),setDeck=useContext(SetPractice)
  useLayoutEffect(()=>{if(scope)setDeck(['arrays','broadcast','reduce'][page])},[scope,page,setDeck])
  if(scope&&stage!==1){

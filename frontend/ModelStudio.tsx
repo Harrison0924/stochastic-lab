@@ -68,6 +68,15 @@ function Inference({m,v}:{m:Model,v:number}){
  const exact=infer(m),names=m.vars.map(x=>x.name).concat(m.tables.map((_,i)=>'φ'+(i+1)))
  const frame=runs?.history[round],step=draws?.trace[tick]
  const result=frame?.belief??exact.marginal(draws.empirical,v)
+ useElementary(frame?'factors':mode===2?'gibbs':'simulation',<>
+  {names[v]} · read in order {m.vars[v].states.join(', ')}.
+  {frame?<><p>Round {round+1}. Each rule sends a list of votes. For each possible answer, add the votes from matching rows. Divide by the total so the shares add to one.</p>
+   {Object.keys(frame.terms).map(edge=><p key={edge}>{names[+edge.split(',')[0]]} → {names[v]} · {str(frame.edges[edge])}</p>)}
+   {runs.loop?'A vote can circle back and count twice. Check against the exact result.':'Once all branches have reported, these rules on a tree give the exact answer.'}</>:
+   <p>Draw {tick+1}. {step.i>=0?'Keep the other choices still and draw '+names[step.i]+' again. Start at '+id(exact.rows[step.start].x)+'. ':'Draw a whole row. '}
+   The random number {fmt(step.u)} selects {id(exact.rows[step.end].x)}. {step.i>=0&&step.start===step.end?'It stayed put. This visit still counts.':''}</p>}
+  <p>{frame?'Combined votes':count+' draws'} · {str(result)}. Exact · {str(exact.marginal(exact.after,v))}. The underlying rules stay fixed.</p>
+ </>)
  return <div><div className="ms-actions">{['Messages','Independent','Gibbs'].map((name,i)=>
   <button key={i} aria-pressed={mode===i} onClick={()=>show(i)}>{name}</button>)}</div>
  {frame?<><p>A factor is a table of weights. A message is a list with one number for each possible value. At a variable, multiply the evidence and incoming numbers for that value. Leave out the message from the neighbor you are replying to. At a factor, add the products for rows that agree on that value. Divide each message by its total.</p>
@@ -132,7 +141,7 @@ function Network({m,change,compare}:{m:Model,change:Change,compare?:Experiment})
  const tag=(i:number)=>m.vars[i].name
  const old=compare&&compare.kind!=='circuit'&&JSON.stringify(compare.vars)===JSON.stringify(m.vars)?infer(compare):null
  const before=r.marginal(r.before,v),after=r.marginal(r.after,v)
- useElementary(m.kind==='bayes'?'network':'factors',a.name+' in order '+a.states.join(', ')+'. Before clues ['+str(before)+']. After ['+str(after)+']. Multiply the rules for each row. Keep matching rows and add their weights for each state. Divide by the surviving total when it is positive. The clues filter rows without rewriting the rules.')
+ useElementary(page===3&&r.e?'':m.kind==='bayes'?'network':'factors',!r.e?'No row fits all your clues with positive weight. The total is zero, so dividing cannot give updated chances. Try removing one clue.':a.name+' in order '+a.states.join(', ')+'. Before clues ['+str(before)+']. After ['+str(after)+']. Multiply the rules for each row. Keep matching rows and add their weights for each state. Divide by the surviving total when it is positive. The clues filter rows without rewriting the rules.')
  const selected=f?offset(m,f.scope,now.x):-1
  const event=target===undefined||target>=a.states.length?a.states.length-1:target
  const surviving=r.rows.filter(t=>t.ok&&t.x[v]===event)

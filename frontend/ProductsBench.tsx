@@ -28,12 +28,13 @@ export function ProductsBench({dot=false}:{dot?:boolean}){
   store([...models.slice(-15),edited])
  }
  const label=(v:number)=>dot?'Component '+v:'Pair '+v
- useElementary(dot?'vectors':'matrices',[
+ useElementary(dot?'vectors':'matrices',<>{[
   note?.what,note?.where,note?.why,note?.fixed,
   dot?'Each quantity meets its own price.':'Row i = '+row+' of A meets column j = '+col+' of B. Count from zero.',
   'Pair k = '+k+' contributes '+values[k]+'.',
   pairs.map(([l,r])=>a.data[l]+' × '+b.data[r]).join(' + ')+' = '+values.join(' + ')+' = '+out.data[dest]+'.'
- ].join(' '))
+ ].join(' ')}
+ <div className="tiny-cells">{pairs.map(([l,r],t)=><span key={t} data-on={k===t}>A{slot(a,l)} × B{slot(b,r)}<br/>{a.data[l]} × {b.data[r]} = {values[t]}</span>)}</div></>)
  const scope=useScope(),stage=useStage()
  if(scope&&stage!==1){
   const price=dot?b.data[j]:a.data[i]
