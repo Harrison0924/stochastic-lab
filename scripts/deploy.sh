@@ -88,6 +88,12 @@ run_release(){
     old=$(git rev-parse HEAD)
     git fetch origin main
     target=$(git rev-parse FETCH_HEAD)
+    if [[ $mode == deploy && -n ${LAB_RELEASE_SHA:-} ]]; then
+        [[ $LAB_RELEASE_SHA =~ ^[0-9a-f]{7,40}$ ]] || die "Supply a Git SHA"
+        pinned=$(git rev-parse --verify "$LAB_RELEASE_SHA^{commit}")
+        git merge-base --is-ancestor "$pinned" "$target"
+        target=$pinned
+    fi
     if [[ $mode == rollback ]]; then
         ls -d "$store"/backup-* || die 'No backups'
         prev=$(cat "$store/previous")
@@ -128,6 +134,7 @@ for f in ('requirements.txt','requirements-full.lock'):
 PY
     (cd "$stage/backend"; "$py" manage.py check)
     if [[ $mode == rollback ]]; then
+        git diff --quiet "$old" "$target" -- '*/migrations/*' || die 'Schema review required'
         cp -a "$prev/dist" "$stage/frontend/dist"
         if (( !dry )); then
             read -rp "Type ROLLBACK to return to $target and keep current data: " reply
@@ -177,7 +184,7 @@ PY
     phase=assets
     if [[ $mode == deploy ]]; then
         version=5.3
-        if [[ -f $app/frontend/Elementary.tsx ]]; then version=5.4-preview; fi
+        if [[ -f $stage/frontend/Elementary.tsx ]]; then version=5.4-preview; fi
         "$py" -c "$helper" version "$stage/frontend/dist" "$target" "$built" "$version"
     fi
     chmod -R a+rX "$stage/frontend/dist"

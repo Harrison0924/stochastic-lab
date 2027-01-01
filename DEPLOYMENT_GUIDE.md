@@ -26,12 +26,15 @@ git fetch origin main
 git rev-parse FETCH_HEAD
 BOOT=$(mktemp -d /srv/stochastic-lab/releases/bootstrap.XXXXXXXX)
 git archive FETCH_HEAD scripts | tar -x -C "$BOOT"
+# First deployment of 5.3 only, using the latest reviewed bootstrap tools
+export LAB_RELEASE_SHA=$(git rev-parse --verify 'eb0f904^{commit}')
 bash "$BOOT/scripts/deploy.sh" --dry-run
 # after reviewing the plan
 bash "$BOOT/scripts/deploy.sh"
+unset LAB_RELEASE_SHA
 ```
 
-Later, run these from the app directory. Deployment uses a detached checkout of the fetched main tip. Never pull or edit the server checkout. Each command fetches again, so keep main stable during review.
+The pin must be on fetched main and at or ahead of the server revision. Use the latest bootstrap scripts for pins. The 5.3 snapshot itself predates this option. Without the pin, the next deployment would install the latest published main, including the elementary preview. Later, run these from the app directory. Deployment uses a detached checkout of the fetched main tip. Never pull or edit the server checkout. Each command fetches again, so keep main stable during review.
 
 ```bash
 bash scripts/deploy.sh --dry-run
