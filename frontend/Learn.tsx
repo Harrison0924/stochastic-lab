@@ -22,9 +22,9 @@ function Transfer({unit,pass}:{unit:Chapter,pass:()=>void}){
  const [question,a,b,correct,why]=unit.transfer
  return <section><h3>Try a different setting</h3><p>{question}</p>
  {[a,b].map((label,k)=><button key={k} className="dispatch" aria-pressed={choice===k} onClick={()=>{set(k);if(k===correct)pass()}}>{label}</button>)}
- {choice>=0&&<p role="status">{choice===correct?'That follows. '+why:'Reconsider the assumption. '+why}</p>}
+ {choice>=0&&<p role="status">{choice===correct?'Yes. '+why:why}</p>}
  {choice!==correct&&<><button disabled={hint===2} onClick={()=>reveal(hint+1)}>Hint {hint}/2</button>
- {hint>0&&<p>{unit.misconception}</p>}{hint>1&&<p>{unit.alternative}</p>}</>}
+ {unit.transferHints.slice(0,hint).map(text=><p key={text}>{text}</p>)}</>}
  </section>
 }
 // Explore alternatives without ever posting a plan to the project.
@@ -143,7 +143,7 @@ export default function Learn({api,data,immersive=false}){
  <p>{unit.problem}</p><small>Synthetic teaching example</small>
  <details><summary>Review prerequisites or demonstrate understanding</summary>
  {unit.requires.map(id=>{const u=chapters.find(x=>x.id===id);return <p key={id}><Link to={address(id)}>{u.title}</Link> · {u.intuition}</p>})}
- <p>Already comfortable? Try the transfer question below. Choose any chapter in the map without repeating foundational exercises.</p></details>
+ <p>Want to check what you know? Try the question in a different setting below. You can open any chapter on the map.</p></details>
  <p>{unit.intuition}</p>
  <h2>{unit.investigation}</h2>
  {Exercise&&<Exercise {...{plans,unit,api}} complete={note=>mark('applied',note)}/>}

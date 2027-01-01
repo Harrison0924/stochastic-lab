@@ -136,7 +136,7 @@ with sync_playwright() as pw:
     shot("weather-table")
     example("Feedback loop")
     tap("Inference")
-    expect(p.locator(".ms-panels")).to_contain_text("Cycle detected")
+    expect(p.locator(".ms-panels")).to_contain_text("A message can travel around this loop and count information twice")
     example("One sensor")
     node(1)
     tap("Tables")

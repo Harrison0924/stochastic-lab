@@ -46,10 +46,10 @@ function equation(id,t,c,out?:Outcome){
  const p=gates?.[0][1]
  const rules:any={
   sampling:[
-   ['1 − @wait','Probability a walk attempts a move',1-wait,{wait:['q',wait,'Voluntary waiting probability']}],
-   ['@weight / (@weight + 1)','Conditional match',w/(1+w),{weight:['w',w,'Relative weight of agreement']}],
-   ['1 / @weight','Center exit acceptance',1/w,{weight:['w',w,'Center weight relative to a neighbor']}],
-   ['400 − @burn','Retained draws',400-c.burn,{burn:['b',c.burn,'Early draws discarded']}]],
+   ['1 − @wait','Probability a walk attempts a move',1-wait,{wait:['q',wait,'Chance of choosing to wait before trying a step. A wall can also stop a move.']}],
+   ['@weight / (@weight + 1)','Conditional match',w/(1+w),{weight:['w',w,'A match gets w shares for every one share given to a mismatch.']}],
+   ['1 / @weight','Center exit acceptance',1/w,{weight:['w',w,'The middle aisle has weight w. Each neighbor has weight 1.']}],
+   ['400 − @burn','Retained draws',400-c.burn,{burn:['b',c.burn,'How many visits at the start we leave out of the count.']}]],
   builder:[
    ['1 - @p','Idle share of the first gate',1-p,{p:['p',p,'Activation chance']}],
    ['@p \u00d7 @different','Mass moving at gate one',p*Number(maps[gates?.[0][0]]?.[c.initial]!==c.initial),{p:['p',p,'Activation chance'],different:['d',Number(maps[gates?.[0][0]]?.[c.initial]!==c.initial),'One if the first gate changes the input']}],
@@ -57,14 +57,14 @@ function equation(id,t,c,out?:Outcome){
    ['@support / 4','Fraction of reachable labels',support/4,{support:['s',support,'Number of final states with positive exact probability']}]],
   energy:[
    ['(@start^2 - 1)^2 + 0.2(3@start - @start^3)','Starting valley cost',(c.start**2-1)**2+.2*(3*c.start-c.start**3),{start:['x',c.start,'Starting position']}],
-   ['exp(-1 / @temperature)','Chance of accepting a unit increase',Math.exp(-1/temperature),{temperature:['T',temperature,'Search temperature']}],
-   ['@temperature / @iterations','Final cooling temperature',temperature/c.iterations,{temperature:['T',temperature,'Starting temperature'],iterations:['N',c.iterations,'Steps in this run']}],
-   ['2 \u00d7 @broken - 4','Initial ring energy',2*broken-4,{broken:['b',broken,'Ring edges joining unlike signs']}],
+   ['exp(-1 / @temperature)','Chance of accepting a unit increase',Math.exp(-1/temperature),{temperature:['T',temperature,'Raise T to make an uphill move easier to accept.']}],
+   ['@temperature / @iterations','Final cooling temperature',temperature/c.iterations,{temperature:['T',temperature,'The starting value of T sets how easily the search can move uphill at first.'],iterations:['N',c.iterations,'Steps in this run']}],
+   ['2 \u00d7 @broken - 4','Initial ring energy',2*broken-4,{broken:['b',broken,'Count each neighboring pair with opposite signs once.']}],
    ['-(@broken + @diagonal)','Initial partition cost',-broken-diagonal,{broken:['b',broken,'Crossing ring edges'],diagonal:['d',diagonal,'Diagonal crosses if signs one and three differ']}]],
   budget:[
    ['@p \u00d7 (1 - @p)','Single vote variance',prob*(1-prob),{p:['p',prob,'Deadline divided by 100 minutes']}],
-   ['sqrt(@p \u00d7 (1 - @p) / @n)','SE of an independent estimate',Math.sqrt(prob*(1-prob)/c.n),{p:['p',prob,'Model probability'],n:['n',c.n,'Samples per estimate']}],
-   ['@deadline \u00d7 @n / 100','Boundary in slice units',deadline*c.n/100,{deadline:['d',deadline,'Deadline in minutes'],n:['n',c.n,'Number of strata']}],
+   ['sqrt(@p \u00d7 (1 - @p) / @n)','SE of an independent estimate',Math.sqrt(prob*(1-prob)/c.n),{p:['p',prob,'Model probability'],n:['n',c.n,'Number of trips used to estimate the on-time share once.']}],
+   ['@deadline \u00d7 @n / 100','Boundary in slice units',deadline*c.n/100,{deadline:['d',deadline,'Deadline in minutes'],n:['n',c.n,'How many equal slices divide the time range. Each slice is called a stratum.']}],
    ['floor(@budget / @n)','Complete batches',Math.floor(c.budget/c.n),{budget:['B',c.budget,'Total draws available'],n:['n',c.n,'Draws per batch']}]],
   playground:[
    ['@gain − @index','Change at the edited position',c.gain-c.index,{gain:['g',c.gain,'New entry'],index:['i',c.index,'Original entry equals the index in this array']}],
@@ -171,7 +171,7 @@ function Experiment({id,t,data,request}:any){
  <p>{row[0]}{output&&" · "+label+" "+rounded(value)}</p>
  {reasoning&&<><p>{reasoning.prompt}</p>{reasoning.options.map((option,k)=><button key={option} aria-pressed={answer===reasonKey+k} onClick={()=>type(reasonKey+k)}>{option}</button>)}</>}
  <Goal key={task} task={task} ok={!!output&&!!previous&&meets&&(!native||!!justified)}
- why={reasoning?(justified?reasoning.explanation:answer.startsWith(reasonKey)?'Reconsider that prediction. '+reasoning.explanation:'The model meets the constraints. Explain your prediction to finish.'):meets?row[3]:hint} hints={[row[2],hint]}/></>}
+ why={reasoning?(justified?reasoning.explanation:answer.startsWith(reasonKey)?'Follow the same inputs through the calculation. '+reasoning.explanation:'The model meets the constraints. Explain your prediction to finish.'):meets?row[3]:hint} hints={[row[2],hint]}/></>}
  </div>}
  </div></>
 }

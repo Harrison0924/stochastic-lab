@@ -24,7 +24,7 @@ with sync_playwright() as pw:
         expect(objective).to_contain_text("Explain your prediction", timeout=35000)
         answers = objective.locator("button[aria-pressed]")
         answers.nth(1 - correct).tap()
-        expect(objective).to_contain_text("Reconsider that prediction")
+        expect(objective).to_contain_text("Follow the same inputs through the calculation")
         expect(objective.get_by_text("Goal not yet met")).to_be_disabled()
         expect(objective).to_contain_text(detail)
         assert "NaN" not in page.locator(".vl-stack").inner_text()

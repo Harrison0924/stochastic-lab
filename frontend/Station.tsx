@@ -11,31 +11,31 @@ import './station.css'
 
 const titles=['Price the shipment','Set a delivery promise','Respond to a warning','Choose a dispatch day','Stress-test the plan','Infer equipment reliability','Fund a forecast service','Optimize the contract','Reef clinic challenge']
 const historyNotes=[
- 'Dot products assume constant unit prices. The load sets cost and stock coverage.',
- 'Discrete travel times split storms equally. The selected deadline defines the late tail.',
- 'Bayes assumes stable warning rates. The updated storm share starts the forecast.',
- 'A fixed Markov kernel propagates storm risk to the simulation day.',
- 'Independent trials assume separate demand and breakdown risks. Equipment uptime becomes uncertain next.',
- 'Grid inference assumes equally likely parameter pairs and no false alarms. The posterior weights the next forecast.',
- 'Repeated timing assumes reusable compiled shapes. The funded draw count caps optimization.',
- 'Enumeration and convex descent assume immediate repairs. Transfer this decision process to an independent case.',
- 'A new weather kernel and sea-state model support the clinic decision. Reassess if the buoy changes.'
+ 'One fee covers the booking. Each extra crate adds the same price and gives us more stock.',
+ 'Storms can give two travel times. We split their chances equally. Moving the deadline changes which trips count as late.',
+ 'The warning changes today’s storm chance. We assume the sensor still works as it did in the log.',
+ 'Each day uses the same chances of a storm starting or continuing. The simulation starts with the risk on dispatch day.',
+ 'Each trial is a new trip. Demand and breakdowns are separate risks here. Next we check how often the equipment really works.',
+ 'Each pair of rates started with the same chance. The inspection reports changed those chances. We assumed no false alarms.',
+ 'We measured repeated runs on tables of the same size. Our choice limits how many trips the next plan can simulate.',
+ 'We checked every contract and found the least costly reserve for each. This assumed immediate repairs.',
+ 'The boat trip uses local weather data. If the buoy moves, check how often it shows red in rough water again.'
 ]
 const labs=['vector','probability','bayes','markov','monte']
 const refs=['vectors','moments','bayes','markov','mc']
 const brief=[
- 'Send four essential crates, optionally adding a spare. Find the cheapest carrier for that load.',
- 'Choose a 7 or 8 hour service window and a route. Inspect all three distributions. Can you keep the cheap option?',
- 'A warning arrives. Select every day with the same signal, then decide whether to reroute the urgent shipment.',
- 'The station can wait up to five days. Trace tomorrow first, then decide when and how to dispatch. The travel clock starts at dispatch.',
- 'Deliver enough supplies on time with working equipment. Inspect a success and a failure. Budget two independent batches with at most 3,200 draws total and standard error ≤ 2 percentage points per batch.'
+ 'The station needs four crates. You can send a fifth as a spare. Choose the load, then find the carrier with the lowest total bill for that load.',
+ 'The station can wait seven or eight hours. Try both deadlines. Compare all three routes and choose one that arrives on time often enough.',
+ 'The sensor just sent a warning. Select all past days with a warning. How many were stormy? Use that share to decide whether to change routes.',
+ 'You can wait up to five days before sending the shipment. Follow both paths to a storm tomorrow. Then pick a day and a route. Travel time starts when you send the load.',
+ 'Count a trip only if it arrives on time with enough supplies and working equipment. Inspect one success and one failure. Choose two batches of trips. You have 3,200 trips in all. The standard error (SE) in each batch must be at most 2 percentage points.'
 ]
 const notes=[
- 'A low fee per crate can hide a large booking charge. Each matrix row lists dollars per booking and per crate. Multiply by the quantity vector [1, q] and sum. This linear rule fails with bulk discounts. Next check whether the cheapest trip arrives in time.',
- 'A fast average can hide missed deliveries. T is travel time. E[T] weights each time by its probability. Variance weights squared distances from that mean. For a deadline D, sum only the bars with T ≤ D. These scenario weights assume the historical storm rate still applies. A warning changes that assumption.',
- 'The sensor detects 16 of 20 storms, but you need the reverse probability. Bayes weights each weather frequency by its warning rate, then divides by all warning mass. This relies on stable sensor behavior. Tomorrow needs a transition model as well.',
- 'Weather has memory. A stochastic kernel gives a distribution for each current state. Multiply the row vector [calm, storm] by the matrix once per day. This assumes today captures all useful history and the same rates persist. The next test adds non-weather failures.',
- 'Each extra binary risk can double the cases. Count full successes, then divide by draws. For independent draws SE = √(p(1−p)/n) ≤ 0.5/√n. Four times the work halves this bound. Here direct multiplication is exact under independence. For correlated failures, simulate their joint behavior instead. More samples cannot fix a wrong model.'
+ 'Read one row per carrier. Multiply the price per crate by q, the number of crates. Add one booking fee. This is the dot product with [1, q]. A bulk discount would change this rule. Next, check travel time.',
+ 'T means travel time. Multiply each time by its chance and add to get the mean E[T]. Variance tells us how spread out the times are. For a deadline D, add only the chances on bars at or before D. A warning can change those chances.',
+ 'The sensor caught 16 of 20 storms. We need the chance of a storm when it gives a warning. Count all 16 true and 8 false warnings. Of the 24 warnings, 16 came during storms. This update assumes the sensor still works the same way.',
+ 'Each row shows how the weather can change in one day. For tomorrow’s storm chance, add new storms and continuing storms. Repeat for each extra day. This Markov model assumes today’s weather tells us all we need about the past.',
+ 'Divide the number of successes by the number of trips n. If each independent trip has success chance p, the spread of this estimate is SE = √(p(1−p)/n). It is largest at p = 0.5, giving 0.5/√n. Four times as many trips halves that limit. More trips cannot fix a missing link between weather and breakdowns.'
 ]
 const percent=(x:number)=>(100*x).toFixed(1)+'%'
 function summary(i:number,c:Plan){

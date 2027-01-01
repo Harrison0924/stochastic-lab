@@ -28,7 +28,7 @@ function CatalogView({book}:{book:Catalog}){
  <Link className="cq-main" to={'/challenge?mix='+today.map(entry).join(',')}>Start practice</Link></section>:
  <p>No tasks due on this path. Choose any set below.</p>}
  <details><summary>Your evidence by skill</summary>
- <p>A task counts at most once towards breadth, including on replay. These observations guide practice. They do not measure retention.</p>
+ <p>We count each different task once, even if you replay it. These counts help choose practice. They cannot tell us how much you will remember later.</p>
  {profile(book).map(t=><div key={t.skill} className="cq-result"><div><b>{t.topic}</b> · {t.review?'Review recommended':t.clean&&t.transfer?'Transfer demonstrated':t.clean?'Independent application':t.assisted?'Assisted application':t.guided?'Guided practice':t.tried?'Attempted':t.exposed?'Chapter completed':'New'}
  <p>{t.first}/{t.tried} first checks unaided · {t.clean}/{t.distinct} distinct independent · {t.transfer} transfer</p>
  <small>{t.misses} errors · {t.hints} hints · {t.assisted} assisted rounds {t.last&&'· last independent '+t.last}</small>
@@ -112,7 +112,7 @@ function Session({book,deck,queue,update}:{book:Catalog,deck?:SetInfo,queue:Entr
  <button disabled={busy||same(a,q.board.initial)} onClick={()=>edit(q.board.initial)}>Reset</button>
  {q.hints<4&&<button disabled={busy} onClick={()=>act('hint')}>{q.hints===3?'Show worked solution':'Hint '+(q.hints+1)+'/3'}</button>}
  </div><button className="cq-main" disabled={busy||!ready||checked} onClick={()=>act('check')}>Check answer</button></div>}
- {!q.solved&&(q.tries>=2||q.hints>=2)&&<p><button disabled={busy} onClick={()=>q.coached?coach(true):act('coach')}>Try a smaller problem</button> · Counts as guided help. Your board stays here.</p>}
+ {!q.solved&&(q.tries>=2||q.hints>=2)&&<p><button disabled={busy} onClick={()=>q.coached?coach(true):act('coach')}>Try a smaller problem</button> · This counts as help. Your work will be here when you return.</p>}
  {q.tips.length>0&&!q.solved&&<ol className="cq-tip" role="status">{q.tips.map(t=><li key={t}>{t}</li>)}</ol>}
  <div aria-live="polite">{checked&&<div className={'cq-note'+(q.solved?' success':'')}>
  <strong>{q.solved?label(q):'Look again'}</strong> · {q.solved?q.worked:q.feedback}

@@ -13,7 +13,7 @@ const goals=[
  'Do humid mornings tend to bring more rain? Pair readings from the same day.',
  'Could an imprecise reading change which days count as similar?',
  'What does the pressure reading add after you know the humidity?',
- 'How much rain might actually fall? Compare a single day with a whole ensemble.',
+ 'How much rain might actually fall? Compare one simulated day with many possible days. The whole group is called an ensemble.',
  'Can a smooth rule avoid the abrupt jump at the humidity cutoff?',
  'Does the computer get the same slope as the calculation by hand?',
  'Would you buy a cover for tomorrow’s outdoor stock?']
@@ -41,18 +41,18 @@ function History({c,patch}:Props){
  <path d="M185 25V170M40 95H326" stroke="currentColor" opacity=".4" strokeDasharray="3 3"/>
  {days.map((d,i)=><circle key={i} cx={185+54*(d[field]-u.mean)/u.sd} cy={95-27*(d[other]-v.mean)/v.sd} r={i===row?7:4} fill={i===row?'var(--gold)':'var(--accent)'} onClick={()=>patch({row:i})}/>)}</svg>}
  </div><div className="vm-side">{c.stage===1?<><h3>One number, then a row</h3>
- <p>One thermometer reading is a scalar. A day is a vector of five values in a fixed order. Comparing readings requires matching units.</p>
+ <p>One temperature is a single number, or scalar. Each day gives us five numbers in a fixed order. This list is a vector. Check the units before you compare readings.</p>
  {variables.map((name,i)=><button key={i} aria-pressed={i===field} onClick={()=>patch({field:i})}>{name} · {r[i]} {units[i]}</button>)}
  <p className="vm-result">D[{row}, {field}] = {r[field]} {unit}</p>
- <p>The matrix D has 24 rows and 5 columns. Day 1 uses index 0. Split it into four blocks of six days and the shape becomes (4, 6, 5). The same value now lives at [{Math.floor(row/6)}, {row%6}, {field}].</p>
+ <p>Stack the days into a table, called a matrix. Our table D has 24 rows and 5 columns. Day 1 uses index 0 because the code counts from zero. Split it into four blocks of six days and the shape becomes (4, 6, 5). The same value now lives at [{Math.floor(row/6)}, {row%6}, {field}].</p>
  <Help start="Tensor"/> <Link to="/explore?tool=arrays">Explore shapes →</Link></>:<>
  <h3>Compare distances from average</h3>
  <p>Mean μ = {u.sum} / 24 ≈ {f(u.mean)} {unit}. Day {row+1} differs by {r[field]} − {f(u.mean)} ≈ {f(delta)} {unit}.</p>
- <p>Square every difference to avoid cancellation. Population variance = {f(u.squares)} / 24 ≈ {f(u.variance)} ({unit})². Standard deviation σ ≈ {f(u.sd)} {unit}.</p>
+ <p>A reading 2 above average and one 2 below would add to zero. Square each gap so both count toward the spread. Population variance = {f(u.squares)} / 24 ≈ {f(u.variance)} ({unit})². Standard deviation σ ≈ {f(u.sd)} {unit}.</p>
  <p className="vm-result">z = (x − μ) / σ ≈ {f(delta/u.sd)}</p>
  <p>This reading is {f(Math.abs(delta/u.sd))} standard deviations {delta>=0?'above':'below'} average. Dashed lines cross at the two means.</p>
  <p>Pair its difference with the other reading’s difference. Today contributes {f(delta)} × {f(r[other]-v.mean)} ≈ {f(products[row])}. Average all 24 products for covariance {f(covariance)} {unit}·{units[other]}.</p>
- <p>Divide by both standard deviations for correlation {f(correlation)}. {field===other?'Identical columns agree perfectly. Try another column.':'This measures linear association. A shared cause could move both readings.'}</p>
+ <p>Divide by both standard deviations for correlation {f(correlation)}. {field===other?'Identical columns agree perfectly. Try another column.':'Look for points that follow a straight line. Both readings could respond to a third cause.'}</p>
  <Help start="Correlation"/></>}</div></div>
 }
 function Sensors({c,patch}:Props){
@@ -70,7 +70,7 @@ function Evidence({c,patch}:Props){
  const model=c.signals===1?a:b
  return <div className="vm-split"><div>
  <Sensors {...{c,patch}}/>
- <p>We call humidity of at least 70% high and pressure below 1005 hPa low. These are teaching cutoffs. No historical measurements are edited.</p>
+ <p>In this example, humidity of 70% or more counts as high. Pressure below 1005 hPa counts as low. We keep all the original readings.</p>
  {c.stage===3?<div className="wx-calendar">{options.map((v,i)=><button key={v} aria-pressed={selected===i} onClick={()=>choose(i)}>{v}%<small>{pct(probs[i])}</small></button>)}</div>:
  <><Options label="Readings available" items={['No readings','Humidity','Add pressure']} current={c.signals} onPick={signals=>patch({signals})}/>
  <div className="wx-calendar">{days.map((d,i)=>{

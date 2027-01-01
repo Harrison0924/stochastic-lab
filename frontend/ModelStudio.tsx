@@ -26,11 +26,11 @@ function Native({m,active,exact,labels}:{m:Experiment,active:number,exact:number
   finally{wait('')}
  }
  return <details className="ms-section"><summary>From model to code · compare engines</summary>
- <p>Highlighted lines follow the selected {m.kind==='circuit'?'gate':'table'}. The server accepts only the numerical model. These examples can be run separately.</p>
+ <p>Select a {m.kind==='circuit'?'gate':'table'} to highlight its lines. {m.kind==='circuit'?'Start with the input bits. Each gate splits the chance of a state between acting and staying put. Read the final chances in bit order.':'Start with one weight per row. Multiply the entries that match the row. Set rows that disagree with evidence to zero. Divide by the total to get the updated chances.'} The server runs the numerical model only. You can copy the code to run separately.</p>
  <div className="ms-actions">{['Python',...options].map(x=><button key={x} aria-pressed={x===language} onClick={()=>lang(x)}>{x}</button>)}</div>
  <pre>{src.lines.map((s,i)=><span key={i} className={src.hot.includes(i)?'lit':''}>{s+'\n'}</span>)}</pre>
  {language==='JAX'&&<p>Array operations run on the chosen JAX device. Small tables often cost more to initialize than to multiply. The server pads unused rows and operations to fixed sizes.</p>}
- {language==='Torx'&&<p>Torx takes log odds. A circuit with a single active wire uses local site 0, then restores the untouched bit. This is CPU simulation.</p>}
+ {language==='Torx'&&<p>Torx takes the log of the odds. For a gate with chance p, the odds are p ÷ (1−p). A single active wire uses position 0. We put the untouched bit back afterward. This is a simulation on a CPU.</p>}
  <div className="ms-actions">{options.map(en=><button key={en} disabled={!!pending} onClick={()=>run(en)}>Run {en}</button>)}</div>
  <p role="status">{pending?'Running '+pending+'…':err}</p>
  {runs.length>0&&<><p>Exact columns should agree up to rounding. The Torx column uses 1,024 samples. ± shows one theoretical sampling standard error √(p(1−p)/1024), not a pass threshold.</p>
@@ -68,8 +68,8 @@ function Inference({m,v}:{m:Model,v:number}){
  const result=frame?.belief??exact.marginal(draws.empirical,v)
  return <div><div className="ms-actions">{['Messages','Independent','Gibbs'].map((name,i)=>
   <button key={i} aria-pressed={mode===i} onClick={()=>show(i)}>{name}</button>)}</div>
- {frame?<><p>Think of each probability table as a factor. Each variable multiplies its evidence and incoming messages except the recipient’s. Each factor sums compatible products over its other variables. Scale each message to sum to one.</p>
- <p>{runs.loop?'Cycle detected. A message can reuse information. Loopy estimates may oscillate or settle at the wrong answer.':'No cycles. Once every branch has reached the selected variable, sum-product gives its exact marginal.'}</p>
+ {frame?<><p>A factor is a table of weights. A message is a list with one number for each possible value. At a variable, multiply the evidence and incoming numbers for that value. Leave out the message from the neighbor you are replying to. At a factor, add the products for rows that agree on that value. Divide each message by its total.</p>
+ <p>{runs.loop?'A message can travel around this loop and count information twice. The estimate may keep changing or settle at the wrong value. Compare it with Exact.':'There is no loop. Once the messages have traveled in from every branch, you get the exact chances for the selected variable alone. These are its marginal probabilities.'}</p>
  <Play at={round} total={12} seek={seek}/>
  <div className="ms-rules">{Object.entries(frame.terms).map(([key,states])=>
   <div key={key}>{names[key.split(',')[0]]} → {names[v]} <b key={round}>{str(frame.edges[key])}</b>
@@ -79,7 +79,7 @@ function Inference({m,v}:{m:Model,v:number}){
   <p>Divide each sum by {fmt(sum(states.flat().map(product)))} to get the message above.</p>
   </details></div>)}</div>
  <p>Multiply these incoming vectors entry by entry with the evidence for {names[v]}, then divide by the sum. A disconnected, unobserved variable stays uniform.</p></>:
- <><p>{mode===2?'Start at the first possible configuration. Visit each unobserved variable in turn, keeping the others fixed. Repeats count. No burn-in is discarded. Hard zeros can trap a chain and nearby samples can be correlated.':'For this tiny model, we can draw directly from the exact conditional distribution. Line up the probabilities and locate a uniform draw in their cumulative lengths.'}</p>
+ <><p>{mode===2?'Start at the first possible configuration. Visit each unobserved variable in turn, keeping the others fixed. Repeats count. No burn-in is discarded. Hard zeros can trap a chain and nearby samples can be correlated.':'Keep rows that match what we saw. Give each row part of a strip from 0 to 1, as wide as its updated chance. Pick a point at random on the strip. The row under that point wins.'}</p>
  <div className="ms-actions">{[200,1000,5000].map(n=><button key={n} aria-pressed={n===count} onClick={()=>budget(n)}>{n} draws</button>)}</div>
  <p>Inspect the first 12 draws · seed {m.seed}</p><Play at={tick} total={12} seek={move}/>
  <p>{step.i>=0?'From '+id(exact.rows[step.start].x)+' update '+names[step.i]+'. ':'Joint draw. '}

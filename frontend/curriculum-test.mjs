@@ -6,6 +6,8 @@ assert.deepEqual(chapters.map(u=>u.id),ids)
 assert.equal(new Set(ids).size,12)
 for(const [i,u] of chapters.entries()){
  assert.ok(u.requires.every(id=>ids.slice(0,i).includes(id)))
+ assert.equal(new Set(u.transferHints).size,2)
+ assert.ok(u.transferHints.every(line=>line.length>15&&!u.transfer.includes(line)))
  assert.ok(u.refs.length&&u.transfer[1]!==u.transfer[2])
  assert.equal(u.transfer[3],[1,0,1,0,1,1,0,1,0,1,0,1][i])
 }

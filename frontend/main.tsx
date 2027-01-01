@@ -21,7 +21,7 @@ const VectorLab=React.lazy(()=>import('./VectorLab').then(m=>({default:m.VectorL
 const glossary={
  'Dot product':'The dot between two lists tells you to multiply matching numbers and then add those products. [2,3] · [4,5] gives 2 × 4 + 3 × 5 = 23.',
  Product:'The result of multiplication. In 2 × 3 = 6, the product is 6.',
- Weight:'A multiplier for one input. For a basket, each weight is the price of one item.',
+ Weight:'A number that tells us how much an input counts. In a bill it can be an item price. In a probability model divide each weight by the sum of all weights to get chances.',
  Vector:'Numbers in a specific order. In [3,2] the first entry is 3 and the second is 2.',
  Matrix:'Numbers arranged in rows across and columns down. A cell is where a row and column meet.',
  Subscript:'A small label below a letter. In w₂ the 2 picks the second weight when counting from one.',
@@ -48,11 +48,25 @@ const glossary={
  'Scalar':'A single number. The sum of a list is a scalar.',
  'Gate':'One rule in a circuit. A random gate chooses an action using a probability.',
  'Bit':'A value with two possibilities, 0 and 1.',
- 'Likelihood':'The chance of seeing this evidence under a particular explanation in a discrete model.',
+ 'Likelihood':'Keep the observation fixed and compare explanations. A warning might occur on 80% of storm days and 10% of calm days. Those are likelihoods for this warning. We still need the usual storm rate to find the chance of a storm.',
  'Conditional':'Limited to cases meeting a condition. Read P(B∣A) as the chance of B among cases where A happened.',
  'Sample':'A set of results from draws or observations. A measured fraction may differ from the true chance.',
+ 'Frequency':'How often something happened. If 7 of 10 trips were late, the count is 7 and the relative frequency is 7/10.',
+ 'Estimate':'A number we use as our best guess. A late share of 7/10 gives an estimate of the chance of being late next time.',
+ 'Confidence interval':'A range built from a sample. Under the stated assumptions, a 95% method covers the true value in about 95 of 100 repeats over the long run.',
+ 'Standard error':'How much an estimate would typically vary across fresh samples of the same size. It measures the spread of estimates.',
+ 'Bias':'How far the average estimate sits above or below the truth. A scale that reads 2 kg high on average has bias +2 kg. In a formula like mx + b, bias can also mean the added constant b.',
+ 'Parameter':'A number that sets a rule, such as a coin’s chance of heads. We may choose it or estimate it from data.',
+ 'State':'The situation we record at one step. For example, a lamp has two states, off and on.',
+ 'Covariance':'Average the products of two readings’ differences from their own means. A positive result means they tend to be above average together or below average together.',
+ 'Autocorrelation':'How closely a sequence follows a copy of itself shifted in time. At lag 1, compare each reading with the previous one.',
+ 'Sampling':'Take observations or draw possible outcomes from a model. The resulting collection is a sample.',
+ 'Array':'Numbers stored in order. A list has one direction to count along. A table has two, rows and columns.',
+ 'Tensor':'In array code, a collection of numbers with a shape. A stack of 3 tables with 2 rows and 5 columns has shape (3, 2, 5).',
+ 'Vectorization':'Apply the same rule to many inputs together. Doubling [2, 3] gives [4, 6].',
+ 'JIT':'Just-in-time compilation. Build a version of a calculation the device can run, then reuse it for matching inputs. The first call can take longer.',
  'Theory':'A prediction calculated from the model, such as the chance of heads on a fair coin.',
- Probability:'A share of possible outcomes, from zero to one, weighted by how likely they are.',Seed:'A starting number that lets you replay a random sequence.',Mean:'The balance point or long-run average.',Variance:'Average squared distance from the mean.',SD:'Standard deviation, the square root of variance.',Kernel:'A rule assigning output probabilities to each input.',Prior:'Belief before using a reading.',Posterior:'Belief after using a reading.',Independent:'Learning one outcome leaves the chances of the other unchanged.',Correlation:'A score from −1 to 1 for linear association. Zero can hide curved dependence.',Gradient:'Slopes describing how a function changes.',Pbit:'A bit whose value is chosen by chance.',Pdit:'A random choice from a fixed list of labels.',Pmode:'A value on a continuous scale that can vary randomly.'}
+ Probability:'A chance on a scale from 0 (impossible) to 1 (certain). A probability of 0.3 means 30%.',Seed:'A starting number that lets you replay a random sequence.',Mean:'The balance point or long-run average.',Variance:'Average squared distance from the mean.',SD:'Standard deviation, the square root of variance.',Kernel:'A rule assigning output probabilities to each input.',Prior:'Belief before using a reading.',Posterior:'Belief after using a reading.',Independent:'Learning one outcome leaves the chances of the other unchanged.',Correlation:'A score from −1 to 1 for how closely points follow a straight line. Negative means one reading tends to fall as the other rises. A curved pattern can score zero.',Gradient:'One slope per input. Each tells us how fast the output changes if we increase only that input a little.',Pbit:'A bit whose value is chosen by chance.',Pdit:'A random choice from a fixed list of labels.',Pmode:'A value on a continuous scale that can vary randomly.'}
 import {Navigation} from './Navigation'
 import './responsive.css'
 import './tablet.css'

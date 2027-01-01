@@ -43,15 +43,15 @@ function Inference({c,save,busy}:Props){
  answer!==1?'A repeated state represents time spent at that state. What does dropping it do to the estimated shares?':''
  return <>
  <h2>6 · Can we trust the equipment?</h2>
- <p>Three fault reports in 20 independent checks could mean reliable equipment or missed faults. Infer uptime U and detection sensitivity S. Start with two possibilities for each, anchored to your {c.uptime}% assumption. Each pair starts equally likely. Assume no false alarms.</p>
+ <p>We saw three fault reports in 20 independent checks. Was the equipment working, or did the sensor miss faults? Uptime U is the chance it works. Sensitivity S is the chance the sensor catches a real fault. Try two values for each around your {c.uptime}% uptime estimate. Give each pair the same starting chance. Assume no false alarms.</p>
  <div className="bench"><section>
  <h3>{size===2?'Four possible explanations':'81 possible explanations'} · target mass</h3>
  <p>Rows increase uptime from {pct(cells[0].up)} to {pct(cells.at(-1).up)}. Columns increase detection from 50% to 100%. Darker cells have more support.</p>
  <div className="posterior" style={{gridTemplateColumns:'repeat('+size+',1fr)'}}>{cells.map((v,k)=><button key={k} title={labels[k]} aria-label={labels[k]} aria-pressed={focus===k} style={{backgroundColor:'rgba(13,149,130,'+(.08+.65*v.w/Math.max(...cells.map(o=>o.w)))+')'}} onClick={()=>{inspect(k);if(size===9)compare(true)}}>{size===2?pct(v.w):k===x.state?'●':k===x.to?'○':''}</button>)}</div>
- <p>{labels[focus]}<br/>Report probability q = (1−U)S = {pct(cell.alarm)}. Divide q³(1−q)¹⁷ by the sum over all pairs. The common count of possible report orders cancels.</p>
+ <p>{labels[focus]}<br/>A report needs a fault and a detection. Its chance is q = (1−U)S = {pct(cell.alarm)}. Three reports and 17 quiet checks give weight q³(1−q)¹⁷. Divide by the sum of all cells’ weights to find this pair’s share. Every pair has the same number of possible report orders.</p>
  <p>Target <mark>{pct(cell.w)}</mark> · sampled {counts[focus]}/{kept.length} = {pct(counts[focus]/kept.length)}</p>
  <Choices items={methods} value={method} choose={change}/>
- <p>{['Draw a fresh pair from the normalized table. Each draw ignores the last.','Hold one coordinate fixed. Normalize the weights along the other coordinate and redraw it.','Propose one neighboring cell in a random direction. At an edge an outward proposal stays put. Symmetric proposals make the weight ratio sufficient.'][method]}</p>
+ <p>{['Pick a new pair using the table percentages. The last choice has no effect.','Keep one rate fixed. Use its row or column only. Divide each weight by their sum and draw the other rate using these chances.','Pick a direction at random. Stay put if it leads off the table. The trip back is just as likely to be proposed, so compare the two weights.'][method]}</p>
  <button onClick={()=>{if(step===1200)seek(1);play(!playing)}}>{playing&&step<1200?'Pause':'Play updates'}</button>
  <button onClick={()=>{play(false);seek(step%1200+1)}}>Next draw</button>
  {size===2&&<p>Advance at least one draw with each method, then record its comparison below.</p>}
@@ -69,12 +69,12 @@ function Inference({c,save,busy}:Props){
  <p>{method===1?'Update '+(x.changeRow?'uptime':'sensitivity'):'Independent draw'}. Probability {pct(x.chance)}. Draw {interval(x.u)} lands in cumulative interval [{interval(x.low)}, {interval(x.low+x.chance)}).</p>}
  <p>Record #{x.state} {x.state===x.from?'again':''}. Rejected proposals still count.</p>
  <h3>Full run · 1,200 draws</h3>
- <p>Burn-in removes early draws influenced by the starting cell. It cannot guarantee convergence.</p>
+ <p>The starting cell can affect the first few draws. Skipping some early draws is called burn-in. The remaining draws might still miss a likely area.</p>
  <Choices items={['Keep all','Discard 50','Discard 200']} value={[0,50,200].indexOf(burn)} choose={k=>discard([0,50,200][k])}/>
  <p>Mean uptime {pct(mean)} vs exact {pct(exact)}. Lag-one autocorrelation {rho?.toFixed(3)??'undefined'}.</p>
  <ReadingPlot model={{kind:'line',label:'Retained uptime trace',unit:'%',x:'Draw',start:burn+1,values:kept.map(v=>100*cells[v.state].up),range:[0,100],reference:100*exact,referenceName:'Exact mean',note:'Read successive draws from left to right. Flat runs record the same uptime, including rejected proposals.'}}/>
  <LagPlot values={kept.map(v=>cells[v.state].up)} label="Uptime"/>
- <p>Autocorrelation compares neighboring uptime values. Near +1 means neighbors convey similar information. Slow movement between plausible regions is poor mixing. Contrast the local walk with a full conditional update.</p>
+ <p>At lag one, autocorrelation compares each uptime with the one just before it. Near +1 means the two tend to rise and fall together. A walk that stays in one area for too long mixes poorly. Try another method and compare the paths.</p>
  <details open><summary>Compare mixing at this burn-in</summary>
  {comparison.map((d,k)=><p key={k}>{methods[k]} · mean {pct(d.mean)} · lag 1 {d.rho?.toFixed(3)??'undefined'} · absolute error {pct(Math.abs(d.mean-exact))}</p>)}
  <p>A small error on one run does not prove good mixing. Compare the lag and paths too.</p></details>
@@ -107,14 +107,14 @@ function Timing({c,api,save,busy}:Props){
  const error=!result?'Measure and select a method for your budget.':bound(budget)>.02?'200 draws can exceed two percentage points of standard error. Increase the budget.':
  !repeat?'Plan for 100 runs. Setup costs are paid once.':total(result,engine)>2*fastest+.1?'Compare the 100-run totals. Include setup once and 99 warm calls.':''
  return <><h2>7 · Fund a forecast service</h2>
- <p>Choose a sample budget and engine for 100 evaluations of the same shape. Require worst-case SE ≤ 2 points and projected time within twice the fastest measured engine at this size, plus 0.1 ms for timing noise.</p>
+ <p>The station needs 100 forecasts using tables of the same size. Pick the number of trips per forecast and a method. Keep the largest possible standard error (SE) at or below 2 percentage points. Allow up to twice the fastest measured time for that size, plus 0.1 ms for timing variation.</p>
  <p>Use the posterior mean uptime {pct(inference(c).mean)} for one trip. Averaging over equipment uncertainty gives exact supply probability {pct(exact)}. This shortcut does not give the joint risk of many trips sharing one hidden uptime.</p>
  <button disabled={status==='Measuring'} onClick={measure}>Measure all budgets</button> {status}
  <div className="bench"><section><h3>Samples vs precision</h3>
  {sizes.map(n=>{
  const v=runs[n]?.runs.NumPy
  return <button className="dispatch" key={n} aria-pressed={budget===n} onClick={()=>{pick(n);choose(-1)}}>{n} draws · SE ≤ {pct(bound(n))}{v&&<><br/>{v.count} wins · {pct(v.count/n)} · absolute error {pct(Math.abs(v.count/n-exact))}</>}</button>})}
- <p>Four times the work halves the SE bound. A particular batch can still miss by more. All methods classify the same seeded float32 rows. Generation and transfer are excluded.</p>
+ <p>Four times as many trips halves the limit on SE. One batch may still miss by more. Each method scores the same table of 32-bit numbers. We leave out the time to make and move the table.</p>
  <Choices items={['One call','100 calls']} value={repeat} choose={select}/>
  {data&&<p>{data.platform} · trace {data.trace.toFixed(3)} ms · compile {data.compile.toFixed(3)} ms. Caches may reduce setup. Warm time is the median of seven synchronized calls.</p>}
  </section><section><h3>Execution plan</h3>
@@ -127,7 +127,7 @@ function Timing({c,api,save,busy}:Props){
  const test=runs[n],v=test.runs[engines[engine]]
  return v.first+(repeat?99*v.warm:0)+(engine===3?test.trace+test.compile:0)
  }),note:'Compare the same engine at each batch size. These projections use measured CPU timings. A longer bar means more time, including setup for JIT.'}} onPick={k=>pick(sizes[k])} selected={sizes.indexOf(budget)}/>}
- <p>Python loops over rows. NumPy applies each operation to arrays. JAX vmap batches the scalar rule. JIT can fuse work but must recover its setup cost.</p>
+ <p>Python checks one row at a time. NumPy works on whole columns. JAX vmap takes a rule for one trip and applies it to many trips. JIT builds a program for reuse. It only saves time if the later runs make up for that build.</p>
  <Check busy={busy} error={error} submit={()=>save({...c,budget,engine,wins:result.count,firstUs:Math.round(result.first*1000),warmUs:Math.round(result.warm*1000),setupUs:engine===3?Math.round((data.trace+data.compile)*1000):0})}/>
  </section></div></>
 }
@@ -146,13 +146,13 @@ function Search({c,save,busy}:Props){
  !steps?'Try a downhill step before committing.':o.loss(x)>o.min+.05?'Keep descending until the reserve loss is within five cents of its stationary minimum.':
  !reference?'Compare your plan with all feasible shipments.':o.loss(x)>best.min+10?'More than $10 above optimum. Compare freight and waiting charges.':''
  return <><h2>8 · Negotiate a resilient contract</h2>
- <p>Choose a shipment with at least 80% service in 90% of the posterior mass. Keep the $125 freight cap, SE ≤ 2 points and {c.budget} draw ceiling. Finish within $10 of the global minimum.</p>
+ <p>Find a plan that still works when the equipment is less reliable than expected. Mark each pair of rates that gives at least 80% service. Together those pairs must hold at least 90% of the updated probability. Spend at most $125 on freight. Use up to {c.budget} trips with SE at most 2 percentage points. Aim within $10 of the cheapest valid plan.</p>
  <div className="bench"><section><h3>Discrete choices</h3>
  <Choices items={routes} value={plan.route} choose={route=>update({route})}/>
  <Choices items={['Day 1','Day 2','Day 3','Day 4','Day 5']} value={plan.days-1} choose={k=>update({days:k+1})}/>
  <Choices items={['4 crates','5 crates']} value={plan.load-4} choose={k=>update({load:k+4})}/>
  <Choices items={['Skip inspection','Inspect for $6']} value={plan.inspect} choose={inspect=>update({inspect})}/>
- <p>A detected fault gets an immediate repair. In each cell uptime becomes U + (1−U)S with inspection. Weight successful cells by their posterior mass.</p>
+ <p>We fix detected faults at once. Add the chance it works already (U) to the chance it breaks and we catch it ((1−U)S). Add up the updated chances of all cells that meet the service target.</p>
  <Choices items={sizes.map(n=>n+' draws')} value={sizes.indexOf(plan.budget)} choose={k=>update({budget:sizes[k]})}/>
  <p>Mean service {pct(o.mean)} · mass meeting floor <mark>{pct(o.safe)}</mark>. Base ${o.base.toFixed(2)} includes freight, $4 per waiting day after day one, inspection and $1 per 1,000 planned monitoring draws.</p>
  <button onClick={()=>show(true)}>Enumerate 180 plans</button>
@@ -184,7 +184,7 @@ function Capstone({c,save,busy}:Props){
  plan.confidence!==1?'A stable simulated fraction does not certify the sea model.':
  plan.limit<1?'What could change outside the simulation?':''
  return <><h2>Independent challenge · Reef clinic</h2>
- <p>Deliver vaccines by sea. The buoy is red today. Aim for 89% timely delivery at minimum cost, within $8 of the best feasible voyage. You have 10,000 draws per boat and a two-point worst-case SE allowance.</p>
+ <p>The clinic needs vaccines and the buoy is red. Choose a boat and a day. Reach at least an 89% chance of arriving on time. Stay within $8 of the cheapest trip that meets the target. You can simulate 10,000 trips per boat. Keep the largest possible standard error at or below 2 percentage points.</p>
  <div className="bench"><section><h3>Harbor log · 60 synthetic days</h3>
  <Choices items={['All days · 15 rough','Red · 12 rough, 6 smooth','Other · 3 rough, 39 smooth']} value={plan.signal} choose={signal=>change({signal})}/>
  <p>Starting rough share {pct(plan.signal===1?12/18:plan.signal===2?3/42:15/60)}. Rough water persists 70% of the time. Smooth turns rough 12% of the time.</p>

@@ -52,10 +52,10 @@ export function pathway(book:Catalog,mode:number,minutes:number){
    missing&&!learned?10:!started&&learned?6:!started?7:9
   const reason=resume?'Resume your unfinished attempt.':q.due?'Due after '+q.interval+(q.interval===1?' day.':' days.'):
    weak?'Revisit '+(q.recentError&&q.recentError!==q.objective.toLowerCase()?q.recentError:q.coached||q.assisted?'without the previous help':'after a retry')+'.':
-   needed&&!started?'A prerequisite for an area under review.':
+   needed&&!started?'This earlier idea can help with a task you found hard.':
    contrast?'Try a different task in the same skill.':
-   mode===5?'Apply the idea in a transfer problem.':learned?'Build on a completed chapter.':
-   intro?'A related skill to review is '+intro.topic.toLowerCase()+'.':'Start with the underlying objects.'
+   mode===5?'Try a familiar idea in a new situation.':learned?'Build on a completed chapter.':
+   intro?'A related skill to review is '+intro.topic.toLowerCase()+'.':'Start by finding the parts of the model.'
   return [{set:s.id,slot,skill:s.skill,q,rank,reason,i}]
  }))
  candidates.sort((a,b)=>mode===4?b.q.last.localeCompare(a.q.last)||a.rank-b.rank:
