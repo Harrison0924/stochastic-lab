@@ -1,3 +1,4 @@
+import {useElementary} from './Elementary'
 import {ReadingPlot,type PlotData} from './ReadingPlot'
 import {createContext,useContext,useLayoutEffect,useRef,useState,ReactNode} from 'react'
 import {Link,useLocation} from 'react-router-dom'
@@ -90,6 +91,7 @@ function Tile({data,other}:{data:Snapshot,other?:Snapshot}){
 export type Reading=Pick<Guide,'plot'|'title'|'entries'|'values'|'columns'|'steps'|'impact'|'board'>
 export function useReading(data:Reading){
  const stage=useStage(),scope=useScope()
+ useElementary('',undefined,[data.title,...data.steps,data.impact].join(' '))
  // Capture the first observation before editing a chapter in Visualize.
  useLayoutEffect(()=>{
   if(!scope||stage>1||readDraft(scope+'/pin',null))return

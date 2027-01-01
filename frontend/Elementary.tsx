@@ -2,13 +2,13 @@ import React,{useEffect,useRef,useState} from 'react'
 import {ideas,findIdea,rules} from './elementaryLibrary'
 import './elementary.css'
 
-type Example={key:string,live?:string}
-export function useElementary(key:string,live?:string){
+type Example={key:string,live?:string,reading?:string}
+export function useElementary(key:string,live?:string,reading?:string){
  useEffect(()=>{
-  const send=(e:Event)=>{const ctx=(e as CustomEvent).detail;if(!ctx.live)Object.assign(ctx,{key,live})}
+  const send=(e:Event)=>{const ctx=(e as CustomEvent).detail;if(reading)ctx.reading=reading;else if(!ctx.live&&key)Object.assign(ctx,{key,live})}
   window.addEventListener('elementary-context',send)
   return ()=>window.removeEventListener('elementary-context',send)
- },[key,live])
+ },[key,live,reading])
 }
 const alias:Record<string,string>={'probability-lab':'distributions','bayes-lab':'inference','markov-lab':'markov','monte-lab':'mc','jax-lab':'compute',tensor:'arrays',scalar:'arrays',vector:'vectors',matrix:'matrices',dimension:'arrays',shape:'arrays',index:'arrays',axis:'arrays',axes:'arrays',function:'functions',probability:'rain',distribution:'dice','expected value':'moments',variance:'moments','conditional probability':'conditional',likelihood:'bayes','dot product':'vectors',weight:'factors',explore:'arrays','applied-project':'capstone',journey:'foundations',home:'functions'}
 const pct=(n:number)=>+(100*n).toFixed(2)+'%'
@@ -78,7 +78,8 @@ export function Elementary({topic,assist,disabled=false}:{topic:string,assist?:(
  async function open(){
   if(assist&&!(await assist()))return
   const ctx:Example={key:topic.toLowerCase()}
-  if(!assist&&ref.current?.closest("header"))window.dispatchEvent(new CustomEvent('elementary-context',{detail:ctx}))
+  if(!assist&&ref.current?.closest("header,.ms-header"))window.dispatchEvent(new CustomEvent('elementary-context',{detail:ctx}))
+  ctx.live??=ctx.reading
   if(ctx.key==='weather')ctx.key=['weather','arrays','covariance','distributions','bayes','mc','decisions','compute','inference'][Number(new URLSearchParams(location.hash.split('?')[1]).get('stage')||1)]||'weather'
   ctx.key=alias[ctx.key]||ctx.key
   const next=findIdea(ctx.key)

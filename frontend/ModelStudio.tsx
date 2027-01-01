@@ -1,3 +1,4 @@
+import {useElementary} from './Elementary'
 import {Elementary} from './Elementary'
 import {useEffect,useMemo,useState} from 'react'
 import {Link} from 'react-router-dom'
@@ -131,6 +132,7 @@ function Network({m,change,compare}:{m:Model,change:Change,compare?:Experiment})
  const tag=(i:number)=>m.vars[i].name
  const old=compare&&compare.kind!=='circuit'&&JSON.stringify(compare.vars)===JSON.stringify(m.vars)?infer(compare):null
  const before=r.marginal(r.before,v),after=r.marginal(r.after,v)
+ useElementary(m.kind==='bayes'?'network':'factors',a.name+' in order '+a.states.join(', ')+'. Before clues ['+str(before)+']. After ['+str(after)+']. Multiply the rules for each row. Keep matching rows and add their weights for each state. Divide by the surviving total when it is positive. The clues filter rows without rewriting the rules.')
  const selected=f?offset(m,f.scope,now.x):-1
  const event=target===undefined||target>=a.states.length?a.states.length-1:target
  const surviving=r.rows.filter(t=>t.ok&&t.x[v]===event)
@@ -255,6 +257,7 @@ function CircuitLab({m,change,compare}:{m:Circuit,change:Change,compare?:Experim
  const [index,focus]=useState(0),[source,pick]=useState(m.initial)
  const k=Math.min(index,m.gates.length-1),g=m.gates[k],t=transition(g)
  const {history,exact,sample}=stages(m)
+ useElementary('circuits','Gate '+(k+1)+' · '+g.name+'. In order '+bits.join(', ')+', input '+bits[source]+' has '+pc(history[k][source])+'. Split it using ['+str(t[source])+']. Add all inputs to get ['+str(history[k+1])+']. Final exact ['+str(exact)+']. Browser trials ['+str(sample)+']. Drawing again can change the counts while the rule stays fixed.')
  const old=compare?.kind==='circuit'?stages(compare).exact:null
  const equivalent=asNetwork(m)
  const update=(x:Partial<Gate>)=>change({...m,gates:replace(m.gates,k,{...g,...x})},

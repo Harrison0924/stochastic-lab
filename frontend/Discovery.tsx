@@ -23,6 +23,7 @@ function Condition({complete}:ExerciseProps){
  const total=counts.reduce((sum,n,k)=>sum+(mask&1<<k?n:0),0)
  const previous=usePrior(mask)
  const changed=previous==null?-1:counts.findIndex((_,i)=>!!((mask^previous)&1<<i))
+ useElementary('conditioning',(changed<0?'':names[changed]+(mask&1<<changed?' added. ':' removed. '))+'The log still has 100 days. '+(total?'Only '+total+' count now. Each kept day carries '+pct(1/total)+' of this smaller group.':'Pick a group first. You cannot divide by zero.'))
  const reading=useReading({title:'Which days belong in the fraction?',plot:{kind:'bars',label:'Historical days',unit:'days',x:'Event',labels:names.map((s,i)=>(mask&1<<i?'✓ ':'')+s),values:counts,range:[0,100],note:'✓ marks the groups you kept. Each bar counts days with both conditions.'},values:names.map((s,k)=>s+' · '+counts[k]+(mask&1<<k?' ✓':'')),columns:2,
  entries:[['Kept',total+' of 100'],['Numerator',num>=0&&(mask&1<<num)?names[num]:'Choose a kept group']],
  steps:['All days = '+counts.join(' + ')+' = 100',total?'Selected days = '+counts.filter((_,i)=>mask&1<<i).join(' + ')+' = '+total:'Select days matching the observation in Visualize.',num>=0&&(mask&1<<num)?counts[num]+' / '+total+' ≈ '+pct(counts[num]/total):'Pick the event inside the selected population.'],impact:'Filtering changes the denominator. Count only members of that group in the numerator.'})
@@ -97,6 +98,8 @@ function Weather({complete}:ExerciseProps){
  const factors=[1-a,a,1-b,b],start=[1-p,1-p,p,p]
  const flows=factors.map((v,k)=>v*start[k])
  const prior=usePrior({a,b,day,risk:flows[1]+flows[3]})
+ useElementary('processes',a<0||b<0?'Choose both rates. Tomorrow’s storms can start on either a calm day or a storm day.':
+  'Day '+day+'. From calm, '+pct(1-p)+' × '+pct(a)+' ≈ '+pct(flows[1])+'. From storm, '+pct(p)+' × '+pct(b)+' ≈ '+pct(flows[3])+'. Add these separate ways to end in storm. Risk '+(prior&&prior.a>=0&&prior.b>=0?pct(prior.risk)+' → ':'')+pct(flows[1]+flows[3])+'. The rest ends calm.')
  const rand=randomStream(237)
  let storm=rand()<posterior
  const path=[storm]
@@ -133,6 +136,7 @@ function Future({complete,plans}:ExerciseProps){
  const wins=rows.filter(v=>v.ok).length
  const prev=usePrior({n,wins})
  const spread=(count:number)=>pct(Math.sqrt(m.success*(1-m.success)/count))
+ useElementary('simulation',n?((prev?.n?'Last estimate '+prev.wins+'/'+prev.n+'. ':'')+wins+' successes ÷ '+n+' trips ≈ '+pct(wins/n)+'. Typical sampling error ≈ '+spread(n)+'. Four times as many independent trips halves that error scale. Any single estimate can still miss. The trip rules stay fixed.'):'Run some trips first. Count successes and divide by all trips, including failures.')
  const convergence=successPlot(rows,m.success)
  const reading=useReading({title:'How often will delivery succeed?',plot:n?convergence:undefined,values:[n+' trials',wins+' successes',n-wins+' misses'],entries:[['Exact model',pct(m.success)],['Estimate',n?pct(wins/n):'No batch'],['Standard error',n?spread(n):'—']],
  steps:['Require on-time arrival, working equipment and sufficient cargo.',ready?'Your example '+(ok?'meets':'misses')+' the requirements.':'Build one future in Visualize.',n?'Success frequency = '+wins+' / '+n+' ≈ '+pct(wins/n):'Choose a batch in Visualize.',n?'Expected sampling error scale = √(p × (1 − p) / '+n+') ≈ '+spread(n):'A larger batch generally reduces sampling noise.'],impact:'Here p is the exact model probability. More trials cannot correct a faulty demand assumption.'})

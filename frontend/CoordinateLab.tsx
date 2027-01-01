@@ -1,3 +1,4 @@
+import {useElementary} from './Elementary'
 import {useDraft,useScope,useStage,GuideScreens} from './Screen'
 import {ReactNode} from 'react'
 import {indices,multiply,replace,tensor} from './arrayModel'
@@ -35,6 +36,7 @@ export function Transform(){
  const previousPoint=usePrior(p)
  const set=(x:number,y:number)=>move([x,y].map(v=>Math.max(-2,Math.min(2,Math.round(v)))) as Point)
  const basis=cell%2,output=Math.floor(cell/2)
+ useElementary('transform','Start at ('+p.join(', ')+'). Row '+output+' controls the new '+['x','y'][output]+' position. '+m.data[output*2]+' × '+p[0]+' + '+m.data[output*2+1]+' × '+p[1]+' = '+q[output]+'. Changing just this row leaves the other position alone.')
  const columns:Point[]=[[m.data[0],m.data[2]],[m.data[1],m.data[3]]]
  const change=(v:number)=>save([...history.slice(-19),replace(m,cell,v)])
  const old=history.at(-2)
@@ -90,6 +92,10 @@ export function Curve({initial=1}:{initial?:number}){
  const graph=(fun:(v:number)=>number)=>poly(indices(281).map(i=>[i/20-7,fun(i/20-7)]))
  const expr=['g × x + 1','x²','2ˣ'][type]
  const scope=useScope(),stage=useStage()
+ const hint=old&&curveChange(old,inputs)
+ useElementary(['foundations','tangent','exponential'][type],[hint?.what,hint?.where,hint?.why,hint?.fixed,
+  expr+' gives height '+Number(y.toFixed(4))+' at x = '+x+(type?'':' with g = '+g)+'. The slope here is '+Number(rate.toFixed(4))+'. It tells you how fast height changes as you move right.'
+ ].join(' '))
  const drawing=(<Plane name="Function with tangent and two nearby measurements" pick={set}>
  <polyline fill="none" stroke="var(--accent)" strokeWidth={term===0?4:2} points={graph(fn)}/>
  <polyline fill="none" stroke="var(--gold)" strokeWidth={term===1?4:2} strokeDasharray={type===0?'8 6':undefined} points={graph(z=>y+rate*(z-x))}/>

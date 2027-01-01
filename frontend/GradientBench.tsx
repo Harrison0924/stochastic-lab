@@ -1,3 +1,4 @@
+import {useElementary} from './Elementary'
 import {useDraft,useScope,useStage,GuideScreens} from './Screen'
 import {useState} from 'react'
 import {indices} from './arrayModel'
@@ -35,6 +36,9 @@ export function GradientBench({initial=0}:{initial?:number}={}){
  const old=usePrior({x,y,temp,nodes})
  const prev=old&&evaluate(old.x,old.y,old.nodes).at(-1)
  const previousPoint=old&&thermalBowl(old.x,old.y,old.temp)
+ useElementary(view===2?'autodiff':view===1?'energy':'decisions',view===2?
+  'At ('+x+', '+y+'), '+title(i)+' holds '+display(chosen.v)+'. Its slopes for x and y are '+display(chosen.dx)+' and '+display(chosen.dy)+'. Follow each path, multiplying slopes along it. Add paths where they meet. Final value '+(prev?display(prev.v)+' → ':'')+display(last.v)+'.':
+  (old?'From ('+old.x+', '+old.y+') to ('+x+', '+y+'). ':'')+'Height = ('+x+')² + ('+y+')² ≈ '+display(point.energy)+'. '+(view===1?'At temperature '+temp+', density is '+display(point.density)+'. Heating spreads the chance over more places. The lowest spot stays at zero.':'Hold y still and the slope along x is '+display(2*x)+'. Hold x still and the slope along y is '+display(2*y)+'. A small step against these slopes helps when you are away from zero.'))
  const convert=(v:number)=>165+v*47
  function pick(e:React.PointerEvent<SVGSVGElement>){
   const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(e.currentTarget.getScreenCTM().inverse())

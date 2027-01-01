@@ -1,3 +1,4 @@
+import {useElementary} from './Elementary'
 import {useDraft,useScope,useStage,GuideScreens} from './Screen'
 import {indices,tensor} from './arrayModel'
 import {moments,jointTable,Node} from './foundationMath'
@@ -13,6 +14,12 @@ export function DistributionBench({density=false}:{density?:boolean}){
  const before=history.at(-2),old=before&&moments(before)
  const lastWidth=usePrior(width)
  const values=mode===0?mass:mode===1?mass.map(v=>v/width):mode===2?contributions:spread
+ useElementary(['distributions','uniform','moments','moments'][mode],[
+  before&&'Counts changed from '+before.join(', ')+' to '+counts.join(', ')+'.',
+  counts[i]+' of '+n+' in group '+i+' gives '+pct(mass[i])+'.',
+  mode===1?'Width '+(lastWidth?lastWidth+' → ':'')+width+' hours. Height is share ÷ width ≈ '+f(values[i])+' per hour. Stretching a bar keeps its area.':
+  'Each group gets its share of the vote. Average '+(old?f(old.mean)+' → ':'')+f(mean)+' hours. Average squared distance from it (variance) '+(old?f(old.variance)+' → ':'')+f(variance)+' h². Shares still add to 100%.'
+ ].join(' '))
  const unit=mode===1?' / hour':mode===2?' h':mode===3?' h²':''
  const change=(next:number[])=>save([...history.slice(-15),next])
  const scope=useScope(),stage=useStage()
@@ -83,6 +90,8 @@ export function NetworkBench(){
  const nodes=history.at(-1)!,node=nodes[k]
  const {rows,prior,posterior,denominator,pair,cov,corr}=jointTable(nodes,given)
  const previous=usePrior({nodes,given})
+ const hint=previous&&networkChange(previous,{nodes,given})
+ useElementary('network',[hint?.what,hint?.where,hint?.why,hint?.fixed,'B starts at '+pct(prior[1])+'. Keep the '+pct(denominator)+' that match your clues.',denominator?'In that group B fails '+pct(posterior[1])+' of the time.':'No matching cases. We cannot divide by zero.'].join(' '))
  const row=rows[index]
  const parentIndex=node.parents.reduce((idx,p)=>idx*2+row.state[p],0)
  const target=row.keep&&row.state[1]===1

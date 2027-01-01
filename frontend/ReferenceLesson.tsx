@@ -1,3 +1,4 @@
+import {useElementary} from './Elementary'
 import {Frame,Walk,useDraft,readDraft,writeDraft,useStage} from './Screen'
 import {trace} from './live'
 import {notation} from './notation'
@@ -171,6 +172,7 @@ export function Lesson({immersive=false,id,spec,torx,flags,update,saved,refresh,
  {old&&<Comparison a={old} b={r} save={()=>storePair([old.config,r.config])} remove={()=>pin(undefined)}/>}</section>)
  const idx=Math.min(chart,(r?.charts.length||1)-1)
  const live=r&&!dirty&&!busy&&!error
+ useElementary(immersive&&board?'':id,live&&!(immersive&&board)?(spec.new?trace(id,c,r):notation(id,c,r).steps).join(' '):undefined)
  const bookmark=<button onClick={()=>update(id,flags^2)}>{flags&2?'★ Saved':'☆ Bookmark'}</button>
  const complete=<button onClick={()=>update(id,flags^1)}>{flags&1?'✓ Completed':'Mark complete'}</button>
  const currentChart=<div className="context-chart"> {live&&idx>=0&&<>{r.charts.length>1&&<select aria-label="Visualization" value={idx} onChange={e=>select(+e.target.value)}>{r.charts.map((p,i)=><option key={i} value={i}>{p.title}</option>)}</select>}
