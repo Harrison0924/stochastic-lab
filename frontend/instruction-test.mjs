@@ -8,7 +8,7 @@ for(const p of [.1,.5,.9]){
  for(const alert of [0,1]){
   for(const repeats of [1,2,8]){
    const m=notation('bayes',{p,alert,repeats,hit:.8,false:.1},null)
-   const a=(alert?.8:.2)**repeats, b=(alert?.1:.9)**repeats
+   const a=(alert ? .8 : .2)**repeats, b=(alert ? .1 : .9)**repeats
    const odds=p/(1-p)*a/b
    const percent=fmt(100*odds/(1+odds))+'%'
    assert.ok(m.value.endsWith(percent))
@@ -32,4 +32,33 @@ assert.equal(m.value,'Day 1 = [0.3, 0.5, 0.2]')
 assert.match(m.steps[0],/starts in B/)
 const sim=notation('mc',{days:1,n:100,threshold:1},{stats:{'Final exceedance':.2}})
 assert.ok(sim.value.endsWith('0.04'))
-console.log('18 Bayesian updates, three Gibbs comparisons, starting column and simulated standard error passed')
+for(const engine of ['NumPy','Torx']){
+ const m=notation('gradient',{theta:0,p:.4,risk:2,engine},null)
+ assert.ok(m.steps[2].includes(engine))
+ assert.equal(m.steps[2].includes('Torx'),engine==='Torx')
+ assert.ok(m.steps.at(-1).includes('-0.05'))
+ assert.ok(m.steps.at(-1).includes('Raising'))
+}
+for (const p of [.01,.25,.4,.99]) {
+ const die=notation('dice',{p},null)
+ const q=(100-Math.round(p*100))/500
+ assert.equal(die.value,'q = (1 − '+p+') ÷ 5 = '+fmt(q))
+ assert.ok(die.steps[1].includes('= '+fmt(q*100)+'%'))
+ assert.ok(die.steps[2].endsWith('= 100%.'))
+}
+for (const engine of ['NumPy','Torx']) {
+ const gate=notation('gates_lab',{engine,gates:[['PCNOT',.2]]},null)
+ assert.ok(gate.steps[0].includes('0.25'))
+ assert.ok(gate.steps[1].includes('≈ 4.'))
+ assert.ok(gate.steps.at(-1).includes(engine))
+ assert.ok(gate.steps.at(-1).includes('only for control 1'))
+ const mix=notation('mixture',{engine,p:.5,shift:3},null)
+ assert.ok(mix.steps[0].includes(engine))
+ assert.ok(mix.steps[1].includes('[0, 0.9, -0.6]'))
+ assert.ok(mix.steps[2].includes('0.3 units'))
+ const cloud=notation('gaussian',{engine,rho:.5,scale:1,angle:45,shift:1,noise:.2},null)
+ // The weights have equal magnitude and opposite signs at 45 degrees.
+ assert.ok(cloud.steps[2].includes('√(0.5 + 0.5 + (-0.5) + 0.04) ≈ '+fmt(Math.sqrt(.54))))
+ assert.equal(cloud.steps[3].includes('Torx'),engine==='Torx')
+}
+console.log('Dice, Bayesian updates, Gibbs, Markov, standard error, gradients, switch odds, mixture and Gaussian steps passed')

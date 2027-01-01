@@ -105,7 +105,7 @@ with sync_playwright() as pw:
                 g.blur()
                 visit("learn?chapter=inference&stage=calculate",".reading-bars")
                 bars=p.locator(".reading-bars b")
-                expect(bars.last).to_have_text("66.6667")
+                expect(bars.last).to_have_text("66.67")
                 p.locator(".reading-bars button").nth(2).tap()
                 expect(p.locator(".reading-bars [role=status]")).to_contain_text("denominator")
                 check("prior",dark)
@@ -113,8 +113,8 @@ with sync_playwright() as pw:
                 toggle=p.get_by_role("button",name="Start after one station warning")
                 toggle.tap()
                 visit("learn?chapter=inference&stage=calculate",".reading-bars")
-                expect(bars.first).to_have_text("66.6667")
-                expect(bars.last).to_have_text("94.1176")
+                expect(bars.first).to_have_text("66.67")
+                expect(bars.last).to_have_text("94.12")
                 if dark and w==820:
                     snap("posterior")
                 selected=p.locator('.reading-bars button[aria-pressed="true"]').last

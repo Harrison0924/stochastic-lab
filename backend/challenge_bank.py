@@ -211,13 +211,13 @@ def distributions(v):
         pick(rotated(titles,v),plots=rotated(plots,v),legend="Bar heights give probabilities at 0, 1 and 2 hours."),[rotated(titles,v).index(titles[0])],
         "A tall middle bar concentrates mass at the mean, where squared distance is zero.",
         ("Compare distances to one hour.","Both outside bars are one hour from the mean.","Moving mass from the middle to either end increases the weighted squared distance."),
-        "Only the extremes contribute. The three variances are 1, 0 and 0.5 hours squared for the end-only, center-only and mixed cases.",
+        "A delay of 1 hour is at the mean. Delays of 0 and 2 are each 1 hour away. Square the gaps. The average is 1 if all trips are at the ends, 0 if all are in the middle and 0.5 if half are in the middle. The units are hours squared.",
         "Choosing by mean alone can miss an unreliable service."),
       Puzzle("Measure area",f"Arrival is equally likely anywhere from hour 0 to hour 4. Shade the two hours from {left} to {left+2}.",
         grid(["0–1","1–2","2–3","3–4"],4,density=True),mask(4,[left,left+1]),
         "One tile represents a whole hour. A point on the boundary adds no extra probability.",
         ("Read the endpoints on each tile.","The height is 1/4 per hour.","Start with the tile whose left endpoint equals the requested start."),
-        f"Shade [{left}, {left+2}]. Area = 2 hours × 0.25 per hour = 0.5 probability. Height alone has units of inverse hours.",
+        f"Shade [{left}, {left+2}]. Area = 2 hours × 0.25 per hour = 0.5 probability. The height tells us how much chance there is per hour. The area gives the chance.",
         "The chance of arriving during a time window is the area over that window.")
     ]
 
@@ -315,7 +315,7 @@ def simulation(v):
     return [
       Puzzle("Define the event",f"Select all trips that arrive by hour {threshold}, including that hour, with working equipment.",
         grid([f"{t} h · "+("OK" if flag else "Broken") for t,flag in zip(times,works)],2),mask(6,ids),
-        "Both requirements must hold. An on-time broken delivery fails, and the deadline itself counts.",
+        "Check both columns. A broken load fails even if it arrives early. A working load that arrives exactly at the deadline counts.",
         ("Start with functioning equipment.","Compare only those times against the cutoff.","A working delivery at 5 h counts."),
         f"{len(ids)} of six simulated deliveries meet both tests. Estimate = {len(ids)}/6.",
         "The event definition must match the decision before counting outcomes."),
@@ -323,13 +323,13 @@ def simulation(v):
         pick(["100 trials","625 trials","2,500 trials"],diagram=["n trials","√n","50 / √n points"]),[v],
         "A larger batch may qualify but cost too much. Compare the error bound for each budget.",
         ("Use independent trials.","Take a square root before dividing.","Try 100 draws first. Divide 50 by √100 to get the error limit in points."),
-        f"The bounds are 5, 2 and 1 points. The smallest qualifying count is {sizes[v]}.",
+        f"Divide 50 by each square root. For 100 trials, 50 ÷ 10 = 5 points. For 625, 50 ÷ 25 = 2. For 2,500, 50 ÷ 50 = 1. The smallest batch that meets the limit has {sizes[v]} trials.",
         "This plans precision across repeated runs without rewarding a lucky estimate."),
       choice("Diagnose model error","We model failures separately. In real life, one power cut can stop both machines. How should we improve the simulation?",v,
         ["Simulate a shared outage","Increase the trial count","Choose the luckiest seed"],
-        ["More trials narrow sampling error around the same assumptions.","Choosing after seeing results biases the estimate."],
+        ["More trials give a steadier estimate for the same model. They still miss the shared power cut.","Choosing after seeing results biases the estimate."],
         ("Why might both units stop together?","Ask whether the missing event can occur in this model.","Draw a common power state before either unit."),
-        "With outage probability 0.1 and independent 0.1 failures otherwise, joint risk = 0.1 + 0.9 × 0.1² = 0.109.",
+        "For example, suppose power fails 10% of the time. Otherwise each machine fails independently with chance 0.1. Both stop with chance 0.1 + 0.9 × 0.1 × 0.1 = 0.109. The first term counts the shared outage.",
         "Check model structure before buying precision.",diagram=["Power supply","Two units","Shared risk"])
     ]
 
@@ -340,7 +340,7 @@ def chains(v):
       choice("Compare move probabilities",f"We propose a move from weight {weight} to weight 1. We propose either direction equally often. What is the chance we accept this move?",v,
         [f"1/{weight}","1",f"1/{weight+1}"],["A move to a lighter state can be rejected. Check the ratio direction.","Normalizing the two weights gives a conditional redraw. This move uses a Metropolis proposal."],
         ("Reverse and forward proposals are equally likely.","Compare proposed weight to current weight.","Cap the ratio at one."),
-        f"min(1, 1/{weight}) = {accept:g}. The unknown normalization cancels.",
+        f"Divide the new weight 1 by the old weight {weight}. Keep the smaller of 1 and that ratio. The chance is {accept:g}. Dividing both weights by the same total would give the same ratio.",
         "A ratio lets you explore states even when their total weight is hard to compute.",diagram=[f"A · weight {weight}","B · weight 1"]),
       Puzzle("Retain rejected proposals","Start at A. After each proposal, which steps leave us at A? Select all of them.",
         grid(["Reject B","Move to B","Move to A","Reject B","Move to B"],1),[1,0,1,1,0],
@@ -352,7 +352,7 @@ def chains(v):
         ["Check for slow mixing","Both have converged","Average them 50:50"],
         ["Stability within a cluster gives no evidence about travel between clusters.","The starting split does not determine the target weights."],
         ("Compare the ranges visited.","Look for a crossing.","One chain never visits the other chain’s region."),
-        "The two averages disagree because neither chain switches clusters. Their traces cannot establish the probability of either cluster.",
+        "Each row stays near its starting point. The averages differ. We cannot use these rows to tell how often a well-traveled walk would visit each area.",
         "Compare multiple starts and improve transitions before relying on an average.",matrix=[[1,1,2,1,1],[8,9,9,8,9]],legend="Position at five successive steps · one chain per row")
     ]
 
@@ -462,7 +462,7 @@ def circuits(v):
         [(-v)%3],"A double flip returns to the starting bit. Separate the paths with exactly one flip from those with zero or two.",
         ("The right bit never changes.","Exactly one flip can happen in two orders.",f"Flip then hold contributes {q} × {1-q}."),
         f"One flip has probability 2 × {q} × {1-q} = {2*q*(1-q):g}. Starting from {start:02b}, the final probability of left = 1 is {fraction:g}%.",
-        "The exact distribution is the reference for a finite software sample."),
+        "Use the calculated chances as a guide. A short run of the circuit in software can give slightly different shares."),
       choice("Interpret a simulation","The model predicts 32% ones. A simulation gives 166 ones in 512 trials. What can we conclude?",v,
         ["Consistent with sampling noise","The gate probability must be wrong","Physical hardware was tested"],
         ["An exact fraction rarely recurs in a finite sample.","Torx here is a software simulation."],
@@ -487,7 +487,7 @@ def decisions(v):
         [int(x<=cap and p>=90) for x,p in zip(charges,rates)],
         "A cheap route can miss the deadline target. An expensive route can exceed the cost cap.",
         ("Check the price first.","Now apply the same reliability floor to each remaining route.","The cheapest route has reliability only 80%."),
-        f"The qualifying prices are {[x for x,p in zip(charges,rates) if x<=cap and p>=90]}. Check both inequalities before comparing costs.",
+        f"Keep prices at or below ${cap} only if at least 90% of trips are on time. These prices in dollars pass both tests · {[x for x,p in zip(charges,rates) if x<=cap and p>=90]}.",
         "Constraints determine which choices can be considered."),
       Puzzle("Allocate stock",f"Buy at least {budget//2-1} items for ${budget} or less. Buy at least one of each kind.",
         adjust(["Filters · $2","Seals · $3"],[0,0],0,7,view="counts"),[budget//2-2,1],

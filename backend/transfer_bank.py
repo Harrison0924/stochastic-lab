@@ -169,7 +169,7 @@ def reverse(v):
         "Subtract the largest reading from the required sum.",
         ["A","B","C"],[1,1,1],1,5,[4,1,t-5],"Check the total and the largest value separately.",
         "At least one entry must be four.",f"After a four the other two must total {t-4}.",
-        f"One example is [4, 1, {t-5}].","A total and an extreme need not reveal the original order.",
+        f"Take 4 out of {t}. We still need {t-4}. Split that into 1 and {t-5}. The numbers [4, 1, {t-5}] add to {t} and none exceeds 4.","A total and an extreme need not reveal the original order.",
         rule=lambda a:"" if sum(a)==t and max(a)==4 else f"Your total is {sum(a)} and maximum is {max(a)}. Both targets matter.",
         explain=lambda a:f"{a} totals {sum(a)}. The largest reading is {max(a)}. Permutations also work."),
       build("Replace missing readings","Fill each gap so the readings on each day average 4.",
@@ -369,7 +369,7 @@ def spread(v):
         "The sum must equal 3 times the count. For positive variance the values must also differ.",
         grid(["1, 5","3, 3","1, 3, 5","2, 5"],2),[0,2],"Constant values give zero spread. Check the total against count × 3.",
         "Measure departures from 3.","The pair 1, 5 balances around 3.",
-        "Both [1, 5] and [1, 3, 5] balance with some nonzero distances.","Center alone cannot describe reliability."),
+        "For [1, 5], divide 6 by 2. For [1, 3, 5], divide 9 by 3. Both give a mean of 3. Each list has readings away from 3, so both have some spread.","Center alone cannot describe reliability."),
       build("Recover a spread",f"Set two equally likely trip times, shorter first. The mean must be {m} hours and the average squared distance from it must be 4 hours².",
         "For two equally likely values, the mean sits halfway between them.",
         ["Short","Long"],[m,m],0,8,[m-2,m+2],"Variance is the average squared distance.",
@@ -479,18 +479,18 @@ def samples(v):
         "Both limits must hold together. A value right on a limit counts.",
         grid(["3 h · 4","2 h · 2","4 h · 6","1 h · 5"],2),[0,3],
         "Check both thresholds, including equality.","Discard late trips first.","The first trip sits on both boundaries.",
-        "Two of four meet both conditions. Their indicator average is 0.5.","The event definition controls the probability estimated."),
+        "The first and last trips pass both tests. Give each passing trip 1 and each other trip 0. The average is (1 + 0 + 0 + 1) ÷ 4 = 0.5.","The event definition controls the probability estimated."),
       build("Plan independent batches","One batch has a standard error of 6 percentage points. Average equal, independent batches. What is the fewest needed to reach 2 points or less?",
         "For n independent batches, the standard error of their average is 6 ÷ √n points.",
         ["Batches"],[1],1,12,[9],"Uncertainty scales with the inverse square root of the count.",
         "The goal is one third of the starting error.","Four batches would halve the error.",
-        "6 / √9 = 2. Fewer than nine leave the design estimate above 2%.","This plans precision under a model. Actual errors still fluctuate."),
+        "We need 6 ÷ √n to be at most 2 points. So √n must reach 3. The first batch count that works is 3 × 3 = 9.","This plans precision under a model. Actual errors still fluctuate."),
       compare(v,"Find a blind spot","A million simulated trips give a narrow range of estimates, but the model skips storms. What should we test before promising a delivery time?",
         "More runs reduce random variation. They cannot add a kind of day that the model leaves out.",
         dict(diagram=["Fair weather only","1,000,000 draws"]),["Include storm scenarios","Repeat the same seed","Add more fair days"],
         ["A different seed changes the draws. It still leaves storms out.","More fair days cannot measure missing storm risk."],
         "Ask which outcomes are impossible by construction.","A tight interval measures simulation noise within the model.",
-        "Vary the storm frequency and its delays, then compare estimates.","Precision can coexist with serious model bias.")
+        "Let some trips take place in storms and allow those trips to take longer. Compare the late share with the fair-weather estimate.","A very steady estimate can still miss the truth when a whole type of trip is missing.")
     ]
 
 
@@ -499,17 +499,17 @@ def traces(v):
       select("Select a Gibbs slice","Each pair shows A then B. Hold A at 1. Select all pairs we can get when we update B.",
         "The first bit stays at 1. Try each possible value of the second bit.",
         grid(["00","01","10","11"],2),[2,3],"Read the fixed bit on the left.","Only one coordinate may vary.",
-        "10 has the required first bit.","Normalize the weights of 10 and 11 to sample B given A.","A conditional update compares compatible configurations."),
+        "10 has the required first bit.","The left bit must stay at 1. Only 10 and 11 fit. Divide each of their weights by the sum of the two weights to get the chances for B.","A conditional update compares compatible configurations."),
       build("Keep the chain clock","Start at A. Try to switch states four times. Reject, accept, reject, reject. Count visits to each state after each try. Leave out the start.",
         "A failed switch still adds a visit to the current state.",
         ["At A","At B"],[0,0],0,4,[1,3],"Record one state per proposal. Exclude the initial state.",
         "A rejection consumes time.","The first two recorded states are A then B.",
-        "A, B, B, B gives counts 1 and 3.","Discarding repeats can change empirical probabilities.",view="mass"),
+        "The first rejection keeps A. The accepted move takes us to B. Two more rejections keep B twice. The record A, B, B, B gives one visit to A and three to B.","Discarding repeats can change empirical probabilities.",view="mass"),
       compare(v,"Challenge apparent stability","Two long runs look steady, but each stays in a different region. What should we conclude?",
         "Check whether the two runs visit the same places, even if both lines look flat.",
         dict(matrix=[[0,1,0,0],[9,8,9,9]],legend="One trace per row"),["Investigate poor mixing","Both have converged","Average them equally for the exact target"],
         ["Stable local averages can hide a missed region.","The region weights are unknown."],"Compare across starting states.",
-        "Neither trajectory crosses the gap.","Disagreement raises a warning. Flat local traces alone do not certify equilibrium.",
+        "Neither trajectory crosses the gap.","Each walk looks steady in just one area. That can happen when moving between areas is hard. This is poor mixing. Check longer runs from different starting points.",
         "Compare against enumeration when a small reference is available.")
     ]
 
@@ -520,7 +520,7 @@ def potentials(v):
         "A product is zero if any of its factors is zero.",
         grid(["1 × 0","2 × 1","0 × 3","1 × 1"],2),[0,2],"A state with a zero weight cannot occur.",
         "Check the product, not the sum.","A large companion cannot undo a zero.",
-        "Weights are 0, 2, 0, 1. The normalizer is 3.","Hard constraints remove states entirely."),
+        "Multiply the two entries in each cell to get 0, 2, 0 and 1. Their sum is 3. Dividing by 3 gives 0, 2/3, 0 and 1/3. Both zeros stay zero.","Hard constraints remove states entirely."),
       build("Sum out a hidden bit","The weights for 00, 01, 10 and 11 are 1, 3, 2 and 4. Split 10 tickets by the value of the left bit.",
         "Add the weights within each group before you divide by the total.",
         ["First is 0","First is 1"],[5,5],0,10,[4,6],"Keep the first bit fixed while adding over the second.",
@@ -531,7 +531,7 @@ def potentials(v):
         dict(diagram=["[0, 1]","[2, 3]"]),["Unchanged","All shrink","The higher state becomes more likely"],
         ["Weights shrink but so does their sum.","The energy gap stays at one."],
         "Compare a ratio of weights.","Each weight gains the same factor exp(−2).",
-        "The common multiplier cancels on normalization.","Only energy differences set relative odds at fixed temperature.")
+        "Multiplying all weights by the same positive number also multiplies their sum by that number. Each weight keeps the same share of the total.","Only energy differences set relative odds at fixed temperature.")
     ]
 
 EXTRA.update({
@@ -569,7 +569,7 @@ def programs(v):
         dict(diagram=["Trace and compile","Execute","Repeat × 99"]),["Time the complete synchronized workload","Time only dispatch","Ignore the first execution"],
         ["A queued result may still be running.","The deployment pays setup once for these batches."],
         "Include both setup and useful work.","Force completion before stopping the timer.",
-        "Compare setup plus all synchronized executions with the same inputs and outputs under the alternative.",
+        "Start the timer before setup and wait for every result. Count the first run and the next 99. Compare that total with the other method doing the same work.",
         "A faster steady state can still cost more on a short job.")
     ]
 
@@ -594,7 +594,7 @@ def wires(v):
         dict(diagram=["00","Flip left or hold","01 observed"]),["Wiring or bit labels","Only sample size","The switch probability is too small"],
         ["Even one impossible sample deserves investigation.","No activation probability changes the untouched bit."],
         "List every possible destination.","Holding gives 00. Flipping gives 10.",
-        "The right bit is always zero. Random variation can alter frequencies only within the support.",
+        "Only 00 and 10 are possible. Both end in 0. Seeing 01 means the wrong bit changed or we read the labels in the wrong order. More draws cannot explain it.",
         "Comparing exact zeros catches implementation errors that wider error bars cannot explain.")
     ]
 

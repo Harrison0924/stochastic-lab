@@ -3,6 +3,7 @@ from math import log, sqrt
 from django.test import SimpleTestCase
 from api import registry
 from catalog import guidance
+from practice import example, task, CHAPTERS
 
 # In display order within a lesson. Keep the math here independent of the
 # authored text files and of the interactive model's current slider values.
@@ -80,6 +81,36 @@ CASES = {
 
 
 class InstructionTests(SimpleTestCase):
+    def test_all_generated_chapter_cases(self):
+        """Derive answers from the scenarios, independently of option order."""
+        for n in range(3, 9):
+            expected = {
+                "foundations": (sum([4]*n + [2]*3), abs((18+3*n)-(8+4*n))),
+                "distributions": (4*n/4, sum((x-10)**2 for x in (10-n, 10+n))/2),
+                "conditioning": (100*n/20, 100*n/10),
+                "inference": (100*n/(n+(10-n)), 100*(.2*n)/(.2*n+.2*(10-n))),
+                "processes": (.6*10*n+.1*(100-10*n), 10*n/2+(100-10*n)/5),
+                "simulation": (2*n*sqrt(100/400), 100*(50/100)*(n/50)),
+                "chains": ((["A"]*n+["B"]).count("A"), 100*n/(10-n+n)),
+                "energy": (100*2*n/sum([1, 2*n, 19-2*n]), n),
+                "compute": (len([[0]*3 for _ in range(n)]), n+n+1),
+                "circuits": (.8*10*n+.2*(100-10*n), 100*n/10),
+                "decisions": (20-.5*(2*n), min(c for c, p in [(10,70),(20+n,94),(40,98)] if p>=90)),
+                "capstone": (sum([40]*n)/20, 100*2*n/40),
+            }
+            self.assertEqual(set(CHAPTERS), expected.keys())
+            for chapter, pair in expected.items():
+                for part, value in enumerate(pair):
+                    with self.subTest(chapter=chapter, part=part, n=n):
+                        prompt, answer, why, error, hint, worked = example(chapter, part, n)
+                        self.assertAlmostEqual(value, answer)
+                        self.assertEqual(6, len({prompt, why, error, hint, worked, ""}))
+                        variants = [task(chapter, part, i) for i in range(6)]
+                        matches = [case for case in variants if case[0]["prompt"] == prompt]
+                        self.assertEqual(len(matches), 1)
+                        public, key, correct, solution = matches[0]
+                        self.assertEqual((key, public["reasons"][correct], solution), (answer, why, worked))
+
     def test_reference_arithmetic(self):
         self.assertEqual(CASES.keys(), registry.keys())
         for lesson, expected in CASES.items():

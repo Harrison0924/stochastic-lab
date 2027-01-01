@@ -3,7 +3,7 @@ import './readingPlot.css'
 
 // A serializable observation. Comparison cards never recalculate the pinned series.
 export type PlotData={
- kind:'bars'|'line',label:string,unit:string,x:string,values:number[],labels?:string[],details?:string[],
+ kind:'bars'|'line',label:string,unit:string,x:string,values:number[],labels?:string[],details?:string[],decimals?:number,
  note:string,reference?:number,referenceName?:string,range?:[number,number],start?:number
 }
 // Use the complete, ordered batch even when the learner filters individual trips.
@@ -34,7 +34,7 @@ export function ReadingPlot({model:m,onPick,selected}:{model:PlotData,onPick?:(i
  {m.kind==='bars'&&m.labels?
  <div className="reading-bars">{m.values.map((v,j)=>
   <button key={j} aria-pressed={j===i} onClick={()=>pick(j)}>
-   <span>{name(j)}</span><span className="reading-track"><i style={{width:100*(v-min)/(max-min)+'%'}}/></span><b>{fmt(v)}</b>
+   <span>{name(j)}</span><span className="reading-track"><i style={{width:100*(v-min)/(max-min)+'%'}}/></span><b>{m.decimals==null?fmt(v):Number(v.toFixed(m.decimals))}</b>
   </button>)}
   {m.details?.[i]&&<p role="status"><strong>{name(i)}</strong> · {m.details[i]}</p>}
  </div>:

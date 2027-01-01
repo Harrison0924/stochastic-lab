@@ -52,7 +52,7 @@ export function notation(id:string,c:any,r:any):Model{
  q:theory('q','Q · other-face probability','Chance of each individual die face from one through five.'),
  p:input('p','P · six probability','Probability assigned to face six alone.','p'),
  five:term('5','Five ordinary faces','The five equally weighted categories left after reserving face six.','Constant')
- },'q = (1 − '+p+') ÷ 5 = '+fmt((1-p)/5),['Reserve '+pct(p)+' for face six skies.','Split the remaining '+pct(1-p)+' into five equal portions.','Add the five portions and the reserved probability to check that they sum to one.'])
+ },'q = (1 − '+p+') ÷ 5 = '+fmt((1-p)/5),['The chance of rolling a six is '+pct(p)+'. That leaves 100% − '+pct(p)+' = '+pct(1-p)+'.','The other five faces have equal chances. Each gets '+pct(1-p)+' ÷ 5 = '+pct((1-p)/5)+'.','Add all six chances to check the distribution. '+pct(p)+' + 5 × '+pct((1-p)/5)+' = 100%.'])
  case 'space':case 'bayes':{
  const space=id==='space',event=space?'threshold crossing':'fault',prior=space?stats?.['Final exceedance']:p
  const a=c.alert?c.hit:1-c.hit,b=c.alert?c.false:1-c.false,k=c.repeats??1
@@ -83,12 +83,12 @@ export function notation(id:string,c:any,r:any):Model{
  const angle=c.angle*Math.PI/180,u=Math.cos(angle)*c.scale,v=-Math.sin(angle)
  const sd=Math.sqrt(u*u+v*v+2*u*v*c.rho+c.noise**2)
  return model('@Y @eq @A @X @plus @bias @plus @eps',{Y:random('\\mathbf Y','Y · output vector','A pair of new first and second coordinates.'),
- A:input('\\mathbf A','A · matrix','Each row mixes two inputs. The first row sets the coordinate X weights. Scale = '+c.scale+'. Angle in degrees is controlled below.','angle'),
+ A:input('\\mathbf A','A · matrix','Each row mixes two inputs. The first row gives the weights for the horizontal position. The scale is '+c.scale+' and the turn is '+c.angle+'°.','angle'),
  X:random('\\mathbf X','X · input vector','Two correlated readings before scaling or rotation. Their means are zero.'),
  bias:input('\\mathbf b','B · bias vector','Move the coordinate X center while leaving coordinate Y centered at zero.','shift'),
- eps:term('\\varepsilon','Epsilon · random noise','Fresh centered Gaussian jitter on each output. The noise control sets its standard deviation.','Random variable','noise'),
+ eps:term('\\varepsilon','Epsilon · random noise','A separate random change on each output. The changes follow a bell curve centered at zero. Noise sets its spread.','Random variable','noise'),
  mu:term('\\mu','Mu · output mean','Say “mew.” The coordinate X center in units. A centered input leaves only the shift.','Theory','shift'),
- sigma:term('\\sigma','Sigma · standard deviation','Typical distance from the coordinate X center. Noise SD adds variance to the transformed input. About 68% falls inside the shaded interval.','Theory','noise'),
+ sigma:term('\\sigma','Sigma · standard deviation','The spread of horizontal positions. Square the noise setting to get the extra variance. About 68% of positions fall within one standard deviation of the center.','Theory','noise'),
  normal:term('\\mathcal N','Normal distribution','A symmetric bell determined by a mean and a variance.','Distribution'),
  temp:random('T','T · first coordinate','The first component of the output, measured in units.'),
  follows:term('\\sim','Distributed as','The reading on the left is drawn from the distribution on the right.'),
@@ -99,8 +99,8 @@ export function notation(id:string,c:any,r:any):Model{
  },'μ = '+shift+' units · σ = '+fmt(sd)+' units',[
  'Scale then rotate. The first row of A is '+vec([u,v])+'. Multiply the two readings by these weights and add.',
  'The inputs average zero. Adding '+shift+' units moves the mean to '+shift+' units.',
- 'Compute spread from the squared weights, twice their product times correlation, and noise variance. Take the square root to obtain '+fmt(sd)+' units.',
- 'AffineGaussianGate uses log noise variance. Between '+fmt(shift-sd)+' and '+fmt(shift+sd)+' units the bell contains about 68% of the probability.'
+ 'Square each weight. Add twice their product times the correlation, then add the noise variance. The spread is √('+fmt(u*u)+' + '+fmt(v*v)+' + ('+fmt(2*u*v*c.rho)+') + '+fmt(c.noise**2)+') ≈ '+fmt(sd)+' units.',
+ (c.engine==='Torx'?'Torx receives the log of the noise variance. ':'')+'Between '+fmt(shift-sd)+' and '+fmt(shift+sd)+' units the bell contains about 68% of the probability.'
  ],'Theoretical coordinate X','@temp @follows @normal(@mu,@sigma^{@square})\\quad @integral_{@mu @minus @sigma}^{@mu @plus @sigma}@density(@t)\\,@dt')
  }
  case 'markov':{
@@ -118,14 +118,14 @@ export function notation(id:string,c:any,r:any):Model{
  const [gate,q]=c.gates[0],t=Math.log(q/(1-q)),e=Math.exp(-t)
  return model('@p @eq @sigmoid(@theta) @eq \\frac{@one}{@one @plus @exp(@neg @theta)}',{
  p:input('p','P · switch probability','Chance of taking the active branch of the first '+gate+' gate. The branch can leave the bits unchanged.','gates'),
- theta:term('\\theta','Theta · switching logit','Log of the odds p divided by 1 − p. Torx receives this parameter separately from the wiring.','Derived input','gates'),
+ theta:term('\\theta','Theta · switching logit','First divide the chance of switching by the chance of staying, p ÷ (1 − p). Take the natural log of that ratio to get θ.','Derived input','gates'),
  log:term('\\ln','Natural logarithm','Undo exponentiation with base e to convert positive odds into a signed logit.')
  },gate+' · θ = '+fmt(t)+' → p = '+pct(q),[
- 'Negate θ = '+fmt(t)+' to obtain '+fmt(-t)+'. This reverses the odds.',
- 'Exponentiate to get exp(−θ) = '+fmt(e)+', the ratio of inactive to active probability.',
+ 'The switch odds are '+fmt(q)+' ÷ '+fmt(1-q)+' ≈ '+fmt(q/(1-q))+'. Their natural log is θ ≈ '+fmt(t)+'.',
+ 'Change the sign and raise e to that power. exp(−θ) ≈ '+fmt(e)+'. These are the inactive shares for one active share.',
  'Add one active share. Total weight = '+fmt(1+e)+'.',
  'Divide one active share by this total to recover '+fmt(q)+'.',
- 'Torx samples the active branch about '+pct(q)+' of the time. '+({PNOT:'Flip the left bit.',PSWAP:'Exchange the bits. Equal bits look unchanged.',PCNOT:'Flip the right bit only for control 1.'}[gate])
+ (c.engine==='Torx'?'Torx uses θ to set the switch chance.':'NumPy compares a random draw with p directly.')+' The first gate acts with chance '+pct(q)+'. When active, use this rule. '+({PNOT:'Flip the left bit.',PSWAP:'Exchange the bits. Equal bits look unchanged.',PCNOT:'Flip the right bit only for control 1.'}[gate])
  ],'First gate · parameter conversion','@theta @eq @log\\left(\\frac{@p}{@one @minus @p}\\right)')
  }
  case 'ising':return model('@E @eq @neg @J @a @b @minus @hA_{@first}@a @minus @hB_{@second}@b',{
@@ -141,7 +141,7 @@ export function notation(id:string,c:any,r:any):Model{
  w:term('w','W · regime weight','Chance of choosing this category before drawing a coordinate X.','Derived input','p'),
  i:term('i','I · regime index','Use the same category for its weight and mean. 0 central, 1 positive, 2 negative.','Index'),
  mu:input('\\mu','Mu · conditional mean','Coordinate X center in a specific regime. Positive and negative use opposite shifts.','shift')
- },'m = '+fmt(.6*p)+' × '+shift+' − '+fmt(.4*p)+' × '+shift+' = '+fmt(.2*p*shift)+' units',['PditCycle selects one of three regimes with weights '+vec([1-p,.6*p,.4*p])+'.','Multiply the weights by the component centers '+vec([0,shift,-shift])+'.','Add the results, including the zero central contribution. MixtureGaussianGate adds random variation around the selected center.'])
+ },'m = '+fmt(.6*p)+' × '+shift+' − '+fmt(.4*p)+' × '+shift+' = '+fmt(.2*p*shift)+' units',[(c.engine==='Torx'?'Torx uses PditCycle':'NumPy uses a random draw')+' to pick one of three groups with chances '+vec([1-p,.6*p,.4*p])+'.','Multiply each chance by its group’s center '+vec([0,shift,-shift])+'. This gives '+vec([0,.6*p*shift,-.4*p*shift])+'.','Add the three contributions. The mean is '+fmt(.2*p*shift)+' units. '+(c.engine==='Torx'?'MixtureGaussianGate draws a value around the chosen center.':'NumPy adds a random change with mean zero to the chosen center.')])
  case 'hybrid':return model("@next @eq @X @plus @d @plus @bonus @s @plus @eps",{
  next:random("X'","X prime · next coordinate X","Tomorrow’s anomaly after drift, regime and noise."),X:term('X','X · current anomaly','The first day begins at Start. Later values depend on the path.','State','start'),
  d:input('d','D · drift per step','Baseline change in units per step.','drift'),bonus:term('0.6','Active bonus','Extra change in units on an active day.','Constant'),
@@ -168,12 +168,17 @@ export function notation(id:string,c:any,r:any):Model{
  case 'gradient':{
  const q=1/(1+Math.exp(-theta)),gap=1-p-risk*p
  return model('@g @eq @q(@one @minus @q)(@one @minus @fault @minus @risk @fault)',{
- g:theory('g','G · policy gradient','Slope of expected cost as the decision logit changes. Positive means increasing the logit raises cost.'),
- q:term('q','Q · reserved probability','Apply the sigmoid to the decision logit. This probability controls the schedule.','Derived input','theta'),
+ g:theory('g','G · policy gradient','How much the average cost changes for a small increase in the decision score. A positive slope means raising the score costs more.'),
+ q:term('q','Q · reserved probability','Chance of keeping a spare. The sigmoid turns a score θ into this chance. At θ = 0 the chance is one half.','Derived input','theta'),
  grad:term('\\nabla','Nabla · gradient','Collect the slopes for all decisions. There is just one decision here.'),
- L:theory('L','L · expected cost','Demand-weighted average cost of the randomized schedule.'),
- diff:term('\\partial','Partial derivative','Measure sensitivity to one input while holding the other inputs fixed.')
- },'g = '+fmt(q)+' × '+fmt(1-q)+' × '+fmt(gap)+' = '+fmt(q*(1-q)*gap),['Convert θ = '+theta+' to reserved probability '+fmt(q)+'.','The switch slope q(1 − q) is '+fmt(q*(1-q))+'. Torx estimates this using parameter shift.','Multiply by the difference between reserved and unreserved expected costs, '+fmt(gap)+'.'],'Theoretical slope','@grad_{@theta}@L @eq \\frac{@diff @L}{@diff @theta} @eq @g')
+ L:theory('L','L · expected cost','Mean cost over many decisions. An unused spare costs 1. A shortage costs r.'),
+ diff:term('\\partial','Partial derivative','Measure how the result changes when we move just one input.')
+ },'g = '+fmt(q)+' × '+fmt(1-q)+' × '+fmt(gap)+' = '+fmt(q*(1-q)*gap),[
+ 'The score θ = '+theta+' sets the chance of reserving a spare. q = 1 ÷ (1 + exp(−θ)) ≈ '+fmt(q)+'.',
+ 'Always reserving costs 1 − '+fmt(p)+' = '+fmt(1-p)+' on average. Never reserving costs '+risk+' × '+fmt(p)+' = '+fmt(risk*p)+'. The difference is '+fmt(gap)+'.',
+ 'The slope of q is q(1 − q) ≈ '+fmt(q*(1-q))+'. '+(c.engine==='Torx'?'For the sampled curve, Torx estimates this slope by shifting the input score.':'For the sampled curve, NumPy uses this slope directly.'),
+ 'Multiply the slope by the cost difference. The expected cost slope is '+fmt(q*(1-q)*gap)+'. '+(Math.abs(gap)<1e-12?'Both choices have the same average cost.':gap<0?'Raising the score favors reserving and lowers average cost.':'Lowering the score favors skipping the spare and lowers average cost.')
+ ],'Theoretical slope','@grad_{@theta}@L @eq \\frac{@diff @L}{@diff @theta} @eq @g')
  }
  case 'benchmark':{
  const error=r?.charts[1].series.Error[1], observed=stats?.['NumPy fraction']

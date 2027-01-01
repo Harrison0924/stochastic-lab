@@ -17,9 +17,13 @@ def check(page, key, viewport):
         panel.get_by_label("Prediction").fill(str(value))
         panel.get_by_role("button", name="Check", exact=True).tap()
 
-    submit(first, -99)
+    submit(first, 0.2 if key == "mc" else -99)
     status = first.get_by_role("status")
-    expect(status).to_contain_text(spec["hints"][0])
+    if key == "mc":
+        expect(status).to_contain_text("0.2 is the share of late trips")
+        expect(status).not_to_contain_text("First find the late share")
+    else:
+        expect(status).to_contain_text(spec["hints"][0])
     expect(status).not_to_contain_text(spec["hints"][1])
     first.get_by_role("button", name="Show the rule").tap()
     expect(status).to_contain_text(spec["hints"][1])

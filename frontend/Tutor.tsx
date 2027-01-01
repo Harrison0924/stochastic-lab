@@ -2,6 +2,46 @@ import {useDraft} from './Screen'
 import React from 'react'
 import {fmt} from './notation'
 
+// An answer can match a useful intermediate step. Name the number, without
+// guessing how the learner reasoned. Reference problems use fixed inputs.
+const partials:Record<string,[number,string][]> = {
+ functions:[[8,'$8 covers the miles. What do you owe before the ride starts?']],
+ vectors:[[8,'$8 pays for the pears. Add the plums.'],[6,'$6 pays for the plums. Add the pears.']],
+ matrices:[[8,'That is the cost of the first item. The second item also contributes.'],[15,'That is the second cost. Include the first one too.']],
+ transform:[[5,'5 is the sum of the two scale factors. To count squares, think rows times columns.']],
+ eigen:[[.2,'The size of the gap is right. With 60% moving, which tank has more water after the exchange?']],
+ logits:[[4,'4 is the number of wins for each loss. Find the share of wins among all games.']],
+ tangent:[[12,'12 is the slope with respect to 3x. How fast does 3x itself change when x changes?']],
+ direction:[[4,'4 is the slope in the x direction at this point. This question holds x fixed.']],
+ integration:[[8,'8 is the height times the full width. Only part of that rectangle lies under the curve.']],
+ rain:[[.35,'That is the chance of heads. How much is left for tails?']],
+ dice:[[.75,'That share covers all five other faces together. We need just one.']],
+ uniform:[[1/15,'That height uses minutes. The horizontal axis here uses hours. Convert the width before dividing.']],
+ moments:[[-.4,'That is the correlation. Covariance also uses the two spreads.']],
+ conditional:[[.09,'That is the share of all days with both conditions. Use cloudy days alone as your starting group.']],
+ bayes:[[.4,'That is the on-time share among flags. Which flags were late?'],[9,'That counts the late flags. We need their share of all flags.']],
+ station:[[.8,'That is the success share in the five new checks alone. Include the starting weights as well.']],
+ markov:[[.35,'That is the chance of leaving A. What chance remains for staying?']],
+ convergence:[[1/3,'That is the fraction of error left. How many times smaller is it?']],
+ mc:[[.2,'0.2 is the share of late trips. We want how much that share might vary across batches.'],[.0016,'That is the variance of the estimated share. A standard error uses its square root.']],
+ arrays:[[8,'8 is the number of entries. The first position has label 0.']],
+ autodiff:[[-4,'That is the value of the function. We want its slope.']],
+ batches:[[10,'That is the count that passed. What share of all readings is it?']],
+ execution:[[.09,'That is the chance of two flips. Two flips take us back to the starting bit.']],
+ dial:[[.75,'That is the share of forward steps among moves. Remember the dial can stay still.']],
+ pmode:[[3,'3 is the standard deviation. Variance uses squared units.']],
+ pnot:[[.65,'That is the chance the switch leaves the starting 1 alone. We want the chance it changes.']],
+ reset:[[.65,'That is the chance of clearing the bit. What chance is left for keeping the 1?']],
+ ising:[[1.5,'The signs agree. Include the minus sign in the energy rule.']],
+ reaction:[[.7,'That is the chance of surviving one wash. There is a second wash.']],
+ denoise:[[.5,'That is the chance of a color reversal. Compare how often each starting color gives a dark report.']],
+ gaussian:[[4,'4 is the new standard deviation. The question asks for variance.']],
+ filtering:[[-1,'That is the adjustment to the old prediction. What value does it leave you with?']],
+ gradient:[[-.2,'That slope is per unit of reserve probability. Convert it to a slope per unit of log odds.']],
+ atmosphere:[[.48,'That counts wet days that stay wet. Include new wet days too.']],
+ space:[[.9,'That is the chance of an alert on an unusual day. We want the chance of an unusual day after an alert.']]
+}
+
 const pitfalls={
  functions:'The starting fee is paid once. Only the distance charge repeats.',
  vectors:'Prices belong to specific items. Pair them before adding.',
@@ -22,6 +62,7 @@ export function Practice({spec,id}:any){
  const [status,set]=useDraft(key+'.status','')
  const [level,help]=useDraft(key+'.help',1)
  const correct=status==='correct'
+ const near=partials[id]?.find(([v])=>Math.abs(Number(input.replace('−','-'))-v)<.00051)?.[1]
  return <section className="practice">
   <h3>Check your understanding</h3>
   <small>Predict before checking · use the numbers in this question</small>
@@ -41,7 +82,7 @@ export function Practice({spec,id}:any){
    {status==='invalid'&&'Use digits and a decimal point. For example, enter 0.25 for one quarter.'}
    {correct&&<p>Correct. {spec.solution}</p>}
    {['low','high'].includes(status)&&<>
-    <p>Your result is too {status}. {hint} {attempts>1&&pitfalls[id]}</p>
+    <p>{near||('Your result is too '+status+'. '+hint)} {!near&&attempts>1&&pitfalls[id]}</p>
     {spec.hints?.slice(1,level).map((line:string)=><p key={line}>{line}</p>)}
     {spec.hints?.length>level&&<button onClick={()=>help(n=>n+1)}>{level===1?'Show the rule':'Start the calculation'}</button>}
    </>}
