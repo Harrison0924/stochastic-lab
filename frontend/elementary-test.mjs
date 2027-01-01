@@ -2,12 +2,13 @@ import {build} from 'esbuild'
 import assert from 'node:assert/strict'
 import {execFileSync} from 'node:child_process'
 const {outputFiles}=await build({entryPoints:['elementaryLibrary.ts'],bundle:true,write:false,format:'esm'})
-const {ideas,findIdea,rules}=await import('data:text/javascript;base64,'+Buffer.from(outputFiles[0].text).toString('base64'))
+const {ideas,findIdea,rules,walks}=await import('data:text/javascript;base64,'+Buffer.from(outputFiles[0].text).toString('base64'))
 const python=process.env.PYTHON||'python'
 const ids=JSON.parse(execFileSync(python,['-c','import django, os; os.environ["DJANGO_SETTINGS_MODULE"]="settings"; django.setup(); import json, catalog, practice; print(json.dumps(list(catalog.lessons)+list(catalog.archive)+list(practice.CHAPTERS)))'],{cwd:'../backend'}))
 for(const id of ids)assert.ok(findIdea(id)>=0,id)
 const routes=new Set()
 for(const [keys,...fields] of ideas){
+ assert.equal(walks[keys.split(' ')[0]].filter(Boolean).length,3)
  assert.ok(rules[keys.split(' ')[0]])
  for(const key of keys.split(' ')){
   assert.ok(!routes.has(key),key)

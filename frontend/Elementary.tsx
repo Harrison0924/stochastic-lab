@@ -1,5 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react'
-import {ideas,findIdea,rules} from './elementaryLibrary'
+import {ideas,findIdea,rules,walks} from './elementaryLibrary'
 import './elementary.css'
 
 type Example={key:string,live?:string,reading?:string}
@@ -14,6 +14,7 @@ const alias:Record<string,string>={'probability-lab':'distributions','bayes-lab'
 const pct=(n:number)=>+(100*n).toFixed(2)+'%'
 function Toy({topic}:{topic:string}){
  const [i,pick]=useState(0)
+ const [box,select]=useState(2)
  const [path,set]=useState('A')
  const button=(name:string,k:number)=><button type="button" key={k} aria-pressed={k===i} onClick={()=>pick(k)}>{name}</button>
  const strip=(n:number,total:number)=><div className="tiny-strip" aria-label={n+' of '+total}>{Array.from({length:total},(_,k)=><i key={k} data-on={k<n}/>)}</div>
@@ -25,6 +26,7 @@ function Toy({topic}:{topic:string}){
   const v=topic==='vectors'?[[2,3],[4,1]]:topic==='matrices'?[[2,3],[4,1]]:[[2,0],[0,1]]
   const x=topic==='matrices'?1:2,y=topic==='matrices'?2:1
   return <>{v.map(([a,b],k)=>button(topic==='vectors'?['Apples','Pears'][k]:'Row '+k,k))}
+  {topic==='matrices'&&<table><thead><tr><th>Store</th><th>1 apple</th><th>2 pears</th></tr></thead><tbody>{v.map(([a,b],k)=><tr key={k}><th>{k}</th><td data-on={i===k}>{a} × 1</td><td data-on={i===k}>{b} × 2</td></tr>)}</tbody></table>}
   <output>{topic==='vectors'?v[i][0]+' × $'+v[i][1]+' → $'+v[i][0]*v[i][1]:v[i][0]+' × '+x+' + '+v[i][1]+' × '+y+' → '+(v[i][0]*x+v[i][1]*y)}</output></>
  }
  if(topic==='moments'||topic==='covariance'){
@@ -33,7 +35,15 @@ function Toy({topic}:{topic:string}){
  }
  if(topic==='conditioning')return <>{button('All cards',0)}{button('Only red',1)}<output>Red ★　Red ● {i?'':'　Blue ★　Blue ●'}</output>{i?'1 star in 2':'2 stars in 4'}</>
  if(topic==='uniform')return <>{button('3 minutes',0)}{button('6 minutes',1)}{strip(i?6:3,10)}<output>Covered area · {i?60:30}%</output></>
- if(topic==='simulation')return <>{button('10 trips',0)}{button('40 trips',1)}<output>Typical error at a true rate of 20% · {pct(Math.sqrt(.16/(i?40:10)))}</output></>
+ if(topic==='simulation'){
+  const trips=[false,false,true,false,false,false,false,true,false,false]
+  const count=[1,3,10,40][i]
+  const late=trips.slice(0,count).filter(Boolean).length
+  return <>{[1,3,10,40].map((n,k)=>button(n===1?'1 trip':n+' trips',k))}
+  <p>First ten trips · ● late · ○ on time</p>
+  {trips.slice(0,count).map((v,j)=><span key={j}>{v?'● ':'○ '}</span>)}
+  <output>{count<=10?'So far '+late+' / '+count+' late. ': 'Imagine four batches of ten. '}Typical error at a true rate of 20% · {pct(Math.sqrt(.16/count))}</output></>
+ }
  if(topic==='mixing'||topic==='gibbs'||topic==='energy'){
   const n=topic==='energy'?4:3
   if(topic==='mixing')return <>{button('Sticky',0)}{button('Alternating',1)}<output>{i?'A B A B A B · zero matches':'A A A B B B · four matches'}</output>Both paths have three visits to A. Neither proves independent draws.</>
@@ -55,11 +65,17 @@ function Toy({topic}:{topic:string}){
  if(topic==='factors'){
  const weights=i?[3,1,2,6]:[3,1,1,3]
  return <>{button('Match rule',0)}{button('Also double first-on pairs',1)}
+ <p>Light A → [match rule] → Light B</p>
+ <small>Message to B · off gets {weights[0]} + {weights[2]}, on gets {weights[1]} + {weights[3]} tickets. Add over both choices for A.</small>
  {weights.map((w,k)=><div key={k}>{['00','01','10','11'][k]}　{'●'.repeat(w)}　{w}/{8+i*4}</div>)}
  <output>Chance first is on = {(weights[2]+weights[3])} ÷ {8+i*4}</output></>
  }
  if(topic==='distributions')return <>{strip(i+2,5)}{button('Two red',0)}{button('Three red',1)}<output>Filled = red. {i+2} ÷ 5 = {pct((i+2)/5)}</output></>
- if(topic==='arrays')return <>{button('Shelf 0',0)}{button('Shelf 1',1)}<table><tbody>{[0,1].map(r=><tr key={r}>{[0,1,2].map(c=><td key={c}>[{i},{r},{c}]</td>)}</tr>)}</tbody></table>Each address gives shelf, row and place.</>
+ if(topic==='arrays')return <>{button('Shelf 0',0)}{button('Shelf 1',1)}
+ <table><tbody>{[0,1].map(r=><tr key={r}>{[0,1,2].map(c=>{
+ const place=r*3+c
+ return <td key={c} data-on={box===place}><button aria-pressed={box===place} onClick={()=>select(place)}>{6*i+place}</button></td>
+ })}</tr>)}</tbody></table><output>A[{i}, {Math.floor(box/3)}, {box%3}] = {6*i+box}. Shelf, row, place. Moving to the other shelf shifts the label by six.</output></>
  if(topic==='circuits')return <>{button('Start',0)}{button('Flip first',1)}{button('Copy',2)}<output>{['00 · 100%', '00 · 70%　10 · 30%','00 · 70%　11 · 30%'][i]}</output></>
  if(topic==='processes')return <>{button('Start',0)}{button('One step',1)}{strip(i*3,10)}<output>Expected across · {i*3}　Here · {10-i*3}</output></>
  if(topic==='decisions'||topic==='tangent'){
@@ -73,6 +89,7 @@ export function Elementary({topic,assist,disabled=false}:{topic:string,assist?:(
  const ref=useRef<HTMLDialogElement>(null)
  const [shown,setShown]=useState(false)
  const [origin,save]=useState<Example>({key:topic})
+ const [step,walk]=useState(-1)
  const [idx,choose]=useState(0),[level,go]=useState(0)
  const [routes,title,idea,scene,math,why,python]=ideas[idx]
  async function open(){
@@ -83,24 +100,36 @@ export function Elementary({topic,assist,disabled=false}:{topic:string,assist?:(
   if(ctx.key==='weather')ctx.key=['weather','arrays','covariance','distributions','bayes','mc','decisions','compute','inference'][Number(new URLSearchParams(location.hash.split('?')[1]).get('stage')||1)]||'weather'
   ctx.key=alias[ctx.key]||ctx.key
   const next=findIdea(ctx.key)
-  save(ctx);choose(next<0?0:next);go(0)
+  walk(-1);save(ctx);choose(next<0?0:next);go(0)
   setShown(true)
  }
  useEffect(()=>{if(shown)ref.current?.showModal()},[shown])
  const active=findIdea(origin.key)===idx
- const formal=rules[routes.split(' ')[0]]
+ const key=routes.split(' ')[0],formal=rules[key]
+ const [tryIt,check,answer]=walks[key]
+ const caption=[idea,scene,tryIt,why,formal,math,check][step]
+ const next=(n:number)=>{walk(n);ref.current?.scrollTo(0,0)}
  return <><button type="button" className="tiny-open" disabled={disabled} onClick={open}>Explain it like I'm 7</button>
  <dialog className="tiny-dialog" aria-label="Simple example" ref={ref} onClose={()=>setShown(false)}>{shown&&<>
  <div className="tiny-top"><strong>Separate example</strong><button onClick={()=>ref.current.close()}>Return to work</button></div>
- {!assist&&<select aria-label="Choose an idea" value={idx} onChange={e=>{choose(+e.target.value);go(0)}}>{ideas.map((row,n)=><option key={n} value={n}>{row[1]}</option>)}</select>}
- <h2>{title}</h2><p>{idea}</p><p>{scene}</p>
- <div className="tiny-demo"><Toy key={idx} topic={routes.split(' ')[0]}/></div>
- {active&&origin.live&&<p className="tiny-live"><b>Your model</b> · {origin.live}</p>}
+ {!assist&&<select aria-label="Choose an idea" value={idx} onChange={e=>{choose(+e.target.value);go(0);next(-1)}}>{ideas.map((row,n)=><option key={n} value={n}>{row[1]}</option>)}</select>}
+ <h2>{title}</h2>
+ {step<0?<><p>{idea}</p><p>{scene}</p></>:<section aria-live="polite">
+ <b>{step+1} / 7 · {['The idea','Picture it','Try it','What this tells us','Read the rule','Work it out','Quick check'][step]}</b>
+ <p>{caption}</p></section>}
+ <div className="tiny-demo" hidden={step===0}><Toy key={idx} topic={routes.split(' ')[0]}/></div>
+ {(step<0||step===5)&&active&&origin.live&&<p className="tiny-live"><b>Your model</b> · {origin.live}</p>}
+ {step>=0?<>{step===6&&<details><summary>Check my thinking</summary><p>{answer}</p></details>}
+ <div className="tiny-nav"><button onClick={()=>next(step-1)}>Back</button>
+ <button onClick={()=>next(-1)}>All levels</button>
+ {step<6&&<button onClick={()=>next(step+1)}>Next</button>}</div></>:<>
+ <button onClick={()=>next(0)}>Walk me through</button>
  {level===0&&<p>{why}</p>}
  <div>{['Simple','Beginner','Worked','Math','Code'].map((name,k)=><button aria-pressed={level===k} key={name} onClick={()=>go(k)}>{name}</button>)}</div>
- <div aria-live="polite">{level===1&&<p>{why} {formal.split('. ').slice(1).join('. ')}</p>}
+ <div aria-live="polite">{level===1&&<p>{tryIt} {why}</p>}
  {level===2&&<p>{math}</p>}
  {level===3&&<p>{formal}</p>}
  {level===4&&<><small>Python example · read only</small><pre>{python}</pre></>}</div>
+ </>}
  </>}</dialog></>
 }

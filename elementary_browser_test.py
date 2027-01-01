@@ -27,6 +27,27 @@ with sync_playwright() as pw:
         expect(d.locator('.tiny-live')).to_contain_text("25")
         d.get_by_role("button",name="+20",exact=True).tap()
         expect(d).to_contain_text("2 + 20 = 22")
+        def tap(name):
+            d.get_by_role("button",name=name,exact=True).tap()
+        tap("Walk me through")
+        for step,(w,h) in enumerate([(768,1024),(820,1180),(1024,768),(1180,820),(1366,768),(1920,1080),(390,844)]):
+            p.set_viewport_size(dict(width=w,height=h))
+            expect(d).to_contain_text(f"{step+1} / 7")
+            assert d.evaluate("n=>n.scrollWidth<=n.clientWidth+1 && n.getBoundingClientRect().bottom<=innerHeight")
+            if step in (2,4):
+                expect(d.locator("td[data-on=true]")).to_have_count(2)
+                expect(d.locator("td[data-on=true]").first).to_contain_text("2 + 20")
+                if step==4:
+                    expect(d).to_contain_text("Y[i,j]")
+                p.screenshot(path=shots/f"walk-{step}.png")
+            if step<6:
+                tap("Next")
+        d.locator("summary").tap()
+        expect(d).to_contain_text("same three instructions")
+        tap("Back")
+        expect(d.locator(".tiny-live")).to_contain_text("25")
+        tap("All levels")
+        p.set_viewport_size(dict(width=1180,height=820))
         p.screenshot(path=shots/"boxes.png")
         for level in ("Beginner","Worked","Math","Code"):
             d.get_by_role("button",name=level,exact=True).tap()
@@ -40,6 +61,11 @@ with sync_playwright() as pw:
         open_help()
         expect(d.locator(".tiny-live")).to_contain_text("66.67")
         d.get_by_role("button",name="Bell days").tap()
+        expect(d).to_contain_text("2 of 4")
+        tap("Walk me through")
+        for _ in range(4):
+            tap("Next")
+        expect(d).to_contain_text("P(S given B)")
         expect(d).to_contain_text("2 of 4")
         p.screenshot(path=shots/"bell.png")
         close()

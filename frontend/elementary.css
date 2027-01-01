@@ -22,3 +22,9 @@ header .tiny-dialog button,header .tiny-dialog button:first-child,header .tiny-d
 header .tiny-dialog strong{display:inline;font-size:16px}
 .tiny-dialog .tiny-top{position:sticky;top:0;background:var(--paper);z-index:2}
 .tiny-dialog .tiny-demo button{font-size:14px}
+
+.tiny-demo[hidden]{display:none}
+.tiny-nav{display:flex;justify-content:space-between;flex-wrap:wrap;margin-top:10px}
+.tiny-dialog summary{cursor:pointer;min-height:44px;padding:10px 0}
+.tiny-dialog[open]{box-sizing:border-box;text-wrap:pretty;white-space:normal}
+.tiny-demo td button{min-width:44px}

@@ -33,11 +33,11 @@ export const findIdea=(key:string)=>ideas.findIndex(row=>row[0].split(' ').inclu
 
 export const rules:Record<string,string>={
  foundations:'f(x) = mx + b. Multiply the input x by the unit price m and add the one-time fee b.',
- arrays:'A[i,j,k] uses one index per axis. For shape (d,r,c), 0 ≤ i < d, 0 ≤ j < r and 0 ≤ k < c.',
- broadcast:'Y[i,j] = A[i,j] + b[j]. The correction uses only j, so it stays the same when row i changes.',
+ arrays:'A[i,j,k] gives a box address. Count from zero along each direction (axis). i chooses the shelf, j the row and k the place. d, r and c count shelves, rows and places. For shape (d,r,c), 0 ≤ i < d, 0 ≤ j < r and 0 ≤ k < c.',
+ broadcast:'Y[i,j] = A[i,j] + b[j]. A holds the old counts and Y the new ones. The extra amount b uses only column j, so it stays the same when row i changes.',
  reduce:'y[j] = Σᵢ A[i,j]. Add over every row i while holding column j fixed.',
  vectors:'v · w = Σᵢ vᵢwᵢ. The same i pairs a quantity and its price.',
- matrices:'C[i,j] = Σₖ A[i,k]B[k,j]. The shared index k runs through the items.',
+ matrices:'C[i,j] = Σₖ A[i,k]B[k,j]. i picks a store row and j an order column. k matches each item price to its quantity. Σ adds the costs.',
  transform:'T(x,y) = (2x,y). For a linear map T, T(au + bv) = aT(u) + bT(v) for vectors u,v and numbers a,b.',
  exponential:'log₂(y) = x exactly when 2ˣ = y. The output y must be positive.',
  tangent:'f′(x) = lim as h → 0 of (f(x+h) − f(x))/h. Let the step h shrink toward zero.',
@@ -59,4 +59,35 @@ export const rules:Record<string,string>={
  network:'P(A,B) = P(A)P(B given A). A is the leak, B the wet floor.',
  factors:'P(a,b) = f(a,b)g(a) / Z. Sum all products to find Z. The message to b sums over the possible a values.',
  circuits:'P(output j) = Σᵢ P(input i)P(j given i). A gate moves each input share according to its own rule.'
+}
+
+// Each question belongs to the illustration, never to the scored board.
+export const walks:Record<string,[string,string,string]>={
+ foundations:['Change the number of bags. Watch the delivery fee.','Does buying one more bag cost $3?','It costs $2 extra. Delivery is paid once.'],
+ arrays:['Pick a shelf and touch a box. Switch shelves.','Which address number changes when you move straight up?','The first number picks the shelf. The other two keep your place on it.'],
+ broadcast:['Select +20 and follow the two lit boxes.','Would a third row need another entry in the list?','No. A row with the same three columns uses the same three instructions.'],
+ reduce:['Switch colors. Follow the selected cells to their total.','Why do we still have two answers?','We combined baskets but kept colors separate. Each color has one total.'],
+ vectors:['Compare the two costs.','Why do four pears cost less than two apples?','4 × $1 is less than 2 × $3. Each count needs its own price.'],
+ matrices:['Switch stores. Match each price to the same item in the order.','What stays fixed when you switch stores?','The order stays at one apple and two pears. Only the price row changes.'],
+ transform:['Read the new horizontal and vertical positions in turn.','Which distance stays the same?','The second row keeps the upward distance. Only the horizontal distance doubles.'],
+ exponential:['Add one round of doubling.','How many rounds take one leaf to eight?','Three. Follow 1 → 2 → 4 → 8. The logarithm counts these rounds.'],
+ tangent:['Move toward zero. Compare height with slope.','At 3, is the slope 9?','9 is height. The slope is twice the position, so it is 6.'],
+ decisions:['Move from 3 to 1.5. Compare heights.','Will a bigger step always help?','No. Jumping from 3 to −4 raises the cost from 9 to 16.'],
+ distributions:['Replace a non-red marble with a red one.','Does the total change?','Five marbles remain. Each still has one chance in five.'],
+ uniform:['Double the waiting interval.','Why does the chance double?','Each minute has equal density here. Twice the width gives twice the area within the ten minutes.'],
+ moments:['Compare the gaps from 2 in each game.','Which game is less predictable?','Game 2. Both average 2, but only the second has a nonzero spread.'],
+ covariance:['Compare both sales counts on each day.','Did selling drinks cause snack sales?','We cannot tell. Both might rise because more people came in.'],
+ conditioning:['Keep just the red cards. Count stars again.','Did knowing the color help predict a star?','No. Half are stars in both groups. Color and star are independent here.'],
+ inference:['Switch to bell days. Count the filled dots.','Does every storm ringing the bell mean every bell signals a storm?','No. Two bells came on calm days. Only two of four bell days had storms.'],
+ processes:['Take one step across the bridge.','Must exactly three walkers cross?','No. Three is the average over many groups of ten.'],
+ simulation:['Compare ten trips with forty. Watch the typical error.','Must the longer run be closer?','No. Four times as many independent trips halves the typical error, but one run can still miss.'],
+ chains:['Restart. Try 0.9, then 0.4. Read the trail.','Why write down a room twice?','A rejected move takes a turn too. Skipping it would give too little time to rooms where we often stay.'],
+ gibbs:['Switch A off. Count the tickets for B on.','Can B still turn on?','Yes. One of the four tickets allows a mismatch.'],
+ mixing:['Compare how often neighbors match.','Do equal totals prove the visits are independent?','No. The alternating path lets you predict every next room.'],
+ energy:['Compare tickets for the two costs.','Can a draw pick the higher cost?','Yes, once in five on average. Choosing only the minimum would never do that.'],
+ compute:['Double one score and then another.','Does applying the rule to a batch change the answers?','No. The same doubling rule acts on each score. Preparing compiled code can take extra time.'],
+ autodiff:['Follow both arrows. Read the slope at each step.','Which slope measures the whole trip?','Multiply 2 by 12 to get 24. The first change feeds the second.'],
+ network:['Follow a leak to a wet floor.','Can we tell how many wet floors have leaks?','We still need the number of wet floors without leaks.'],
+ factors:['Double the tickets for 10 and 11. Count by first switch.','Why does the bottom number change too?','The chance uses all tickets. Doubling the last two rows raises the total from 8 to 12.'],
+ circuits:['Follow the first switch through the copy step.','Can the final pair be 10?','No. Copying the first into an empty second switch makes the two agree in this software model.']
 }

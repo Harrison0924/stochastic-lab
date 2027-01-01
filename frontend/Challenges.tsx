@@ -10,6 +10,23 @@ import {Catalog,Entry,Evidence,SetInfo,modes,pathway,profile} from './pathways'
 import {Repair} from './Repair'
 type Problem=Evidence&{prompt:string,board:Board,answer:number[]|null,tips:string[],feedback:string,marks:number[],worked?:string,
  solution?:number[],variant:number,difficulty:string,cue?:number[]}
+const coaching:Record<string,[string,string]>={
+ 'condition reversed':['conditioning','Start with the clue you already know. Which cards can stay?'],
+ 'missing false alarms':['inference','Compare all bells with bells on storm days.'],
+ 'quiet cases included':['inference','Check which days actually rang the bell.'],
+ 'false alarms in numerator':['inference','Look for days with both events.'],
+ 'repeats omitted':['chains','Watch the trail after a move fails.'],
+ 'zero-based upper limit':['arrays','Check the last place when counting starts at zero.'],
+ 'reversed dimensions':['arrays','Read the shelf address in order.'],
+ 'axis removed versus axis retained':['reduce','Which labels survive the sum?'],
+ 'leading instead of trailing match':['broadcast','Match the box positions from the right.'],
+ 'positive height versus falling slope':['tangent','Separate where you are from which way you are going.'],
+ 'opposite point with unchanged loss':['decisions','Compare distances from the bottom.'],
+ 'zero spread':['moments','Check the gaps from the average.'],
+ 'two negative deviations':['covariance','Compare two values below their averages.'],
+ 'total mass':['distributions','Count every marble before working out each share.'],
+ 'incomplete transition row':['processes','Account for everyone who stays and everyone who leaves.']
+}
 const label=(q:Evidence)=>q.independent?'Independent':q.assisted?'With help':q.solved?'After retry':q.review?'Needs review':'To try'
 const toSet=(id:string)=>'/challenge?set='+id
 const home=(id:string)=>'/learn?chapter='+id
@@ -61,6 +78,8 @@ function Session({book,deck,queue,update}:{book:Catalog,deck?:SetInfo,queue:Entr
  const [reviewing,confirm]=useState(false),[coaching,coach]=useState(false)
  const heading=useRef<HTMLHeadingElement>(null)
  const current=items[index],info=book.sets.find(s=>s.id===current?.set)
+ const suggestion=q&&!q.solved&&q.tries>0&&!q.coached&&coaching[q.recentError]
+ const related=info&&book.sets.find(s=>s.skill===info.skill&&s.id!==info.id&&s.items.some(x=>!x.solved))
  const origin=new URLSearchParams(useLocation().search).get('return')
  const back=origin&&/^\/[a-z_]*\?(?:chapter=[a-z]+&)?stage=(?:understand|visualize|calculate|compare|apply)$/.test(origin)?origin:deck?home(deck.chapter):'/learn'
  function apply(next:Problem,keep=false){
@@ -112,7 +131,7 @@ function Session({book,deck,queue,update}:{book:Catalog,deck?:SetInfo,queue:Entr
  {!q.solved&&<div className="cq-row cq-actions"><div>
  <button disabled={busy||!past.length} onClick={()=>{set(past.at(-1));remember(past.slice(0,-1))}}>Undo</button>
  <button disabled={busy||same(a,q.board.initial)} onClick={()=>edit(q.board.initial)}>Reset</button>
- {q.tries>=2&&!q.coached&&<small>Start with a simpler example.</small>}<Elementary topic={['reduce','reverse','summaries'].includes(info.id)?'reduce':info.lesson} disabled={busy} assist={async()=>q.coached||!!(await act('explain'))}/><small>Counts as help</small>
+ {suggestion?<small>{suggestion[1]}</small>:q.tries>=2&&!q.coached&&<small>Start with a simpler example.</small>}<Elementary topic={suggestion?suggestion[0]:['reduce','reverse','summaries'].includes(info.id)?'reduce':info.lesson} disabled={busy} assist={async()=>q.coached||!!(await act('explain'))}/><small>Counts as help</small>
  {q.hints<4&&<button disabled={busy} onClick={()=>act('hint')}>{q.hints===3?'Show worked solution':'Hint '+(q.hints+1)+'/3'}</button>}
  </div><button className="cq-main" disabled={busy||!ready||checked} onClick={()=>act('check')}>Check answer</button></div>}
  {!q.solved&&(q.tries>=2||q.hints>=2)&&<p><button disabled={busy} onClick={()=>q.coached?coach(true):act('coach')}>Try a smaller problem</button> · This counts as help. Your work will be here when you return.</p>}
@@ -131,10 +150,11 @@ function Session({book,deck,queue,update}:{book:Catalog,deck?:SetInfo,queue:Entr
   <figcaption>Read from left to right. The dashed tangent is level at zero, but the curve crosses from negative to positive cost.</figcaption>
  </figure>}
  {q.worked&&<details open={!q.solved} key={String(q.solved)}><summary>{q.solved?'Why this matters':'Worked solution'}</summary><p>{q.solved?q.feedback:q.worked}</p></details>}
+ {q.solved&&q.coached&&related&&<Link to={toSet(related.id)}>Try a related set independently · {related.title}</Link>}
  {q.solved&&<NativeComparison b={q.board} a={a}/>}
  {q.solved&&<div className="cq-row"><small>Saved · {q.tries} checks · {q.hints} help steps{q.coached?' · guided pause':''}</small>
  <button className="cq-main" onClick={()=>jump(next<0?items.length:next)}>{next<0||next>=items.length?'Review results':'Next question →'}</button></div>}
- {!q.solved&&(q.tries>1||q.hints>=2)&&<p>Need a refresher? <Link to={'/'+info.lesson}>Review the prerequisite</Link> · Only checked answers and hints are saved.</p>}
+ {!q.solved&&(q.tries>1||q.hints>=2)&&<p>Need a refresher? <Link target="_blank" rel="noopener" to={'/'+info.lesson}>Review the prerequisite in a new tab</Link> · Only checked answers and hints are saved.</p>}
  </>:!error&&<p role="status">Opening question…</p>}
  </>
 }
