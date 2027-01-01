@@ -2,6 +2,49 @@
 
 **Hold for staging and owner approval.** No commands in this guide were run on Lightsail. Use a private staging copy first. Keep NOVA, Nginx, the service unit and existing environment unchanged.
 
+## Publish and deploy from Git
+
+On Windows review all changes, including untracked files. The script stages **all** nonignored changes, even partially staged files. It checks main, the GitHub origin, conflicts, history and staged files. The secret checks are heuristics. Inspect binary files and commit messages yourself. Use the project venv and install the locked frontend dependencies first. The normal path runs Django tests and builds. Fast skips those two checks for an already tested release. A clean checkout needs no message.
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\publish.ps1 -DryRun
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\publish.ps1 -Message "Stochastic Lab 5.3"
+# For already tested commits only
+.\scripts\publish.ps1 -Fast
+```
+
+Use the process-only execution policy option only for a reviewed local script. Dry run uses the local origin/main reference. Check failures leave staged edits or local commits available for review. Never force a divergent push.
+
+On Ubuntu use the non-root checkout owner with sudo, private GitHub read access, Bash, Git, GNU utilities, util-linux, npm and Node 22.14+ compatible with the lockfile. Reserve build memory and disk for dependencies and backups. Inspect the installation as below first. This automation requires a clean Git checkout with the live commit already an ancestor of origin/main. For a file-copy installation reconcile a private copy with Git first. Never initialize over live data. Confirm the service runs as a dedicated user using the phase2 environment, its main process has the actual proxy settings, and the account can write the persistent database. Confirm Nginx proxies HTML and assets to Django on 127.0.0.1:8000. A separate Nginx static root or Unix socket needs manual integration first. The scripts leave Gunicorn or Waitress, authentication and proxy configuration untouched. Django serves Vite assets directly. No collectstatic or Nginx reload is needed.
+
+One-time bootstrap from the reviewed published revision. Verify the printed SHA against Windows. Keep the bootstrap copy for recovery even if the older commit lacks scripts.
+
+```bash
+cd /srv/stochastic-lab/app
+sudo install -d -m 700 -o "$(id -un)" /srv/stochastic-lab/releases
+git fetch origin main
+git rev-parse FETCH_HEAD
+BOOT=$(mktemp -d /srv/stochastic-lab/releases/bootstrap.XXXXXXXX)
+git archive FETCH_HEAD scripts | tar -x -C "$BOOT"
+bash "$BOOT/scripts/deploy.sh" --dry-run
+# after reviewing the plan
+bash "$BOOT/scripts/deploy.sh"
+```
+
+Later, run these from the app directory. Deployment uses a detached checkout of the fetched main tip. Never pull or edit the server checkout. Each command fetches again, so keep main stable during review.
+
+```bash
+bash scripts/deploy.sh --dry-run
+bash scripts/deploy.sh
+# only when reverting
+bash scripts/rollback.sh --dry-run
+bash scripts/rollback.sh
+```
+
+Dry run fetches, locks, checks the live authenticated loopback response, builds privately and writes a private log. The switch takes a short outage and runs migrate --noinput even for an empty plan. The live HTML and bundle must match the staged files through Django. The TLS check verifies anonymous requests are denied or redirected. After signing in, check /assets/version.json against the published SHA to independently verify the external route. A stale proxy cache or a second asset root needs operator investigation.
+
+Keep /srv/stochastic-lab/releases private. Timestamped backups contain the unit, process environment including secrets, SQLite snapshot, packages, code and dist. Preserve external credential files and Nginx configuration separately. Retain the backup named by previous and provision encrypted off-host copies. Rollback requires typing ROLLBACK, uses the preceding verified checkout and assets, and refuses migration differences. **There is no automatic database restore.** Require separate explicit approval for any manual data replacement under the recovery procedure below. A failed switch attempts code recovery only before a possible schema change. Check the private log and journal before retrying. If the lock is busy let the other run finish. Dependency drift stops the operation. Stage reviewed wheels as described below and reconcile pins before switching. Neither command alters the shared Python environment.
+
 ## Instructional update
 
 This revision adds no migration, package change, secret or service setting. Ship the matching frontend build and backend in one release. Include the revised catalog, practice and challenge modules and all text files. In particular, `backend/guidance.txt` is required when the server starts. The two transfer files now carry hints used by the frontend. Roll back the backend and frontend together.
